@@ -6,9 +6,10 @@ bản đồ các tầng, nút **🔎 Tìm chỗ ngồi**, "Dẫn tôi tới" (nh
 (cả biểu tượng cấp bậc trên tên), câu hỏi / thử thách, việc được giao, hoạt động tại chỗ, đồng nghiệp ghé hỏi, sự kiện, hỏi sếp (AI),
 dự báo thời tiết, nút "xoá dữ liệu cũ".
 
-**Người không online ngồi làm việc tại bàn, không đi đâu cả** (không đi pha cà phê, không ăn trưa, không tan làm, không có "sếp" đi
-tuần), không có màn hình "hết ngày làm việc". Người **đang online** thì hiện theo máy của chính họ (vòng xanh 🟢 dưới chân): họ đi
-đâu, nhân vật đi đó. Nhờ vậy người mới luôn thấy mọi người ở đúng chỗ ngồi.
+**Người không online ngồi làm việc tại bàn**, thỉnh thoảng mới đứng dậy (pha cà phê, lấy giấy in, WC, sang bàn đồng nghiệp gần
+đó) vài giây rồi **quay về chỗ**; mỗi tầng chỉ 1–3 người đi lại cùng lúc nên văn phòng sinh động mà vẫn thấy mọi người ở bàn. Không
+ăn trưa, không tan làm, không có "sếp" đi tuần, không có màn hình "hết ngày làm việc". Người đang được tìm 🔎 về ngay chỗ ngồi.
+Người **đang online** thì hiện theo máy của chính họ (vòng xanh 🟢 dưới chân): họ đi đâu, nhân vật đi đó. Nhờ vậy người mới luôn thấy mọi người ở đúng chỗ ngồi.
 
 **Giờ trong app = giờ thật ở Việt Nam** (đồng hồ ☀️ / 🌙 trên thanh trên cùng); trời tối dần sau 18:00 như ngoài đời.
 

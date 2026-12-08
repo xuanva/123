@@ -78,14 +78,35 @@
     window.bossTalk = noop; window.openGame = noop; window.openAsk = noop; window.openSocial = noop; window.socNow = noop;
     window.openCheckin = noop; window.openEnh = noop; window.openBox = noop; window.startExam = noop; window.openJourney = noop;
     window.questCheck = noop; window.stat = noop; window.addCoins = noop;
-    // colleagues who are not online sit at their desk and work: no coffee walks, no lunch, no going home, no boss rounds.
-    // Someone online is shown by their own device instead (the game hides their seated copy: netHide).
-    window.agentsUpdate = function () {
-      if (!FL || !FL.seats) return;
-      for (var i = 0; i < FL.seats.length; i++) {
-        var s = FL.seats[i], a = s.ag; if (!a || !s.name) continue;
-        if (a.mode !== 'sit') { try { pSeatFree(s); } catch (e) {} a.mode = 'sit'; a.moving = false; a.path = null; a.sitPose = false; }
-        a.t = 1e12;
+    // colleagues who are not online work at their desk; now and then (every few minutes) one gets up — coffee, printer, WC,
+    // a word with a colleague — stays a few seconds and goes back to the seat. Only a couple walk at a time, so the floor is
+    // alive but you still find everyone at their desk (owner, 12/2026: "di chuyển như npc nhưng rất ít rồi quay lại chỗ ngồi").
+    // The colleague being looked up in 🔎 search is sent straight back to the seat. Someone online is shown by their own device (netHide).
+    var SIT = function () { return 120 + Math.random() * 300; };          // seconds at the desk between two short trips
+    window.agentsUpdate = function (dt) {
+      if (!FL || !FL.seats || !POIS[FL.id]) return;
+      var maxW = Math.max(1, Math.min(3, Math.round(FL.seats.length * 0.025))), walking = 0, i, s, a;
+      for (i = 0; i < FL.seats.length; i++) { a = FL.seats[i].ag; if (a && a.mode !== 'sit') walking++; }
+      var hl = (typeof highlight !== 'undefined' && highlight) ? highlight.s : null;
+      for (i = 0; i < FL.seats.length; i++) {
+        s = FL.seats[i]; a = s.ag; if (!a || !s.name) continue;
+        if (!a.fd) { a.fd = 1; if (a.mode !== 'sit') { try { pSeatFree(s); } catch (e) {} a.mode = 'sit'; a.moving = false; a.path = null; a.sitPose = false; } a.t = T + 20 + Math.random() * 400; }
+        if (s === hl || s.netHide || s === player.seat) {                // looked up / online / you: at the desk
+          if (a.mode !== 'sit') { a.mode = 'sit'; a.moving = false; a.path = null; a.sitPose = false; a.t = T + SIT(); }
+          continue;
+        }
+        if (a.mode === 'sit') {
+          if (T > a.t && walking < maxW) {
+            var tgt = null;
+            if (Math.random() < 0.3) { var others = FL.seats.filter(function (o) { return o.name && o !== s && o.ag && o.ag.mode === 'sit' && Math.hypot(o.x - s.x, o.y - s.y) < 160; });
+              var o = others[Math.floor(Math.random() * others.length)]; if (o) tgt = standPt(o); }
+            if (!tgt) { var p = POIS[FL.id][Math.floor(Math.random() * POIS[FL.id].length)]; tgt = [p[1][0] + (Math.random() - 0.5) * 14, p[1][1] + (Math.random() - 0.5) * 10]; }
+            if (startWalk(s, tgt[0], tgt[1], 'go')) walking++; else a.t = T + 30 + Math.random() * 60;
+          }
+        } else if (a.mode === 'go') { if (stepAgent(a, dt, 28)) { a.mode = 'idle'; a.t = T + 5 + Math.random() * 8; a.dir = [Math.random() < 0.5 ? -1 : 1, 0]; } }
+        else if (a.mode === 'idle') { a.moving = false; if (T > a.t) { var b = standPt(s); if (!startWalk(s, b[0], b[1], 'back')) { a.mode = 'sit'; a.t = T + SIT(); } } }
+        else if (a.mode === 'back') { if (stepAgent(a, dt, 28)) { a.mode = 'sit'; a.t = T + SIT(); } }
+        else { try { pSeatFree(s); } catch (e) {} a.mode = 'sit'; a.moving = false; a.path = null; a.sitPose = false; a.t = T + SIT(); }
       }
     };
     window.bossUpdate = noop;
