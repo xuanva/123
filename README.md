@@ -48,6 +48,7 @@ Thay đổi so với file thiết kế gốc (chỉ những dòng này):
 - link mời bạn (`GAME_URL`) = địa chỉ của app thay cho link claude.ai; 4 câu chữ nhắc "claude.ai" đổi cho đúng;
 - lưu tiến độ mỗi 3 giây thay cho 15 giây (2 dòng `setInterval`, xem "Đồng bộ real time");
 - nút "Original plan": không vẽ khi chưa có ảnh bản vẽ (tránh đứng màn hình). Ảnh cần chép vào `public/img/` (xem `public/img/README.md`).
+- Tầng 8 (chủ repo, 12/2026): vách gỗ sau dãy tủ / máy in và dọc lối đi giữa hai cụm bàn; quầy máy in chỉ còn **1 máy in**, phần còn lại là tủ (điểm lấy giấy in dời ra hành lang phía dưới).
 
 ## 🔎 Tìm chỗ ngồi (`/tim-cho`): bản dành cho người mới
 

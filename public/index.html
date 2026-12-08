@@ -528,7 +528,7 @@ BT.desks.filter(d=>d.ws).forEach(d=>solid(d.x-1,d.y+d.h,d.w+2,d.ws&&d.y===555?14
 const F={
  kitchen:solid(583,150,14,52), counterTop:solid(457,141,124,11), fridge:solid(562,141,19,21), bins:solid(568,298,12,38), sofa:solid(458,174,10,57),
  bench:solid(429,258,10,72), bar:solid(443,341,93,14),
- recDesk:solid(601,373,14,57), display:solid(668,352,18,88), lowCab:solid(602,502,116,22), printer:solid(752,502,76,22), bigPlant:solid(852,503,16,22),
+ recDesk:solid(601,373,14,57), display:solid(668,352,18,88), lowCab:solid(602,502,116,22), printer:solid(752,502,76,22), woodWall1:solid(579,498.5,139,3.5), woodWall2:solid(752,498.5,101,3.5), woodWall3:solid(749,553,3.5,125), bigPlant:solid(852,503,16,22),
  meetTable:solid(730,390,127,23), screen:solid(890,385,6,37),
  sofaD:solid(945,370,51,14), coffee:solid(963,388,11,11), dirDesk:solid(1014,398,48,15), dirSide:solid(1050,370,12,28),
  rwsCab:solid(932,461,20,64), rwsCab2:solid(1050,461,13,60),
@@ -1313,7 +1313,11 @@ function paint8(c){
   c.save();c.translate(586.2,402);c.rotate(Math.PI/2);c.fillStyle='#f3cf86';c.font='800 4px "Be Vietnam Pro"';c.textAlign='center';c.fillText('4A LANG HA',0,1.4);c.restore();
   // lounge
   rect(c,F.lowCab,'#b07a43','#6e4a25');for(let x=631;x<718;x+=28.5){c.strokeStyle='rgba(0,0,0,.18)';c.beginPath();c.moveTo(x,502);c.lineTo(x,524);c.stroke();}
-  rect(c,F.printer,'#ddd8d0','#8b857c');[[760,507],[784,507],[806,507]].forEach(([x,y])=>{c.fillStyle='#4a4d52';rr(c,x,y,14,11,1.5);c.fill();c.fillStyle='#9fd1ef';c.fillRect(x+3,y+2,8,2);});
+  // one printer at the right end; the rest of that counter is a cabinet (owner, 12/2026)
+  rect(c,[752,502,48,22],'#b07a43','#6e4a25');c.strokeStyle='rgba(0,0,0,.18)';c.beginPath();c.moveTo(776,502);c.lineTo(776,524);c.stroke();
+  rect(c,[800,502,28,22],'#ddd8d0','#8b857c');[[806,507]].forEach(([x,y])=>{c.fillStyle='#4a4d52';rr(c,x,y,14,11,1.5);c.fill();c.fillStyle='#9fd1ef';c.fillRect(x+3,y+2,8,2);});
+  // timber partitions: behind the cabinets / printer, and along the aisle between the desk clusters (owner, 12/2026: "vách gỗ")
+  [F.woodWall1,F.woodWall2,F.woodWall3].forEach(r=>{rect(c,r,'#8a5629','#5c3818');c.fillStyle='rgba(255,210,150,.35)';if(r[2]>r[3])c.fillRect(r[0],r[1]+.6,r[2],.9);else c.fillRect(r[0]+.6,r[1],.9,r[3]);});
   LOUNGE_TABLES.forEach(([x,y])=>{chair(c,x-10,y,'R','#efe9df',4,'#9c958a');chair(c,x+10,y,'L','#efe9df',4,'#9c958a');c.fillStyle='#3a3a3a';c.beginPath();c.arc(x,y,5.5,0,7);c.fill();c.strokeStyle='#777';c.lineWidth=.6;c.beginPath();c.arc(x,y,3.5,0,7);c.stroke();});
   c.fillStyle='#ddd';c.beginPath();c.arc(860,513,6,0,7);c.fill();plant(c,860,513,6);
   // award wall
@@ -2305,10 +2309,10 @@ setInterval(()=>{if(MODAL&&MODAL!=='quest'&&MODAL!=='save'&&document.getElementB
 
 /* ============================================================ LIFE: NPCs walk around · boss · work tasks · day/night */
 const POIS={
- '8':[['pantry',[500,235]],['pantry',[493,306]],['wc',[610,222]],['wc',[805,222]],['printer',[800,500]],['lounge',[650,478]],['lounge',[760,478]],['lobby',[700,322]],['meeting',[760,442]]],
+ '8':[['pantry',[500,235]],['pantry',[493,306]],['wc',[610,222]],['wc',[805,222]],['printer',[813,536]],['lounge',[650,478]],['lounge',[760,478]],['lobby',[700,322]],['meeting',[760,442]]],
  '3A':[['pantry',v([380,450])],['pantry',v([360,540])],['printer',v([1270,364])],['foyer',v([930,300])],['lobby',v([900,176])],['bench',v([1780,460])]],
 };
-const PRINTER={'8':[800,500],'3A':v([1270,364])};
+const PRINTER={'8':[813,536],'3A':v([1270,364])};
 const PANTRY={'8':[500,235],'3A':v([380,450])};
 function personPos(s){const a=s.ag;return a&&a.mode!=='sit'?[a.x,a.y]:[s.x,s.y];}
 function standPt(s){return [s.x-s.dir[0]*10,s.y-s.dir[1]*10];}
