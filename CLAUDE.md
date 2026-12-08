@@ -33,4 +33,6 @@
 - **Trang chính = Tìm chỗ ngồi** (chủ repo, 12/2026: "bỏ task và mọi thứ", ảnh gạch nhiệm vụ, xu, Shop, Bag, Outfits): `/` chuyển
   (302) sang `/finder`; game gốc vẫn ở `/game` (và `/vi.html`). Vercel: `redirects` + rewrite `/game`; Express: cùng hai route.
   Test: `test/roster.test.js` ("home page is the seat finder").
+- **Sau mỗi lần sửa, gửi link để chủ repo test** (chủ repo, 12/2026): app chạy ở https://whvnsmap.vercel.app (Vercel tự deploy từ `main`):
+  trang chính `/` (tìm chỗ, EN), `/tim-cho` (VI), game gốc `/game`. Ghi kèm link thẳng tới chỗ vừa sửa và nhắc Ctrl + F5.
 - Trả lời chủ repo bằng tiếng Việt, ngắn gọn. `npm test` phải pass trước khi push.
