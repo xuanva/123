@@ -5,6 +5,10 @@ bản đồ các tầng, ô 🔍 tìm theo tên / số ghế / dự án, "Đi t�
 trang phục, đăng nhập. Đã bỏ: nhiệm vụ, xu / đá, cửa hàng, túi đồ, thăng chức, câu hỏi / thử thách, việc được giao, đồng nghiệp ghé hỏi,
 sự kiện, hỏi sếp (AI), dự báo thời tiết.
 
+**Người không online ngồi làm việc tại bàn, không đi đâu cả** (không đi pha cà phê, không ăn trưa, không tan làm, không có "sếp" đi
+tuần). Văn phòng luôn ở 10:00 sáng, không có màn hình "hết ngày làm việc". Người **đang online** thì hiện theo máy của chính họ: họ đi
+đâu, nhân vật đi đó. Nhờ vậy người mới luôn thấy mọi người ở đúng chỗ ngồi.
+
 ## Ai ngồi đâu: sửa trong Excel
 
 **Bản chất:** vị trí từng ghế đã vẽ sẵn trên bản đồ, mỗi ghế có **tầng + số ghế**. File Excel chỉ nói *ghế nào, ai ngồi*.

@@ -78,7 +78,25 @@
     window.bossTalk = noop; window.openGame = noop; window.openAsk = noop; window.openSocial = noop; window.socNow = noop;
     window.openCheckin = noop; window.openEnh = noop; window.openBox = noop; window.startExam = noop; window.openJourney = noop;
     window.questCheck = noop; window.stat = noop; window.addCoins = noop;
+    // colleagues who are not online sit at their desk and work: no coffee walks, no lunch, no going home, no boss rounds.
+    // Someone online is shown by their own device instead (the game hides their seated copy: netHide).
+    window.agentsUpdate = function () {
+      if (!FL || !FL.seats) return;
+      for (var i = 0; i < FL.seats.length; i++) {
+        var s = FL.seats[i], a = s.ag; if (!a || !s.name) continue;
+        if (a.mode !== 'sit') { try { pSeatFree(s); } catch (e) {} a.mode = 'sit'; a.moving = false; a.path = null; a.sitPose = false; }
+        a.t = 1e12;
+      }
+    };
+    window.bossUpdate = noop;
+    // no game day: the office stays at 10:00 (bright, everyone at work), no lunch / home / "end of the day" screen
+    window.dayUpdate = function () {
+      try { SAVE.clock = 600; var hb = document.getElementById('homeBtn'); if (hb) hb.style.display = 'none'; renderAct(false); } catch (e) {}
+    };
+    window.goHome = noop;
+    try { SAVE.clock = 600; } catch (e) {}
     var calm = function () {
+      try { BOSS.on = false; if (bossWho) { bossWho.bossOut = false; bossWho = null; } } catch (e) {}
       try { taskNext = 1e12; } catch (e) {}
       try { if (TASK) { TASK = null; renderTask(); } } catch (e) {}
       try { CHK.next = 1e9; CHK.s = null; } catch (e) {}
