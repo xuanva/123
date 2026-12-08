@@ -65,7 +65,7 @@
   /* ---------- 2. no game: only the map, people, search, lift, chat, outfits ---------- */
   function strip() {
     var css = document.createElement('style');
-    css.textContent = '#bQuest,#bShop,#bBag,#bBook,#bSave,#hud .econ,#stats,#taskBox,#evBox,#socBtn,#cHint{display:none!important}' +
+    css.textContent = '#bQuest,#bShop,#bBag,#bBook,#bSave,#hud .econ,#stats,#taskBox,#evBox,#socBtn,#cHint,#bFashion,#actPanel,#contBox,#lgReset,.lgreset{display:none!important}' +
       '#finderAdmin .fa-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}#finderAdmin input[type=text]{flex:1;min-width:220px;padding:9px 11px;border-radius:10px;border:2px solid #d8c7b4;font:inherit}' +
       '#finderAdmin .fa-st{background:#fff8ee;border-radius:12px;padding:10px 12px;margin:8px 0;line-height:1.55;font-size:14px}#finderAdmin .fa-err{color:#b3261e;font-weight:600}' +
       '#finderAdmin .fa-warn{max-height:140px;overflow:auto;font-size:13px;color:#8a5a00}#finderAdmin .fa-help{font-size:13px;color:#6d5b4c;line-height:1.5}' +
@@ -89,12 +89,23 @@
       }
     };
     window.bossUpdate = noop;
-    // no game day: the office stays at 10:00 (bright, everyone at work), no lunch / home / "end of the day" screen
+    // no game day (no lunch / home / "end of the day" screen); the light follows real Vietnam time (finder-search.js gameHour)
     window.dayUpdate = function () {
-      try { SAVE.clock = 600; var hb = document.getElementById('homeBtn'); if (hb) hb.style.display = 'none'; renderAct(false); } catch (e) {}
+      try { var hb = document.getElementById('homeBtn'); if (hb) hb.style.display = 'none'; renderAct(false); } catch (e) {}
     };
     window.goHome = noop;
-    try { SAVE.clock = 600; } catch (e) {}
+    // no money: no coins on the floor, no paid spot actions, no rank badges on name tags
+    window.doAct = noop; window.renderAct = noop; window.drawCoins = noop; window.econUpdate = noop;
+    try { for (var f in FLOORS) FLOORS[f].coins = []; } catch (e) {}
+    try { RANKS.forEach(function (r) { r.ic = ''; }); } catch (e) {}
+    // the outfit shop costs coins: a free "Look" button opens the character creator instead
+    var bf = document.getElementById('bFashion');
+    if (bf && !document.getElementById('bLook')) {
+      var bl = document.createElement('button'); bl.className = 'btn'; bl.id = 'bLook'; bl.textContent = t('🧑 Ngoại hình', '🧑 My look');
+      bl.onclick = function () { try { if (player.seat) lgCreator(player.seat); } catch (e) {} };
+      bf.parentNode.insertBefore(bl, bf);
+    }
+    var br = document.querySelector('#hud .brand'); if (br) br.textContent = t('4A Láng Hạ · Tìm chỗ · ', '4A Lang Ha · Seat finder · ');
     var calm = function () {
       try { BOSS.on = false; if (bossWho) { bossWho.bossOut = false; bossWho = null; } } catch (e) {}
       try { taskNext = 1e12; } catch (e) {}
@@ -105,7 +116,7 @@
     };
     calm(); setInterval(calm, 1000);
     // the morning weather forecast talks about mood and work: game only
-    if (typeof toast === 'function') { var to = toast; window.toast = function (m) { if (/forecast|Dự báo hôm nay/.test(String(m))) return; return to.apply(this, arguments); }; }
+    if (typeof toast === 'function') { var to = toast; window.toast = function (m) { if (/forecast|Dự báo hôm nay|working day|ngày làm việc/.test(String(m))) return; return to.apply(this, arguments); }; }
     // the info card: no "Socialize" / "Ask" buttons
     if (typeof showInfo === 'function') {
       var si = showInfo;
@@ -115,15 +126,15 @@
     window.startTutorial = function () {
       showDialog('sys', [
         t('Chào mừng {name} tới toà nhà HAREC — 4A Láng Hạ! 👋', 'Welcome {name} to HAREC Building — 4A Lang Ha! 👋'),
-        t('Gõ tên, số ghế hoặc dự án vào ô 🔍 ở góc trên để tìm đồng nghiệp. Bấm vào kết quả: bản đồ chỉ chỗ ngồi, bấm "Đi tới" để nhân vật dẫn đường (kể cả đi thang máy).',
-          'Type a name, seat number or project in the 🔍 box at the top to find a colleague. Click a result: the map shows the seat; press "Go to" and your character walks you there (lift included).'),
+        t('Bấm nút 🔎 Tìm chỗ ngồi (hoặc phím /) và gõ tên, số ghế hay dự án. Bản đồ bay tới chỗ của đồng nghiệp; bấm "Dẫn tôi tới" để nhân vật dẫn đường (kể cả đi thang máy).',
+          'Press 🔎 Find a seat (or the / key) and type a name, seat number or project. The map flies to the colleague; press "Walk me there" and your character leads the way (lift included).'),
         t('Chuyển tầng bằng các nút 8 · 3A · 1 · B1. Sơ đồ chỗ ngồi tự cập nhật khi quản trị sửa file Excel.',
           'Switch floors with the 8 · 3A · 1 · B1 buttons. The seating plan updates by itself when the admin edits the Excel sheet.')
       ], function () { SAVE.tut = 'done'; try { persist(); } catch (e) {} });
     };
     var help = document.getElementById('help');
-    if (help) help.textContent = t('🔍 Tìm đồng nghiệp ở ô trên cùng · WASD / ↑↓←→ di chuyển · Bấm sàn để đi · Bấm vào người để xem chỗ · Lăn chuột để phóng to · P bản vẽ gốc',
-      '🔍 Search colleagues at the top · WASD / ↑↓←→ move · Click the floor to walk · Click people to see their seat · Scroll to zoom · P original plan');
+    if (help) help.textContent = t('🔎 Phím / để tìm đồng nghiệp · WASD / ↑↓←→ di chuyển · Bấm sàn để đi · Bấm vào người để xem chỗ · Lăn chuột để phóng to · P bản vẽ gốc',
+      '🔎 Press / to find a colleague · WASD / ↑↓←→ move · Click the floor to walk · Click people to see their seat · Scroll to zoom · P original plan');
   }
 
   /* ---------- live: the sheet changed → seats change on the open page ---------- */

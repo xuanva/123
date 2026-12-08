@@ -1,13 +1,28 @@
 # 🔎 Tìm chỗ ngồi: hướng dẫn cho quản trị
 
 Trang **`<link-app>/tim-cho`** (tiếng Anh: `/finder`) là bản sao của game, chỉ giữ phần giúp người mới tìm chỗ ngồi của mọi người:
-bản đồ các tầng, ô 🔍 tìm theo tên / số ghế / dự án, "Đi tới" (nhân vật dẫn đường, kể cả đi thang máy), ai đang online, trò chuyện,
-trang phục, đăng nhập. Đã bỏ: nhiệm vụ, xu / đá, cửa hàng, túi đồ, thăng chức, câu hỏi / thử thách, việc được giao, đồng nghiệp ghé hỏi,
-sự kiện, hỏi sếp (AI), dự báo thời tiết.
+bản đồ các tầng, nút **🔎 Tìm chỗ ngồi**, "Dẫn tôi tới" (nhân vật dẫn đường, kể cả đi thang máy), ai đang online, trò chuyện,
+🧑 Ngoại hình (miễn phí), đăng nhập. Đã bỏ: nhiệm vụ, xu / đá (cả xu rơi trên sàn), cửa hàng, cửa hàng trang phục, túi đồ, thăng chức
+(cả biểu tượng cấp bậc trên tên), câu hỏi / thử thách, việc được giao, hoạt động tại chỗ, đồng nghiệp ghé hỏi, sự kiện, hỏi sếp (AI),
+dự báo thời tiết, nút "xoá dữ liệu cũ".
 
 **Người không online ngồi làm việc tại bàn, không đi đâu cả** (không đi pha cà phê, không ăn trưa, không tan làm, không có "sếp" đi
-tuần). Văn phòng luôn ở 10:00 sáng, không có màn hình "hết ngày làm việc". Người **đang online** thì hiện theo máy của chính họ: họ đi
+tuần), không có màn hình "hết ngày làm việc". Người **đang online** thì hiện theo máy của chính họ (vòng xanh 🟢 dưới chân): họ đi
 đâu, nhân vật đi đó. Nhờ vậy người mới luôn thấy mọi người ở đúng chỗ ngồi.
+
+**Giờ trong app = giờ thật ở Việt Nam** (đồng hồ ☀️ / 🌙 trên thanh trên cùng); trời tối dần sau 18:00 như ngoài đời.
+
+## 🔎 Tìm đồng nghiệp (cho mọi người)
+
+1. Bấm **🔎 Tìm chỗ ngồi của đồng nghiệp…** (giữa màn hình, trên điện thoại ở dưới cùng) hoặc phím **/**.
+2. Gõ tên (không cần dấu: "hung" ra "Hùng"), số ghế hoặc dự án. Lọc nhanh: theo tầng, 🟢 Đang online, 🆕 Người mới. Chưa gõ gì thì
+   danh sách hiện người đang online và đồng nghiệp mới. ↑↓ để chọn, Enter để tìm.
+3. App diễn hoạt cảnh tìm: **đi thang máy** (cửa đóng, số tầng nhảy, "ding") nếu người đó ở tầng khác → **radar quét** cả tầng →
+   camera **bay tới chỗ ngồi** và vẽ đường đi từ chỗ bạn đứng → **ghim đỏ rơi xuống**, đèn rọi, pháo giấy, người đó vẫy "👋 Mình ở đây!".
+   Bấm / kéo / phím bất kỳ để bỏ qua hoạt cảnh.
+4. Thẻ kết quả: tên, tầng, ghế, khu, dự án, online hay đang ngồi tại bàn, mất khoảng bao nhiêu giây đi bộ.
+   **🚶 Dẫn tôi tới**: nhân vật tự đi tới (kể cả thang máy). 🔁 Xem lại, 🔎 Tìm người khác.
+5. Bấm vào một người trên bản đồ cũng ra ngay ghim và thẻ này.
 
 ## Ai ngồi đâu: sửa trong Excel
 

@@ -16,5 +16,11 @@
   admin dán trong ⚙️ Sơ đồ), khoá ghế = tầng + số ghế, đọc lại tối đa mỗi phút (`server/roster.js`), có tải file lên dự phòng.
   Không thêm thư viện Excel (lỗ hổng): dùng `server/xlsx.js`. Test: `test/roster.test.js`.
   **Người không online ngồi làm việc tại bàn, không đi đâu cả** (chủ repo, 12/2026): `finder.js` thay `agentsUpdate` (luôn `sit`),
-  tắt `bossUpdate`, giữ giờ game 10:00 (`dayUpdate`, không ăn trưa / tan làm / màn hình hết ngày). Người online đi theo máy họ (`netHide`).
+  tắt `bossUpdate`, không có ngày game (`dayUpdate`: không ăn trưa / tan làm / màn hình hết ngày). Người online đi theo máy họ (`netHide`).
+  **Không hiện tiền / thứ không cần** (chủ repo, 12/2026: "nhiệm vụ của app này là tìm kiếm chỗ ngồi"): không xu trên sàn, cấp bậc,
+  cửa hàng trang phục (thay bằng 🧑 Ngoại hình miễn phí), hoạt động tại chỗ, nút xoá dữ liệu.
+  **Tìm có hoạt cảnh sinh động** (cùng lời): `public/finder-search.js` (nút 🔎 / phím `/`, tìm không dấu, lọc tầng / online / mới,
+  thang máy → radar → bay tới → ghim + thẻ "Dẫn tôi tới"; mọi thao tác bỏ qua hoạt cảnh), vẽ trên `render` gốc. Người online: vòng xanh.
+  **Giờ = giờ thật Việt Nam** (chủ repo, 12/2026: "thời gian trong game giống thời gian đời thật real time"): `gameHour` theo UTC+7,
+  không ghi `SAVE.clock`. Test: `test/roster.test.js` (trang có `finder-search.js`, file parse được).
 - Trả lời chủ repo bằng tiếng Việt, ngắn gọn. `npm test` phải pass trước khi push.

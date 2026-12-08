@@ -51,12 +51,13 @@ Thay đổi so với file thiết kế gốc (chỉ những dòng này):
 
 ## 🔎 Tìm chỗ ngồi (`/tim-cho`): bản dành cho người mới
 
-Bản sao của game chỉ giữ phần tìm chỗ: bản đồ, ô tìm đồng nghiệp, dẫn đường, online, chat, trang phục, đăng nhập. Bỏ nhiệm vụ, xu,
-cửa hàng, câu hỏi, việc được giao, hỏi sếp. **Ai ngồi đâu lấy từ file Excel trên OneDrive** do quản trị sửa; server đọc lại mỗi phút,
+Bản sao của game chỉ giữ phần tìm chỗ: bản đồ, **🔎 tìm đồng nghiệp có hoạt cảnh** (thang máy → radar → camera bay tới → ghim, đèn rọi),
+dẫn đường, online (vòng xanh), chat, ngoại hình, đăng nhập; **giờ = giờ thật Việt Nam**. Bỏ nhiệm vụ, xu (cả xu trên sàn), cửa hàng,
+cửa hàng trang phục, cấp bậc, câu hỏi, việc được giao, hỏi sếp. **Ai ngồi đâu lấy từ file Excel trên OneDrive** do quản trị sửa; server đọc lại mỗi phút,
 trang đang mở tự cập nhật. Hướng dẫn cho quản trị: [docs/TIM-CHO.md](docs/TIM-CHO.md).
 
 - `public/tim-cho.html` (VI) và `public/finder.html` (EN) được **tạo tự động** từ trang game (`npm run build`); phần riêng nằm ở
-  `public/finder.js` (tắt phần chơi, áp sơ đồ, bảng quản trị) và `server/roster.js` (đọc Excel, link OneDrive, tìm thay đổi).
+  `public/finder.js` (tắt phần chơi, áp sơ đồ, bảng quản trị), `public/finder-search.js` (tìm kiếm + hoạt cảnh, vòng online, giờ thật) và `server/roster.js` (đọc Excel, link OneDrive, tìm thay đổi).
 - Đọc .xlsx bằng `server/xlsx.js` (tự viết, không thư viện ngoài: thư viện Excel phổ biến kéo theo gói có lỗ hổng bảo mật).
 - API: `GET /api/roster.js` (trang nạp trước game), `GET /api/roster?v=` (kiểm tra mỗi phút), `/api/admin/roster*` (cần `ADMIN_KEY`).
 

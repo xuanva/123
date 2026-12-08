@@ -96,7 +96,8 @@ test('finder pages are up to date (npm run build) and keep the game hooks', () =
   for (const [src, out, title] of PAGES) {
     const page = fs.readFileSync(new URL('../public/' + out, import.meta.url), 'utf8');
     assert.equal(buildFinder(fs.readFileSync(new URL('../public/' + src, import.meta.url), 'utf8'), title), page, out);
-    assert.ok(page.includes('<script src="/api/roster.js"></script>\n<script src="finder.js"></script>'));
+    assert.ok(page.includes('<script src="/api/roster.js"></script>\n<script src="finder.js"></script>\n<script src="finder-search.js"></script>'));
   }
   new Function(fs.readFileSync(new URL('../public/finder.js', import.meta.url), 'utf8'));
+  new Function(fs.readFileSync(new URL('../public/finder-search.js', import.meta.url), 'utf8'));
 });
