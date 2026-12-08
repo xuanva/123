@@ -51,7 +51,7 @@
   vừa gõ tới `POST /api/admin/login {name, password}`, server so với `claims/<key>` (PBKDF2 như trang) rồi trả token `u.<tên>.<chữ ký
   HMAC bằng ADMIN_KEY>` (không lộ ADMIN_KEY); đăng xuất nhân vật thì bỏ token. Test: `test/roster.test.js` ("admin by name").
 - **💡 Buổi tối có đèn** (chủ repo, 12/2026: "buổi tối thì có đèn nhé tối quá"): `finder.js` thay `drawNight` ở tầng 8 / 3A: đèn trần
-  lưới 38 đơn vị trong phần nhà (theo bản vẽ tầng), sáng đều, bàn có người hơi sáng màn hình; chỉ ngoài nhà tối. Tầng 1 (ngoài trời), B1: như game.
+  lưới 38 đơn vị trong phần nhà (theo bản vẽ tầng), sáng đều, bàn có người hơi sáng màn hình; chỉ ngoài nhà tối. **Đèn vàng dọc cả dãy bàn** ("đèn vàng theo cả dãy luôn"): mỗi dãy (`FL.desks` dài ≥ 40) một đèn thả dài màu vàng ấm. Tầng 1 (ngoài trời), B1: như game.
 - **🩺 `/api/health`** (chủ repo, 12/2026: "check database"): xem database có kết nối được không, chạy cả khi app không khởi động
   được (`api/index.js` gọi trước `getApp`; `server/health.js`). Ghi địa chỉ database, token chỉ "đã đặt (n ký tự)", không bao giờ in token.
   Turso 404 = database không tồn tại; 401 = token sai. Test: `test/health.test.js`.

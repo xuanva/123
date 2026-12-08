@@ -147,10 +147,26 @@
         var hole = function (x, y, r, a) { var g = lctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(0,0,0,' + a + ')'); g.addColorStop(0.55, 'rgba(0,0,0,' + (a * 0.8) + ')'); g.addColorStop(1, 'rgba(0,0,0,0)'); lctx.fillStyle = g; lctx.beginPath(); lctx.arc(x, y, r, 0, 7); lctx.fill(); };
         L.forEach(function (p) { hole(p[0], p[1], 40, 0.8); });
         hole(player.x, player.y - 6, 26, 0.9);
+        // 💡 yellow lights all along every row of desks (owner, 12/2026: "đèn vàng theo cả dãy luôn"): a linear pendant over each row
+        var rows = (FL.desks || []).filter(function (r) { return Math.max(r.w, r.h) >= 40 && r.x + r.w > x0 && r.x < x1 && r.y + r.h > y0 && r.y < y1; });
+        var strip = function (c, r, R, stops) {        // a glow along the row's long axis, fading out across it
+          var v = r.h > r.w, len = (v ? r.h : r.w) + 10, cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+          c.save(); c.translate(cx, cy); if (v) c.rotate(Math.PI / 2);
+          var g = c.createLinearGradient(0, -R, 0, R); stops.forEach(function (st) { g.addColorStop(st[0], st[1]); });
+          c.fillStyle = g; c.fillRect(-len / 2, -R, len, 2 * R);
+          c.restore();
+        };
+        rows.forEach(function (r) { strip(lctx, r, 30, [[0, 'rgba(0,0,0,0)'], [0.5, 'rgba(0,0,0,.95)'], [1, 'rgba(0,0,0,0)']]); });
         ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(lightCv, 0, 0); ctx.restore();
         // the warm light itself, and a soft glow at the desks where someone works
         ctx.save(); ctx.globalCompositeOperation = 'lighter';
         L.forEach(function (p) { var g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], 30); g.addColorStop(0, 'rgba(255,214,150,' + (0.16 * d) + ')'); g.addColorStop(1, 'rgba(255,214,150,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p[0], p[1], 30, 0, 7); ctx.fill(); });
+        rows.forEach(function (r) {
+          strip(ctx, r, 22, [[0, 'rgba(255,196,80,0)'], [0.5, 'rgba(255,196,80,' + (0.34 * d) + ')'], [1, 'rgba(255,196,80,0)']]);
+          var v = r.h > r.w, len = (v ? r.h : r.w) * 0.92, cx = r.x + r.w / 2, cy = r.y + r.h / 2;     // the fixture itself
+          ctx.fillStyle = 'rgba(255,226,140,' + (0.75 * d) + ')';
+          if (v) ctx.fillRect(cx - 0.8, cy - len / 2, 1.6, len); else ctx.fillRect(cx - len / 2, cy - 0.8, len, 1.6);
+        });
         FL.seats.forEach(function (st) {
           if (!st.name || (st.ag && st.ag.mode !== 'sit') || st.x < x0 || st.x > x1 || st.y < y0 || st.y > y1) return;
           var x = st.x + st.dir[0] * 9, y = st.y + st.dir[1] * 9, g = ctx.createRadialGradient(x, y, 0, x, y, 12);
