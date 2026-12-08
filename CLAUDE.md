@@ -29,7 +29,11 @@
   **Không hiện tiền / thứ không cần** (chủ repo, 12/2026: "nhiệm vụ của app này là tìm kiếm chỗ ngồi"): không xu trên sàn, cấp bậc,
   cửa hàng trang phục (thay bằng 🧑 Ngoại hình miễn phí), hoạt động tại chỗ, nút xoá dữ liệu.
   **Tìm có hoạt cảnh sinh động** (cùng lời): `public/finder-search.js` (nút 🔎 / phím `/`, tìm không dấu, lọc tầng / online / mới,
-  thang máy → radar → bay tới → ghim + thẻ "Dẫn tôi tới"; mọi thao tác bỏ qua hoạt cảnh), vẽ trên `render` gốc. Người online: vòng xanh.
+  thang máy → radar → bay tới → ghim + thẻ "Dẫn tôi tới"; mọi thao tác bỏ qua hoạt cảnh), vẽ trên `render` gốc.
+  **Thang máy thật hơn** (chủ repo, 12/2026: "hoạt cảnh thang máy chưa đẹp, làm thật hơn"): `finder-search.js lift()` nhìn từ trong cabin
+  (trần đèn, bảng số tầng, bảng nút có nút tầng sáng, tay vịn, cửa inox; khe cửa mở là bản đồ thật), số tầng chạy qua từng tầng của toà
+  (`BUILDING`, không có tầng 4: 3A), nhanh dần rồi chậm dần, rung nhẹ, ding; chạm / phím bất kỳ = đi nhanh. Dùng cho cả 🔎 và thang máy
+  của game (`window.ride`, trừ xe xuống hầm có `text`). Người online: vòng xanh.
   **Giờ = giờ thật Việt Nam** (chủ repo, 12/2026: "thời gian trong game giống thời gian đời thật real time"): `gameHour` theo UTC+7,
   không ghi `SAVE.clock`. Test: `test/roster.test.js` (trang có `finder-search.js`, file parse được).
 - **Nhân vật đẹp hơn, tuỳ biến nhiều hơn** (chủ repo, 12/2026: "nhân vật chi tiết và đẹp hơn, lúc đăng nhập thêm nhiều tùy biến"):
@@ -42,6 +46,12 @@
   Test: `test/roster.test.js` ("home page is the seat finder").
 - **Sau mỗi lần sửa, gửi link để chủ repo test** (chủ repo, 12/2026): app chạy ở https://whvnsmap.vercel.app (Vercel tự deploy từ `main`):
   trang chính `/` (tìm chỗ, EN), `/tim-cho` (VI), game gốc `/game`. Ghi kèm link thẳng tới chỗ vừa sửa và nhắc Ctrl + F5.
+- **Admin theo tên** (chủ repo, 12/2026: "add Pham Xuan Va là Admin luôn"): `server/app.js ADMIN_NAMES` (mặc định Pham Xuan Va, thêm
+  người bằng biến `ADMIN_NAMES`, cách nhau dấu phẩy). Đăng nhập bằng mật khẩu nhân vật của chính họ là có quyền admin: trang gửi mật khẩu
+  vừa gõ tới `POST /api/admin/login {name, password}`, server so với `claims/<key>` (PBKDF2 như trang) rồi trả token `u.<tên>.<chữ ký
+  HMAC bằng ADMIN_KEY>` (không lộ ADMIN_KEY); đăng xuất nhân vật thì bỏ token. Test: `test/roster.test.js` ("admin by name").
+- **💡 Buổi tối có đèn** (chủ repo, 12/2026: "buổi tối thì có đèn nhé tối quá"): `finder.js` thay `drawNight` ở tầng 8 / 3A: đèn trần
+  lưới 38 đơn vị trong phần nhà (theo bản vẽ tầng), sáng đều, bàn có người hơi sáng màn hình; chỉ ngoài nhà tối. Tầng 1 (ngoài trời), B1: như game.
 - **🩺 `/api/health`** (chủ repo, 12/2026: "check database"): xem database có kết nối được không, chạy cả khi app không khởi động
   được (`api/index.js` gọi trước `getApp`; `server/health.js`). Ghi địa chỉ database, token chỉ "đã đặt (n ký tự)", không bao giờ in token.
   Turso 404 = database không tồn tại; 401 = token sai. Test: `test/health.test.js`.

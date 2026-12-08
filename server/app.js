@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 // The game page (public/index.html) was made as a claude.ai artifact: it reads and writes through window.claude
 // (db, user, room, sample). public/claude-shim.js gives the page the same window.claude outside claude.ai and
 // sends everything here. One Express app for local runs (server/index.js) and Vercel (api/index.js).
@@ -36,13 +37,13 @@ export function makeApp(db, { serveStatic = true } = {}) {
     return [coll, id];
   };
 
-  app.get('/api/config', (req, res) => res.json({ ai: aiOn() }));
+  app.get('/api/config', (req, res) => res.json({ ai: aiOn(), adminNames: ADMIN_NAMES }));
   app.get('/api/health', async (req, res) => res.set('Cache-Control', 'no-store').json(await dbHealth()));
 
   // admin = whoever knows ADMIN_KEY (the page keeps it after opening the game once with ?admin=KEY)
   app.get('/api/me', (req, res) => {
     const key = process.env.ADMIN_KEY;
-    res.json({ admin: !!key && req.get('x-admin-key') === key });
+    res.json({ admin: !!key && isAdmin(req) });
   });
 
   app.get('/api/doc/:coll/:id', async (req, res) => {
@@ -104,7 +105,22 @@ export function makeApp(db, { serveStatic = true } = {}) {
   /* ---------- 🔎 Seat finder (tim-cho.html): who sits where is made and changed in the app by the admin ----------
      No file: the admin signs in on the page, edits seats on the map and saves (owner, 12/2026: "tôi ko muốn dựa vào file nào cả,
      tôi trực tiếp tạo ra bản đồ và admin thay đổi dễ dàng và lưu, có thể in ra một sơ đồ dễ hiểu"). */
-  const isAdmin = req => !!process.env.ADMIN_KEY && req.get('x-admin-key') === process.env.ADMIN_KEY;
+  /* admins: whoever knows ADMIN_KEY, and the people named in ADMIN_NAMES (owner, 12/2026: "add Pham Xuan Va là Admin luôn"),
+     when they sign in with their own character password. The server checks that password against the account
+     (claims/<key>, same PBKDF2 as the page) and gives back a token signed with ADMIN_KEY: "u.<name>.<signature>". */
+  const ADMIN_NAMES = ['Pham Xuan Va', ...String(process.env.ADMIN_NAMES || '').split(',')].map(x => x.trim()).filter(Boolean);
+  const nrm = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
+  const claimKey = n => 'k_' + nrm(n).replace(/[^a-z0-9]+/g, '_').slice(0, 60);
+  const isAdminName = n => ADMIN_NAMES.some(a => nrm(a) === nrm(n));
+  const sign = n => crypto.createHmac('sha256', process.env.ADMIN_KEY).update('admin:' + nrm(n)).digest('base64url');
+  const userToken = n => 'u.' + Buffer.from(n).toString('base64url') + '.' + sign(n);
+  const tokenOk = t => {
+    const m = /^u\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/.exec(String(t || '')); if (!m) return false;
+    const n = Buffer.from(m[1], 'base64url').toString();
+    const a = Buffer.from(sign(n)), b = Buffer.from(m[2]);
+    return isAdminName(n) && a.length === b.length && crypto.timingSafeEqual(a, b);
+  };
+  const isAdmin = req => !!process.env.ADMIN_KEY && (req.get('x-admin-key') === process.env.ADMIN_KEY || tokenOk(req.get('x-admin-key')));
   const adminOnly = (req, res, next) => isAdmin(req) ? next() : res.status(403).json({ code: 'permission_denied', error: 'admin only' });
   const pub = st => st.roster ? { v: st.roster.v, at: st.roster.changedAt || st.roster.at, rows: st.roster.rows, news: st.news } : null;
 
@@ -121,9 +137,22 @@ export function makeApp(db, { serveStatic = true } = {}) {
 
   // admin sign-in on the page: the password is ADMIN_KEY (set on the server, never in the repo)
   app.post('/api/admin/login', async (req, res) => {
-    const key = process.env.ADMIN_KEY;
+    const key = process.env.ADMIN_KEY, b = req.body || {};
     if (!key) return res.status(503).json({ error: 'ADMIN_KEY chưa được đặt trên server' });
-    if (String((req.body && req.body.key) || '') === key) return res.json({ ok: true });
+    if (b.name != null) {          // an admin by name: their own account password
+      const name = String(b.name).slice(0, 80), pw = String(b.password || '');
+      if (isAdminName(name) && pw) {
+        const row = await db.get('SELECT data FROM docs WHERE coll=? AND id=?', ['claims', claimKey(name)]);
+        const c = row && row.data !== GONE ? JSON.parse(row.data) : null;
+        if (c && c.h && c.s != null) {
+          const h = crypto.pbkdf2Sync(pw, String(c.s), 120000, 32, 'sha256').toString('hex');
+          if (h === c.h) return res.json({ ok: true, token: userToken(name) });
+        }
+      }
+      await new Promise(r => setTimeout(r, 400));
+      return res.status(401).json({ error: 'Không phải tài khoản admin' });
+    }
+    if (String(b.key || '') === key) return res.json({ ok: true });
     await new Promise(r => setTimeout(r, 400));
     res.status(401).json({ error: 'Sai mật khẩu admin' });
   });

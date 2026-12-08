@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import { openDb } from '../server/db.js';
 import { makeApp } from '../server/app.js';
 import { diffRoster, floorId, seatNum } from '../server/roster.js';
@@ -75,6 +76,7 @@ test('finder pages are up to date (npm run build) and keep the game hooks', () =
   new Function(fj);
   // no "Original plan" button / P key in the finder; the top buttons are laid out in even rows (tidyTop)
   assert.match(fj, /#bPlan,#searchWrap\{display:none!important\}/); assert.match(fj, /window\.togglePlan = function \(\) \{\}/);
+  assert.match(fj, /window\.drawNight = function/);                     // office lights on at night
   assert.ok(!/bản vẽ gốc|original plan/i.test(fj.replace(/\/\*[\s\S]*?\*\//g, '')));
   new Function(fs.readFileSync(new URL('../public/finder-search.js', import.meta.url), 'utf8'));
   new Function(fs.readFileSync(new URL('../public/finder-look.js', import.meta.url), 'utf8'));
@@ -91,5 +93,27 @@ test('home page is the seat finder, the game stays at /game', async () => {
     const v = JSON.parse(fs.readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
     assert.deepEqual(v.redirects[0], { source: '/', destination: '/finder', permanent: false });
     assert.ok(v.rewrites.some(x => x.source === '/game' && x.destination === '/index.html'));
+  } finally { srv.close(); }
+});
+
+test('admin by name: Pham Xuan Va signs in with their own account password and gets an admin token', async () => {
+  process.env.ADMIN_KEY = 'adm'; process.env.DB_FILE = ':memory:';
+  const db = await openDb(), srv = makeApp(db).listen(0), base = `http://127.0.0.1:${srv.address().port}`;
+  const salt = 'abcd', h = crypto.pbkdf2Sync('mypw', salt, 120000, 32, 'sha256').toString('hex');
+  await db.run('INSERT INTO docs(coll,id,data,updated_at) VALUES(?,?,?,?)', ['claims', 'k_pham_xuan_va', JSON.stringify({ h, s: salt, n: 'Pham Xuan Va' }), Date.now()]);
+  await db.run('INSERT INTO docs(coll,id,data,updated_at) VALUES(?,?,?,?)', ['claims', 'k_le_van_b', JSON.stringify({ h, s: salt, n: 'Le Van B' }), Date.now()]);
+  const J = { 'Content-Type': 'application/json' };
+  const login = body => fetch(base + '/api/admin/login', { method: 'POST', headers: J, body: JSON.stringify(body) });
+  try {
+    assert.ok((await (await fetch(base + '/api/config')).json()).adminNames.includes('Pham Xuan Va'));
+    assert.equal((await login({ name: 'Pham Xuan Va', password: 'wrong' })).status, 401);
+    assert.equal((await login({ name: 'Le Van B', password: 'mypw' })).status, 401);           // right password, not an admin
+    const r = await (await login({ name: 'Phạm Xuân Va', password: 'mypw' })).json();
+    assert.match(r.token, /^u\./); assert.ok(!r.token.includes('adm'));
+    assert.equal((await (await fetch(base + '/api/me', { headers: { 'x-admin-key': r.token } })).json()).admin, true);
+    const put = await fetch(base + '/api/admin/roster/rows', { method: 'PUT', headers: { ...J, 'x-admin-key': r.token }, body: JSON.stringify({ base: null, rows: [{ floor: '8', num: '1', name: 'A' }] }) });
+    assert.equal(put.status, 200);
+    const forged = 'u.' + Buffer.from('Le Van B').toString('base64url') + '.' + r.token.split('.')[2];
+    assert.equal((await (await fetch(base + '/api/me', { headers: { 'x-admin-key': forged } })).json()).admin, false);
   } finally { srv.close(); }
 });

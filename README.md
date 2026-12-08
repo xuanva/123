@@ -49,13 +49,13 @@ Thay đổi so với file thiết kế gốc (chỉ những dòng này):
 - lưu tiến độ mỗi 3 giây thay cho 15 giây (2 dòng `setInterval`, xem "Đồng bộ real time");
 - nút "Original plan": không vẽ khi chưa có ảnh bản vẽ (tránh đứng màn hình). Ảnh cần chép vào `public/img/` (xem `public/img/README.md`).
 - Tầng 8 (chủ repo, 12/2026): vách gỗ sau dãy tủ / máy in và dọc lối đi giữa hai cụm bàn; quầy máy in chỉ còn **1 máy in**, phần còn lại là tủ (điểm lấy giấy in dời ra hành lang phía dưới).
-- Tên app (chủ repo, 12/2026): "4aLangHa Simulator" → **WHVN Smap**, chữ **S** màu đỏ (`#e53935`) ở logo đăng nhập và thanh trên cùng.
+- Tên app (chủ repo, 12/2026): "4aLangHa Simulator" → **WHVN Smap**, chữ **S** màu đỏ (`#e53935`) ở logo đăng nhập, thanh trên cùng và chữ vẽ trên sàn sảnh tầng 3A.
 
 ## 🔎 Tìm chỗ ngồi (`/tim-cho`): bản dành cho người mới
 
 **Trang chính (`/`) mở thẳng bản Tìm chỗ ngồi** (`/finder`, tiếng Việt `/tim-cho`). Game đầy đủ (nhiệm vụ, xu, cửa hàng) vẫn ở `/game`.
 
-Bản sao của game chỉ giữ phần tìm chỗ: bản đồ, **🔎 tìm đồng nghiệp có hoạt cảnh** (thang máy → radar → camera bay tới → ghim, đèn rọi),
+Bản sao của game chỉ giữ phần tìm chỗ: bản đồ, **🔎 tìm đồng nghiệp có hoạt cảnh** (thang máy nhìn từ trong cabin: bấm nút tầng, cửa inox đóng, số tầng chạy, ding, cửa mở ra tầng mới → radar → camera bay tới → ghim, đèn rọi),
 dẫn đường, online (vòng xanh), chat, ngoại hình, đăng nhập; **giờ = giờ thật Việt Nam**. Bỏ nhiệm vụ, xu (cả xu trên sàn), cửa hàng,
 cửa hàng trang phục, cấp bậc, câu hỏi, việc được giao, hỏi sếp. **Ai ngồi đâu do admin sửa ngay trên bản đồ** (🔐 Đăng nhập admin → bấm người → ✏️ Sửa / 🔀 Đổi chỗ,
 bấm ghế trống để xếp người), lưu lên server, trang của mọi người tự cập nhật sau tối đa 30 giây; không dùng file Excel / OneDrive.
@@ -93,6 +93,7 @@ npm run build
 | `ANTHROPIC_API_KEY` | bật 🎓 Ask. Không có thì sếp "đang họp" |
 | `AI_MODEL` (mặc định `claude-opus-5-5`), `AI_DAILY_LIMIT` (mặc định 30) | model và số câu hỏi mỗi người mỗi ngày |
 | `ADMIN_KEY` | mật khẩu admin: 🔐 Đăng nhập admin ở màn hình đăng nhập (hoặc mở một lần với `?admin=KEY`) → sửa / đổi chỗ ngồi, in sơ đồ, reset tài khoản nhân vật |
+| `ADMIN_NAMES` | (tuỳ chọn) thêm người là admin theo tên, cách nhau dấu phẩy; **Pham Xuan Va** luôn là admin. Họ đăng nhập bằng mật khẩu nhân vật của mình |
 | `PORT` | cổng khi chạy `npm start` (mặc định 3000) |
 
 ## Đưa lên Vercel

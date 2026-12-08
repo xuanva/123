@@ -42,6 +42,7 @@
     try { strip(); } catch (e) { console.error('finder strip', e); }
     try { live(); } catch (e) { console.error('finder live', e); }
     try { adminButton(); } catch (e) { console.error('finder admin', e); }
+    try { adminByName(); } catch (e) { console.error('finder admin name', e); }
     try { keepProfile(); } catch (e) { console.error('finder profile', e); }
   });
 
@@ -111,6 +112,53 @@
       }
     };
     window.bossUpdate = noop;
+    // 💡 evening: the office lights are on (owner, 12/2026: "buổi tối thì có đèn nhé tối quá"). Ceiling lights on a grid over
+    // every walkable part of the floor make warm pools of light; desks with someone at them glow a little (screen / desk lamp).
+    // Only what has no light (outside the building) stays dark, and lighter than before. Floor 1 outside and B1: as the game.
+    if (typeof drawNight === 'function') {
+      var night0 = drawNight, LIT = {};
+      var lightsOf = function (f) {
+        if (LIT[f.id]) return LIT[f.id];
+        // inside the building = the floor drawing is not the dark background there (prepareFloor paints #2a2d33 first)
+        var out = [], step = 38, px = null;
+        try { px = f.map.getContext('2d').getImageData(0, 0, f.map.width, f.map.height).data; } catch (e) {}
+        var inside = function (x, y) {
+          if (!px) return true;
+          var i = Math.round((x - f.x0) * K), j = Math.round((y - f.y0) * K);
+          if (i < 0 || j < 0 || i >= f.map.width || j >= f.map.height) return false;
+          var o = (j * f.map.width + i) * 4; return Math.abs(px[o] - 42) + Math.abs(px[o + 1] - 45) + Math.abs(px[o + 2] - 51) > 18;
+        };
+        for (var y = f.y0 + step / 2; y < f.y0 + f.h; y += step) for (var x = f.x0 + step / 2; x < f.x0 + f.w; x += step) {
+          var n = 0; [[0, 0], [-9, 0], [9, 0], [0, -9], [0, 9]].forEach(function (q) { if (inside(x + q[0], y + q[1])) n++; });
+          if (n >= 3) out.push([x, y]);
+        }
+        return (LIT[f.id] = out);
+      };
+      window.drawNight = function () {
+        if (!FL || FL.id === 'B1' || FL.outdoor || !FL.free) return night0.apply(this, arguments);
+        var d = darkness(gameHour()); if (d <= 0.01) return;
+        if (lightCv.width !== cv.width || lightCv.height !== cv.height) { lightCv.width = cv.width; lightCv.height = cv.height; }
+        lctx.globalCompositeOperation = 'source-over'; lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, lightCv.width, lightCv.height);
+        lctx.fillStyle = 'rgba(10,16,42,' + (0.42 * d) + ')'; lctx.fillRect(0, 0, lightCv.width, lightCv.height);
+        lctx.setTransform(DPR * cam.z, 0, 0, DPR * cam.z, DPR * (VW / 2 - cam.x * cam.z), DPR * (VH / 2 - cam.y * cam.z));
+        lctx.globalCompositeOperation = 'destination-out';
+        var x0 = cam.x - VW / 2 / cam.z - 60, x1 = cam.x + VW / 2 / cam.z + 60, y0 = cam.y - VH / 2 / cam.z - 60, y1 = cam.y + VH / 2 / cam.z + 60;
+        var L = lightsOf(FL).filter(function (p) { return p[0] > x0 && p[0] < x1 && p[1] > y0 && p[1] < y1; });
+        var hole = function (x, y, r, a) { var g = lctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(0,0,0,' + a + ')'); g.addColorStop(0.55, 'rgba(0,0,0,' + (a * 0.8) + ')'); g.addColorStop(1, 'rgba(0,0,0,0)'); lctx.fillStyle = g; lctx.beginPath(); lctx.arc(x, y, r, 0, 7); lctx.fill(); };
+        L.forEach(function (p) { hole(p[0], p[1], 40, 0.8); });
+        hole(player.x, player.y - 6, 26, 0.9);
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(lightCv, 0, 0); ctx.restore();
+        // the warm light itself, and a soft glow at the desks where someone works
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        L.forEach(function (p) { var g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], 30); g.addColorStop(0, 'rgba(255,214,150,' + (0.16 * d) + ')'); g.addColorStop(1, 'rgba(255,214,150,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p[0], p[1], 30, 0, 7); ctx.fill(); });
+        FL.seats.forEach(function (st) {
+          if (!st.name || (st.ag && st.ag.mode !== 'sit') || st.x < x0 || st.x > x1 || st.y < y0 || st.y > y1) return;
+          var x = st.x + st.dir[0] * 9, y = st.y + st.dir[1] * 9, g = ctx.createRadialGradient(x, y, 0, x, y, 12);
+          g.addColorStop(0, 'rgba(190,220,255,' + (0.22 * d) + ')'); g.addColorStop(1, 'rgba(190,220,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 12, 0, 7); ctx.fill();
+        });
+        ctx.restore();
+      };
+    }
     // no game day (no lunch / home / "end of the day" screen); the light follows real Vietnam time (finder-search.js gameHour)
     window.dayUpdate = function () {
       try { var hb = document.getElementById('homeBtn'); if (hb) hb.style.display = 'none'; renderAct(false); } catch (e) {}
@@ -176,7 +224,16 @@
     var busy = false;
     function lay() {
       if (busy) return; busy = true;
+      try { core(); } finally { busy = false; }
+      // the "looking for… / found" pill goes under everything at the top
       try {
+        var rd = document.getElementById('fsRadar'), bottom = 0;
+        ['hud', 'fsBtn', 'tools'].forEach(function (id) { var e = document.getElementById(id); if (e && getComputedStyle(e).display !== 'none') { var r = e.getBoundingClientRect(); if (r.top < innerHeight / 2) bottom = Math.max(bottom, r.bottom); } });
+        if (rd && bottom) rd.style.top = (bottom + 10) + 'px';
+      } catch (e) {}
+    }
+    function core() {
+      {
         var tools = document.getElementById('tools'), hud = document.getElementById('hud'), fb = document.getElementById('fsBtn');
         if (!tools) return;
         if (innerWidth <= 1150) {      // phone / tablet: card, search, buttons stacked at the top (nothing over the lift panel at the bottom)
@@ -203,7 +260,7 @@
           if (low) { fb.style.left = (hr.left + hr.width / 2) + 'px'; fb.style.width = Math.max(hr.width, 300) + 'px'; fb.style.top = (hr.bottom + 10) + 'px'; }   // under the card on the left
           else { fb.style.left = ((l + r) / 2) + 'px'; fb.style.width = Math.min(room, 440) + 'px'; fb.style.top = ''; }
         }
-      } finally { busy = false; }
+      }
     }
     addEventListener('resize', lay);
     var t0 = null, later = function () { clearTimeout(t0); t0 = setTimeout(lay, 30); };
@@ -320,6 +377,37 @@
     };
     o.querySelector('#faGo').onclick = go;
     inp.onkeydown = function (e) { if (e.key === 'Enter') go(); };
+  }
+  /* some people are admins by name (server ADMIN_NAMES, e.g. Pham Xuan Va): signing in with their own character password
+     is enough. The password typed in the sign-in form is sent once to /api/admin/login, which checks it against the account
+     and returns an admin token (kept like the admin password). Signing out of the character drops that token. */
+  async function adminByName() {
+    var names = [];
+    try { names = ((await (await fetch('/api/config', { cache: 'no-store' })).json()).adminNames || []).map(norm); } catch (e) { return; }
+    if (!names.length) return;
+    var pw = '';
+    var grab = function () { var i = document.getElementById('lgPw'); if (i) pw = i.value; };
+    document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('#lgGo')) grab(); }, true);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.id === 'lgPw') grab(); }, true);
+    if (typeof accEnter === 'function') {
+      var a0 = accEnter;
+      window.accEnter = async function (o) {
+        var p = pw; pw = '';
+        (async function () { try {
+          if (o && o.name && p && names.indexOf(norm(o.name)) >= 0 && !F.admin) {
+            var x = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: o.name, password: p }) });
+            var j = await x.json().catch(function () { return {}; });
+            if (x.ok && j.token) {
+              try { localStorage.setItem('xv_admin_key', j.token); } catch (e) {}
+              adminOn(); toast(t('🔐 ' + o.name + ' có quyền admin: ⚙️ Sơ đồ (admin) ở thanh nút trên cùng', '🔐 ' + o.name + ' is an admin: ⚙️ Seating (admin) in the top bar'));
+            }
+          }
+        } catch (e) {} })();              // at once, not after the character creator closes
+        return a0.apply(this, arguments);
+      };
+    }
+    var out = document.getElementById('bChar');      // 🚪 sign out of the character → the admin-by-name token goes too
+    if (out) out.addEventListener('click', function () { if (/^u\./.test(KEY())) adminOff(); }, true);
   }
   function adminOff() {
     try { localStorage.removeItem('xv_admin_key'); } catch (e) {}

@@ -1479,7 +1479,7 @@ function paint3(c){
   rect(c,[640,276,44,92],'#c99560','#7d5129');rect(c,[776,276,46,96],'#c99560','#7d5129');rect(c,[740,330,36,42],'#c99560','#7d5129');
   // foyer backdrop
   c.fillStyle='#6e4320';c.fillRect(842,350,110,7);
-  c.fillStyle='#f3cf86';c.font='800 15px "Be Vietnam Pro"';c.textAlign='center';c.fillText('4A LANG HA',897,320);c.fillText('SIMULATOR',897,338);
+  c.fillStyle='#f3cf86';c.font='800 15px "Be Vietnam Pro"';c.textAlign='center';c.fillText('WHVN',897,320);{const w=c.measureText('SMAP').width,x=897-w/2;c.textAlign='left';c.fillStyle='#e53935';c.fillText('S',x,338);c.fillStyle='#f3cf86';c.fillText('MAP',x+c.measureText('S').width,338);c.textAlign='center';}
   c.fillStyle='#8a5a2e';c.fillRect(1032,212,8,152);c.fillRect(820,276,16,92);
   // top row: column, copier, planters
   c.fillStyle='#4d4740';c.beginPath();c.arc(1280,248,36,0,7);c.fill();c.strokeStyle='rgba(255,255,255,.1)';c.lineWidth=2;for(let i=-36;i<36;i+=9){c.beginPath();c.moveTo(1280+i-20,212);c.lineTo(1280+i+20,284);c.stroke();}

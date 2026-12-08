@@ -19,7 +19,7 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     if (typeof SEATS === 'undefined' || typeof render !== 'function') return;
-    css(); ui(); hookRender(); realTime();
+    css(); ui(); hookRender(); realTime(); hookRide();
   });
 
   /* ---------------- real time (Vietnam, UTC+7) ---------------- */
@@ -70,15 +70,40 @@
       '#fsRadar .rd{width:26px;height:26px;border-radius:50%;border:2px solid #4cd97b;position:relative;overflow:hidden}',
       '#fsRadar .rd:after{content:"";position:absolute;inset:0;background:conic-gradient(from 0deg,rgba(76,217,123,.85),rgba(76,217,123,0) 30%);animation:fsSpin 1s linear infinite}',
       '@keyframes fsSpin{to{transform:rotate(360deg)}}',
-      '#fsLift{position:fixed;inset:0;z-index:58;display:none;pointer-events:none}',
-      '#fsLift .dl,#fsLift .dr{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(90deg,#9aa3ad,#c9d0d6 45%,#aab2ba);transition:transform .45s cubic-bezier(.6,.05,.3,1);box-shadow:inset 0 0 40px rgba(0,0,0,.25)}',
-      '#fsLift .dl{left:0;transform:translateX(-101%);border-right:2px solid #6c757d}#fsLift .dr{right:0;transform:translateX(101%);border-left:2px solid #6c757d}',
-      '#fsLift.shut .dl,#fsLift.shut .dr{transform:none}',
-      '#fsLift .ind{position:absolute;left:50%;top:22%;transform:translate(-50%,-50%) scale(.8);opacity:0;transition:opacity .25s,transform .25s;background:#14110f;border-radius:16px;padding:14px 26px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45)}',
-      '#fsLift.shut .ind{opacity:1;transform:translate(-50%,-50%) scale(1)}',
-      '#fsLift .num{font:800 54px/1 "Courier New",monospace;color:#ff6b3d;text-shadow:0 0 14px rgba(255,107,61,.8);min-width:110px}',
-      '#fsLift .arr{font:800 22px system-ui;color:#ff6b3d;animation:fsArr .5s ease-in-out infinite alternate}@keyframes fsArr{from{transform:translateY(3px);opacity:.5}to{transform:translateY(-3px);opacity:1}}',
-      '#fsLift .cap{position:absolute;left:50%;top:62%;transform:translateX(-50%);font:700 18px "Be Vietnam Pro",system-ui;color:#2b2f33;opacity:0;transition:opacity .3s;white-space:nowrap}#fsLift.shut .cap{opacity:1}',
+      /* 🛗 the lift, seen from inside the car: walls, ceiling lights, floor indicator, button panel, steel doors.
+         The doorway is a hole: while the doors are open you see the real map of the floor behind them. */
+      '#fsLift{position:fixed;inset:0;z-index:58;display:none;pointer-events:auto;cursor:pointer;--dw:min(46vw,400px);--dh:min(60vh,520px);opacity:0;transition:opacity .45s,transform .55s cubic-bezier(.3,.7,.3,1);transform:scale(1.08);transform-origin:50% 55%}',
+      '#fsLift.in{opacity:1;transform:none}#fsLift.out{opacity:0;transform:scale(1.4);transition:opacity .5s .1s,transform .6s cubic-bezier(.5,0,.7,.4)}',
+      '#fsLift .cab{position:absolute;inset:0;display:grid;grid-template-columns:1fr var(--dw) 1fr;grid-template-rows:minmax(96px,1fr) var(--dh) minmax(64px,.7fr)}',
+      '#fsLift.ride .cab{animation:fsHum .13s linear infinite}#fsLift.stop .cab{animation:fsStop .45s ease-out}',
+      '@keyframes fsHum{0%,100%{transform:translateY(0)}50%{transform:translateY(.7px)}}@keyframes fsStop{0%{transform:translateY(0)}35%{transform:translateY(5px)}70%{transform:translateY(-2px)}100%{transform:none}}',
+      '#fsLift .ceil{grid-column:1/4;position:relative;background:radial-gradient(60px 26px at 22% 30%,#fff6dc,rgba(255,240,200,0) 70%),radial-gradient(60px 26px at 50% 30%,#fff6dc,rgba(255,240,200,0) 70%),radial-gradient(60px 26px at 78% 30%,#fff6dc,rgba(255,240,200,0) 70%),linear-gradient(#3a3d42,#5c6168 70%,#7d848c)}',
+      '#fsLift .ceil::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:linear-gradient(#9aa1a9,#6e757d)}',
+      '#fsLift .ind{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:linear-gradient(#0d0d0f,#1c1c20);border:2px solid #2c2f34;border-radius:10px;padding:6px 16px;box-shadow:inset 0 0 12px rgba(0,0,0,.9),0 2px 0 rgba(255,255,255,.15)}',
+      '#fsLift .arr{width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:16px solid #ffb02e;filter:drop-shadow(0 0 6px rgba(255,160,40,.9));opacity:.25}',
+      '#fsLift .arr.dn{border-bottom:0;border-top:16px solid #ffb02e}#fsLift.ride .arr{opacity:1;animation:fsBlink .7s steps(2) infinite}#fsLift.arrive .arr{opacity:1;animation:fsBlink .3s steps(2) 3}',
+      '@keyframes fsBlink{50%{opacity:.3}}',
+      '#fsLift .num{position:relative;font:700 40px/1 "Courier New",monospace;color:#ffb02e;text-shadow:0 0 10px rgba(255,160,40,.85);min-width:74px;text-align:center;letter-spacing:2px}',
+      '#fsLift .num::before{content:"88";position:absolute;inset:0;color:rgba(255,176,46,.07);text-shadow:none}',
+      '#fsLift .lbl{font:600 11px "Be Vietnam Pro",system-ui;color:#c9b08a;max-width:150px;line-height:1.25;text-align:left}',
+      '#fsLift .wall{position:relative;background:repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 1px,transparent 1px 3px),linear-gradient(90deg,#5f666e,#a9b1b9 55%,#8f979f 80%,#6a7179)}',
+      '#fsLift .wall.r{background:repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 1px,transparent 1px 3px),linear-gradient(270deg,#5f666e,#a9b1b9 55%,#8f979f 80%,#6a7179)}',
+      '#fsLift .wall::before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(rgba(255,250,235,.18),rgba(0,0,0,.18))}',
+      '#fsLift .rail{position:absolute;top:58%;height:12px;border-radius:6px;background:linear-gradient(#f4f6f8,#9da4ab 55%,#e3e7ea);box-shadow:0 5px 8px rgba(0,0,0,.35)}#fsLift .wall.l .rail{left:-6px;right:18%}#fsLift .wall.r .rail{right:-6px;left:48%}',
+      '#fsLift .cop{position:absolute;left:12%;top:8%;width:min(74px,30%);bottom:8%;max-height:calc(var(--dh) * .84);border-radius:8px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px 3px),linear-gradient(90deg,#b8bfc6,#e1e5e9 50%,#aeb5bc);box-shadow:0 3px 10px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 0;box-sizing:border-box;overflow:hidden}',
+      '#fsLift .cop .plate{font:700 7.5px/1.3 system-ui;color:#4b5258;text-align:center;letter-spacing:.04em;margin-bottom:2px}',
+      '#fsLift .cop b{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;font:700 11px system-ui;color:#3b4046;background:radial-gradient(circle at 40% 35%,#fdfdfd,#c7ccd1 70%);box-shadow:inset 0 0 0 2px #8b9299,0 1px 2px rgba(0,0,0,.4);transition:color .2s,box-shadow .2s}',
+      '#fsLift .cop b.on{color:#ff9e1f;box-shadow:inset 0 0 0 2px #ffae3d,0 0 10px rgba(255,160,40,.9),0 1px 2px rgba(0,0,0,.4)}#fsLift .cop b.press{transform:scale(.92)}',
+      '#fsLift .cop i{font-style:normal;font:700 10px system-ui;color:#5b6167}',
+      '#fsLift .door{position:relative;overflow:hidden;box-shadow:0 0 0 9px #737a82,0 0 0 11px #4d535a,0 0 30px 11px rgba(0,0,0,.35)}',
+      '#fsLift .lf,#fsLift .rf{position:absolute;top:0;bottom:0;width:50%;transition:transform .9s cubic-bezier(.55,.05,.35,1);background:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.28) 42%,rgba(255,255,255,0) 54%),repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 1px,transparent 1px 2px),linear-gradient(90deg,#8c949c,#cfd5da 50%,#9ea6ae)}',
+      '#fsLift .lf{left:0;transform:translateX(-100%);box-shadow:inset -2px 0 0 #3c4248}#fsLift .rf{right:0;transform:translateX(100%);box-shadow:inset 2px 0 0 #3c4248}',
+      '#fsLift.shut .lf,#fsLift.shut .rf{transform:none}',
+      '#fsLift .flr{grid-column:1/4;position:relative;background:radial-gradient(circle at 20% 40%,rgba(255,255,255,.12) 0 1px,transparent 2px) 0 0/9px 11px,radial-gradient(circle at 70% 60%,rgba(255,255,255,.08) 0 1px,transparent 2px) 0 0/13px 7px,linear-gradient(#2c2e31,#17181a)}',
+      '#fsLift .sill{position:absolute;top:0;left:50%;transform:translateX(-50%);width:calc(var(--dw) + 22px);height:16px;background:repeating-linear-gradient(90deg,#b9bfc5 0 3px,#7b8188 3px 5px)}',
+      '#fsLift .cap{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font:600 13px "Be Vietnam Pro",system-ui;color:#d9cdb9;white-space:nowrap;opacity:.85}',
+      '#fsLift .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 45%,rgba(0,0,0,.45))}',
+      '@media (max-width:700px){#fsLift{--dw:56vw;--dh:52vh}#fsLift .cop{left:10%;width:42px}#fsLift .cop b{width:24px;height:24px;font-size:9.5px}#fsLift .num{font-size:30px;min-width:56px}#fsLift .lbl{display:none}}',
       '#fsRes{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(140%);z-index:40;width:min(560px,94vw);background:#fffaf3;border-radius:20px;box-shadow:0 18px 50px rgba(30,15,5,.4);padding:14px 16px;transition:transform .35s cubic-bezier(.2,.9,.3,1.2);font-family:"Be Vietnam Pro",system-ui}',
       '#fsRes{pointer-events:none;visibility:hidden}#fsRes.on{transform:translateX(-50%);pointer-events:auto;visibility:visible}',
       '.fsCardP{display:flex;gap:14px;align-items:center}.fsCardP canvas{width:64px;height:64px}',
@@ -134,7 +159,10 @@
     });
     var r = document.createElement('div'); r.id = 'fsRadar'; document.body.appendChild(r);
     var l = document.createElement('div'); l.id = 'fsLift';
-    l.innerHTML = '<div class="dl"></div><div class="dr"></div><div class="ind"><div class="arr" id="fsArr">▲</div><div class="num" id="fsNum">1</div></div><div class="cap" id="fsCap"></div>';
+    l.innerHTML = '<div class="cab"><div class="ceil"><div class="ind"><div class="arr" id="fsArr"></div><div class="num" id="fsNum">1</div><div class="lbl" id="fsLbl"></div></div></div>' +
+      '<div class="wall l"><div class="rail"></div></div><div class="door"><div class="lf"></div><div class="rf"></div></div>' +
+      '<div class="wall r"><div class="cop" id="fsCop"></div><div class="rail"></div></div>' +
+      '<div class="flr"><div class="sill"></div><div class="cap" id="fsCap"></div></div></div><div class="vig"></div>';
     document.body.appendChild(l);
     var c = document.createElement('div'); c.id = 'fsRes'; document.body.appendChild(c);
     addEventListener('keydown', function (e) {
@@ -237,29 +265,100 @@
     else setTimeout(overview, 350);
   }
   function liftTo(f, then) {
-    var L = document.getElementById('fsLift'), from = FLOOR_ORDER.indexOf(FL.id), to = FLOOR_ORDER.indexOf(f);
-    var seq = [], step = from < to ? 1 : -1; for (var i = from; i !== to + step; i += step) seq.push(FLOOR_ORDER[i]);
-    document.getElementById('fsArr').textContent = to < from ? '▲' : '▼';
-    document.getElementById('fsCap').textContent = t('Thang máy đưa bạn tới ', 'The lift takes you to ') + fl(f);
-    document.getElementById('fsNum').textContent = FL.id;
-    L.style.display = 'block'; H.phase = 'lift';
-    try { riding = true; standUp(); player.path = null; } catch (e) {}
-    requestAnimationFrame(function () { L.classList.add('shut'); });
-    setTimeout(function () {
-      try { switchFloor(f); } catch (e) { console.error(e); }
-      var k = 0, iv = setInterval(function () {
-        k++; if (k < seq.length) document.getElementById('fsNum').textContent = seq[k];
-        if (k >= seq.length) {
-          clearInterval(iv); ding();
-          L.classList.remove('shut');
-          setTimeout(function () { L.style.display = 'none'; try { riding = false; } catch (e) {} if (H) then(); }, 460);
-        }
-      }, Math.max(260, 1000 / Math.max(1, seq.length - 1)));
-    }, 480);
+    H.phase = 'lift';
+    lift(FL.id, f, function () { try { switchFloor(f); } catch (e) { console.error(e); } }, function () { if (H) then(); });
+  }
+  /* 🛗 a lift ride that feels real (owner, 12/2026: "hoạt cảnh thang máy chưa đẹp, làm thật hơn"), from inside the car:
+     you step in (the doorway shows the floor you are on), the floor button lights, the doors close, the car hums and the
+     indicator counts every floor of the building on the way (speeding up, then slowing down), a small bump, "ding", the doors
+     open on the new floor (the real map behind them) and you step out. Tap / click / any key = hurry up.
+     Used by 🔎 search and by the game's own lift (walk me there, the lift panel). */
+  var BUILDING = ['B1', '1', '2', '3', '3A', '5', '6', '7', '8'];      // the floors the indicator passes (no 4: 3A)
+  var LBUSY = false;
+  function lift(from, to, change, done) {
+    var L = document.getElementById('fsLift');
+    if (!L) { change(); done(); return; }
+    LBUSY = true;
+    var i0 = BUILDING.indexOf(from), i1 = BUILDING.indexOf(to), seq = [];
+    if (i0 < 0 || i1 < 0) seq = [from, to];
+    else for (var i = i0; i !== i1; i += (i1 > i0 ? 1 : -1)) seq.push(BUILDING[i]);
+    if (i0 >= 0 && i1 >= 0) seq.push(to);
+    var up = i1 > i0, num = document.getElementById('fsNum'), arr = document.getElementById('fsArr');
+    num.textContent = from; arr.className = 'arr' + (up ? '' : ' dn');
+    document.getElementById('fsLbl').innerHTML = (up ? t('Đi lên', 'Going up') : t('Đi xuống', 'Going down')) + '<br>' + esc(fl(to));
+    document.getElementById('fsCap').textContent = t('Thang máy · ', 'Lift · ') + fl(from) + ' → ' + fl(to);
+    var order = (typeof FLOOR_ORDER !== 'undefined' ? FLOOR_ORDER : ['8', '3A', '1', 'B1']);
+    document.getElementById('fsCop').innerHTML = '<div class="plate">HAREC<br>1000 kg · 13</div>' +
+      order.map(function (f) { return '<b data-f="' + esc(f) + '">' + esc(f) + '</b>'; }).join('') + '<i>◀▶</i><i>▶◀</i>';
+    var btn = document.querySelector('#fsCop b[data-f="' + to + '"]');
+    // a timeline; hurrying up makes every step after it short
+    var k = 1, steps = [], at = 0, gone = false;
+    var add = function (ms, fn) { steps.push([ms, fn]); };
+    var run = function () {
+      if (!steps.length) return;
+      var st = steps.shift();
+      setTimeout(function () { if (gone) return; try { st[1](); } catch (e) { console.error(e); } run(); }, st[0] * k);
+    };
+    var hurry = function (e) { if (e) { e.preventDefault(); e.stopPropagation(); } k = 0.18; };
+    L.onpointerdown = hurry;
+    var key = function (e) { if (LBUSY) hurry(); };
+    addEventListener('keydown', key, true);
+    L.className = ''; L.style.display = 'block';
+    add(30, function () { L.classList.add('in'); });                                   // step in
+    add(520, function () { if (btn) { btn.classList.add('on', 'press'); click(); setTimeout(function () { btn.classList.remove('press'); }, 160); } });
+    add(320, function () { L.classList.add('shut'); whoosh(); });                     // doors close
+    add(900, function () { change(); L.classList.add('ride'); hum(true); });           // behind closed doors: the new floor
+    var n = seq.length - 1, total = Math.max(900, Math.min(3200, n * 420));
+    for (var j = 1; j <= n; j++) (function (j) {
+      var x = j / n, w = 0.6 + 0.9 * Math.pow(Math.abs(x - 0.5) * 2, 2);              // slower at both ends
+      add(total / n * w / 1.0, function () { num.textContent = seq[j]; });
+    })(j);
+    add(260, function () { L.classList.remove('ride'); L.classList.add('stop'); hum(false); });
+    add(380, function () { L.classList.add('arrive'); ding(); });
+    add(420, function () { L.classList.remove('shut'); whoosh(); });                  // doors open on the new floor
+    add(950, function () { L.classList.add('out'); });                                 // step out
+    add(560, function () {
+      gone = true; L.style.display = 'none'; L.className = ''; L.onpointerdown = null; removeEventListener('keydown', key, true);
+      if (btn) btn.classList.remove('on'); LBUSY = false; done();
+    });
+    run();
+  }
+  window.FINDER_LIFT = lift;
+  // the game's own lift (walk me there, the lift panel): same ride. The car to the basement keeps its own screen.
+  function hookRide() {
+    if (typeof ride !== 'function' || ride.fsLift) return;
+    var r0 = ride;
+    window.ride = function (floor, then, spawnPt, text) {
+      if (text || riding || floor === FL.id) return r0.apply(this, arguments);
+      riding = true; try { standUp(); } catch (e) {} player.path = null; rideStart = performance.now();
+      lift(FL.id, floor, function () {
+        try { switchFloor(floor, spawnPt); } catch (e) { console.error(e); }
+        try { econRide(); } catch (e) {}
+      }, function () { riding = false; rideStart = 0; if (then) { try { then(); } catch (e) { console.error(e); } } });
+    };
+    window.ride.fsLift = 1;
+  }
+  var AC = function () { var A = window.AudioContext || window.webkitAudioContext; return A ? (ding.a || (ding.a = new A())) : null; };
+  function click() {
+    try { var a = AC(); if (!a) return; var o = a.createOscillator(), g = a.createGain(); o.type = 'square'; o.frequency.value = 2400;
+      g.gain.setValueAtTime(0.05, a.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + 0.05); o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + 0.06); } catch (e) {}
+  }
+  function whoosh() {      // the doors: soft filtered noise
+    try { var a = AC(); if (!a) return; var len = a.sampleRate * 0.9, b = a.createBuffer(1, len, a.sampleRate), d = b.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / len);
+      var src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); f.type = 'lowpass'; f.frequency.value = 700; g.gain.value = 0.05;
+      src.buffer = b; src.connect(f); f.connect(g); g.connect(a.destination); src.start(); } catch (e) {}
+  }
+  function hum(on) {       // the motor while the car moves
+    try { var a = AC(); if (!a) return;
+      if (on) { var o = a.createOscillator(), g = a.createGain(); o.type = 'sawtooth'; o.frequency.value = 62; var f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 180;
+        g.gain.setValueAtTime(0.0001, a.currentTime); g.gain.exponentialRampToValueAtTime(0.035, a.currentTime + 0.5); o.connect(f); f.connect(g); g.connect(a.destination); o.start(); hum.n = [o, g]; }
+      else if (hum.n) { var n = hum.n; hum.n = null; n[1].gain.exponentialRampToValueAtTime(0.0001, a.currentTime + 0.35); n[0].stop(a.currentTime + 0.4); }
+    } catch (e) {}
   }
   function ding() {
     try {
-      var A = window.AudioContext || window.webkitAudioContext; if (!A) return; var a = ding.a || (ding.a = new A());
+      var a = AC(); if (!a) return;
       [[1318, 0], [1046, 0.16]].forEach(function (n) { var o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = n[0];
         g.gain.setValueAtTime(0.0001, a.currentTime + n[1]); g.gain.exponentialRampToValueAtTime(0.18, a.currentTime + n[1] + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + n[1] + 0.6);
         o.connect(g); g.connect(a.destination); o.start(a.currentTime + n[1]); o.stop(a.currentTime + n[1] + 0.65); });

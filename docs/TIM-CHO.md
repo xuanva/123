@@ -15,7 +15,7 @@ Trên điện thoại: thẻ tên → ô tìm → hàng nút, xếp chồng ở 
 ăn trưa, không tan làm, không có "sếp" đi tuần, không có màn hình "hết ngày làm việc". Người đang được tìm 🔎 về ngay chỗ ngồi.
 Người **đang online** thì hiện theo máy của chính họ (vòng xanh 🟢 dưới chân): họ đi đâu, nhân vật đi đó. Nhờ vậy người mới luôn thấy mọi người ở đúng chỗ ngồi.
 
-**Giờ trong app = giờ thật ở Việt Nam** (đồng hồ ☀️ / 🌙 trên thanh trên cùng); trời tối dần sau 18:00 như ngoài đời.
+**Giờ trong app = giờ thật ở Việt Nam** (đồng hồ ☀️ / 🌙 trên thanh trên cùng); trời tối dần sau 17:00 như ngoài đời, nhưng **đèn văn phòng bật**: trong nhà vẫn sáng rõ, chỉ ngoài nhà tối.
 
 ## 🧑 Nhân vật của bạn
 
@@ -46,6 +46,10 @@ Không có file Excel / OneDrive nào để giữ (chủ repo, 12/2026: "tôi ko
 1. Đặt biến `ADMIN_KEY` trên Vercel (một lần, xem `docs/DEPLOY.md`). Đây là **mật khẩu admin**.
 2. Mở app → ở màn hình đăng nhập bấm **🔐 Đăng nhập admin** (dưới nút "Tham quan") → gõ mật khẩu admin.
 3. Vào bản đồ: hàng nút trên cùng có thêm **⚙️ Sơ đồ (admin)**. Máy đó nhớ quyền admin; muốn bỏ: **⚙️ Sơ đồ → 🚪 Thoát admin**.
+
+**Admin theo tên:** **Pham Xuan Va** là admin sẵn: chỉ cần đăng nhập nhân vật của mình bằng mật khẩu của mình là có
+**⚙️ Sơ đồ (admin)**, không cần mật khẩu admin. Thêm người: biến `ADMIN_NAMES` trên Vercel (ví dụ `Nguyen Van A, Tran Thi B`), Redeploy.
+Đăng xuất nhân vật là mất quyền admin trên máy đó.
 
 ### Sửa chỗ ngồi
 
