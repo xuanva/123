@@ -57,13 +57,14 @@ Thay đổi so với file thiết kế gốc (chỉ những dòng này):
 
 Bản sao của game chỉ giữ phần tìm chỗ: bản đồ, **🔎 tìm đồng nghiệp có hoạt cảnh** (thang máy → radar → camera bay tới → ghim, đèn rọi),
 dẫn đường, online (vòng xanh), chat, ngoại hình, đăng nhập; **giờ = giờ thật Việt Nam**. Bỏ nhiệm vụ, xu (cả xu trên sàn), cửa hàng,
-cửa hàng trang phục, cấp bậc, câu hỏi, việc được giao, hỏi sếp. **Ai ngồi đâu lấy từ file Excel trên OneDrive** do quản trị sửa; server đọc lại mỗi phút,
-trang đang mở tự cập nhật. Hướng dẫn cho quản trị: [docs/TIM-CHO.md](docs/TIM-CHO.md).
+cửa hàng trang phục, cấp bậc, câu hỏi, việc được giao, hỏi sếp. **Ai ngồi đâu do admin sửa ngay trên bản đồ** (🔐 Đăng nhập admin → bấm người → ✏️ Sửa / 🔀 Đổi chỗ,
+bấm ghế trống để xếp người), lưu lên server, trang của mọi người tự cập nhật sau tối đa 30 giây; không dùng file Excel / OneDrive.
+**🖨 In sơ đồ**: mỗi tầng một mặt bằng có số ghế + tên và một danh sách. Hướng dẫn cho quản trị: [docs/TIM-CHO.md](docs/TIM-CHO.md).
 
 - `public/tim-cho.html` (VI) và `public/finder.html` (EN) được **tạo tự động** từ trang game (`npm run build`); phần riêng nằm ở
-  `public/finder.js` (tắt phần chơi, áp sơ đồ, bảng quản trị), `public/finder-search.js` (tìm kiếm + hoạt cảnh, vòng online, giờ thật), `public/finder-look.js` (nhân vật chi tiết hơn, tạo nhân vật nhiều tuỳ chọn) và `server/roster.js` (đọc Excel, link OneDrive, tìm thay đổi).
-- Đọc .xlsx bằng `server/xlsx.js` (tự viết, không thư viện ngoài: thư viện Excel phổ biến kéo theo gói có lỗ hổng bảo mật).
-- API: `GET /api/roster.js` (trang nạp trước game), `GET /api/roster?v=` (kiểm tra mỗi phút), `/api/admin/roster*` (cần `ADMIN_KEY`).
+  `public/finder.js` (tắt phần chơi, áp sơ đồ, bảng quản trị), `public/finder-search.js` (tìm kiếm + hoạt cảnh, vòng online, giờ thật), `public/finder-look.js` (nhân vật chi tiết hơn, tạo nhân vật nhiều tuỳ chọn) và `server/roster.js` (lưu sơ đồ, tìm thay đổi).
+- API: `GET /api/roster.js` (trang nạp trước game), `GET /api/roster?v=` (kiểm tra mỗi 30 s), `POST /api/admin/login`,
+  `GET /api/admin/roster`, `PUT /api/admin/roster/rows` (cả sơ đồ + `base` = bản đang sửa; người khác lưu xen giữa → 409; cần `ADMIN_KEY`).
 
 ## Tiếng Việt / English (🌐 VI · EN)
 
@@ -90,8 +91,7 @@ npm run build
 | `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | database trên mạng (bắt buộc khi đưa lên Vercel). Không đặt thì dùng file SQLite |
 | `ANTHROPIC_API_KEY` | bật 🎓 Ask. Không có thì sếp "đang họp" |
 | `AI_MODEL` (mặc định `claude-opus-5-5`), `AI_DAILY_LIMIT` (mặc định 30) | model và số câu hỏi mỗi người mỗi ngày |
-| `ADMIN_KEY` | mở game một lần với `?admin=KEY` → máy đó có quyền quản trị (reset tài khoản nhân vật…) |
-| `SEATS_XLSX_URL` | (tuỳ chọn) link Excel chỗ ngồi mặc định; quản trị đổi được trong trang |
+| `ADMIN_KEY` | mật khẩu admin: 🔐 Đăng nhập admin ở màn hình đăng nhập (hoặc mở một lần với `?admin=KEY`) → sửa / đổi chỗ ngồi, in sơ đồ, reset tài khoản nhân vật |
 | `PORT` | cổng khi chạy `npm start` (mặc định 3000) |
 
 ## Đưa lên Vercel

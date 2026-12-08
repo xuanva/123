@@ -145,7 +145,13 @@
     }, true);
     // the old search box and clicking a person both lead here
     var si0 = window.showInfo;
-    window.showInfo = function (s) { if (s && s.num && s.name && !/^Guest \d*$/.test(s.name)) focusCard(s); else if (si0) si0.apply(this, arguments); };
+    window.showInfo = function (s) {
+      var A = window.FINDER || {};
+      if (s && A.picking && A.pick) { A.pick(s); return; }                                   // admin: choosing the new seat
+      if (s && s.num && s.name && !/^Guest \d*$/.test(s.name)) focusCard(s);
+      else if (s && s.num && A.admin && A.edit) A.edit(s);                                     // admin: an empty seat → put someone there
+      else if (si0) si0.apply(this, arguments);
+    };
   }
   function openSearch() {
     if (typeof started !== 'undefined' && !started) return;
@@ -427,12 +433,16 @@
       (s.proj ? '<br>🏗️ ' + t('Dự án / vai trò', 'Project / role') + ': <b>' + esc(s.proj) + '</b>' : '') +
       (secs ? '<br>🚶 ' + t('Từ chỗ bạn đứng ≈ ', 'From where you stand ≈ ') + secs + t(' giây đi bộ', ' s walk') : '') + '</div>' + st + '</div></div>' +
       '<div class="acts"><button class="btn primary" id="fsWalk">🚶 ' + t('Dẫn tôi tới', 'Walk me there') + '</button>' +
-      '<button class="btn" id="fsAgain">🔁 ' + t('Xem lại', 'Replay') + '</button><button class="btn" id="fsNew">🔎 ' + t('Tìm người khác', 'Find someone else') + '</button></div>';
+      '<button class="btn" id="fsAgain">🔁 ' + t('Xem lại', 'Replay') + '</button><button class="btn" id="fsNew">🔎 ' + t('Tìm người khác', 'Find someone else') + '</button>' +
+      (window.FINDER && FINDER.admin ? '<button class="btn" id="fsEdit">✏️ ' + t('Sửa', 'Edit') + '</button><button class="btn" id="fsMove">🔀 ' + t('Đổi chỗ', 'Move') + '</button>' : '') + '</div>';
     el.querySelector('.pp').appendChild(portrait(s, 64));
     el.classList.add('on');
     el.querySelector('.x').onclick = function () { hideRes(); endHunt(); };
     document.getElementById('fsAgain').onclick = function () { hunt(s); };
     document.getElementById('fsNew').onclick = function () { hideRes(); openSearch(); };
+    var be = document.getElementById('fsEdit'), bm = document.getElementById('fsMove');
+    if (be) be.onclick = function () { hideRes(); endHunt(true); FINDER.edit(s); };
+    if (bm) bm.onclick = function () { hideRes(); endHunt(true); FINDER.moveStart(s); };
     document.getElementById('fsWalk').onclick = function () {
       hideRes(); var sp = standPt(s), keep = s;
       endHunt(); cam.follow = true; try { highlight = { s: keep, until: T + 60 }; } catch (e) {}

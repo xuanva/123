@@ -6,8 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openDb } from './db.js';
 import { aiOn, ask, cleanMessages, AI_DAILY } from './ai.js';
-import { rosterState, refreshRoster, saveRoster, readRoster, checkLink, setS, MAX_XLSX } from './roster.js';
-import { writeXlsx } from './xlsx.js';
+import { rosterState, saveRoster, floorId, seatNum } from './roster.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const COLLS = ['players', 'saves', 'claims'];   // the only collections the game uses
@@ -100,51 +99,58 @@ export function makeApp(db, { serveStatic = true } = {}) {
     res.json(out);
   });
 
-  /* ---------- 🔎 Seat finder (tim-cho.html): who sits where comes from the admin's Excel file ---------- */
+  /* ---------- 🔎 Seat finder (tim-cho.html): who sits where is made and changed in the app by the admin ----------
+     No file: the admin signs in on the page, edits seats on the map and saves (owner, 12/2026: "tôi ko muốn dựa vào file nào cả,
+     tôi trực tiếp tạo ra bản đồ và admin thay đổi dễ dàng và lưu, có thể in ra một sơ đồ dễ hiểu"). */
   const isAdmin = req => !!process.env.ADMIN_KEY && req.get('x-admin-key') === process.env.ADMIN_KEY;
   const adminOnly = (req, res, next) => isAdmin(req) ? next() : res.status(403).json({ code: 'permission_denied', error: 'admin only' });
-  // a page load must not wait long for OneDrive: at most 6 s, else the last known seating
-  const freshRoster = () => Promise.race([refreshRoster(db).catch(() => null), new Promise(r => setTimeout(r, 6000))]);
   const pub = st => st.roster ? { v: st.roster.v, at: st.roster.changedAt || st.roster.at, rows: st.roster.rows, news: st.news } : null;
 
-  // loaded by the page before the game script (a normal <script src>): window.ROSTER = { v, rows, news } | null
+  // loaded by the page before the game script (a normal <script src>): window.ROSTER = { v, rows, news } | null (null = the map's own seating)
   app.get('/api/roster.js', async (req, res) => {
-    await freshRoster();
     res.type('application/javascript').set('Cache-Control', 'no-store')
       .send('window.ROSTER=' + JSON.stringify(pub(await rosterState(db))).replace(/</g, '\\u003c') + ';');
   });
-  // pages ask every minute: same version → { v } only
+  // pages ask every 30 s: same version → { v } only
   app.get('/api/roster', async (req, res) => {
-    await freshRoster();
     const p = pub(await rosterState(db));
     res.set('Cache-Control', 'no-store').json(!p ? { v: null } : p.v === req.query.v ? { v: p.v } : p);
   });
 
+  // admin sign-in on the page: the password is ADMIN_KEY (set on the server, never in the repo)
+  app.post('/api/admin/login', async (req, res) => {
+    const key = process.env.ADMIN_KEY;
+    if (!key) return res.status(503).json({ error: 'ADMIN_KEY chưa được đặt trên server' });
+    if (String((req.body && req.body.key) || '') === key) return res.json({ ok: true });
+    await new Promise(r => setTimeout(r, 400));
+    res.status(401).json({ error: 'Sai mật khẩu admin' });
+  });
+
   app.get('/api/admin/roster', adminOnly, async (req, res) => {
     const st = await rosterState(db), r = st.roster;
-    res.json({ link: st.link, error: st.error, checkedAt: st.checkedAt, v: r && r.v, at: r && r.at, changedAt: r && r.changedAt,
-      source: r && r.source, count: r ? r.rows.filter(x => x.name).length : 0, seats: r ? r.rows.length : 0, warnings: (r && r.warnings) || [], news: st.news.slice(-5) });
+    res.json({ v: r && r.v, changedAt: r && r.changedAt, count: r ? r.rows.filter(x => x.name).length : 0, news: st.news.slice(-5) });
   });
-  app.put('/api/admin/roster', adminOnly, async (req, res) => {
-    const link = String((req.body && req.body.link) || '').trim();
-    if (link) { try { checkLink(link); } catch (e) { return res.status(400).json({ error: e.message }); } }
-    await setS(db, 'roster_link', link);
-    res.json(link ? await refreshRoster(db, { force: true }) : { ok: true });
-  });
-  app.post('/api/admin/roster/refresh', adminOnly, async (req, res) => res.json(await refreshRoster(db, { force: true })));
-  app.post('/api/admin/roster/upload', adminOnly, express.raw({ type: () => true, limit: MAX_XLSX }), async (req, res) => {
-    let parsed; try { parsed = readRoster(req.body); } catch (e) { return res.status(400).json({ error: e.message }); }
-    res.json({ ...(await saveRoster(db, parsed, 'upload')), rows: parsed.rows.length, warnings: parsed.warnings });
-  });
-  // a ready-to-fill Excel file: every seat of the map (sent by the page) with who sits there now
-  app.post('/api/admin/roster/template', adminOnly, (req, res) => {
-    const seats = Array.isArray(req.body && req.body.seats) ? req.body.seats.slice(0, 2000) : [];
-    const T = { n: 'Mới', m: 'MEP', s: 'Chỗ mới', a: 'Trống', i: 'TTS', r: 'ARCHI', p: 'Prefab' };
-    const rows = [['Tầng', 'Số ghế', 'Họ tên', 'Dự án', 'Nhãn', 'Ghi chú'],
-      ...seats.map(s => [s.floor, s.num, s.name, s.proj, (s.tags || []).map(t => T[t] || t).join(', '), s.note].map(v => String(v == null ? '' : v)))];
-    res.set('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
-      .set('Content-Disposition', 'attachment; filename="so-do-cho-ngoi.xlsx"')
-      .send(writeXlsx(rows, { sheet: 'Chỗ ngồi', widths: [8, 9, 30, 16, 14, 24] }));
+  // the whole seating, as the admin's page has it after an edit. base = the version the page started from: someone else saved
+  // in between → 409 and the page reloads it, nothing is lost silently
+  const TAGS = new Set(['n', 'm', 's', 'a', 'i', 'r', 'p']);
+  const txt = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
+  app.put('/api/admin/roster/rows', adminOnly, async (req, res) => {
+    const b = req.body || {};
+    if (!Array.isArray(b.rows) || b.rows.length > 3000) return res.status(400).json({ error: 'rows: tối đa 3000 dòng' });
+    const rows = [], seen = new Set();
+    for (const r of b.rows) {
+      if (!r || typeof r !== 'object') return res.status(400).json({ error: 'dòng không hợp lệ' });
+      const floor = floorId(r.floor), num = seatNum(r.num);
+      if (!floor || !num || floor.length > 6 || num.length > 10) return res.status(400).json({ error: 'thiếu tầng / số ghế' });
+      const k = floor + '/' + num;
+      if (seen.has(k)) return res.status(400).json({ error: 'ghế ' + num + ' tầng ' + floor + ' bị trùng' });
+      seen.add(k);
+      rows.push({ floor, num, name: txt(r.name, 80), proj: txt(r.proj, 60), tags: [...new Set((Array.isArray(r.tags) ? r.tags : []).filter(t => TAGS.has(t)))], note: txt(r.note, 200) });
+    }
+    const st = await rosterState(db);
+    if ((st.roster ? st.roster.v : null) !== (b.base || null)) return res.status(409).json({ error: 'Người khác vừa lưu sơ đồ, trang đã tải lại bản mới. Hãy sửa lại.', roster: pub(st) });
+    const r = await saveRoster(db, { rows, warnings: [] }, 'app');
+    res.json({ ...r, roster: pub(await rosterState(db)) });
   });
 
   // 🎓 Ask the boss: streamed plain text

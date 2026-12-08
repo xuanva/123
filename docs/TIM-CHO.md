@@ -31,53 +31,42 @@ quần / váy, giày) · Phụ kiện (kính, tai nghe, mũ…, khuyên tai, dâ
    **🚶 Dẫn tôi tới**: nhân vật tự đi tới (kể cả thang máy). 🔁 Xem lại, 🔎 Tìm người khác.
 5. Bấm vào một người trên bản đồ cũng ra ngay ghim và thẻ này.
 
-## Ai ngồi đâu: sửa trong Excel
+## Ai ngồi đâu: admin sửa ngay trên bản đồ (không cần file nào)
 
-**Bản chất:** vị trí từng ghế đã vẽ sẵn trên bản đồ, mỗi ghế có **tầng + số ghế**. File Excel chỉ nói *ghế nào, ai ngồi*.
-Server đọc lại file **mỗi phút một lần** (khi có người đang mở trang), và trang đang mở tự cập nhật, không phải tải lại.
+**Bản chất:** vị trí từng ghế đã vẽ sẵn trên bản đồ, mỗi ghế có **tầng + số ghế**. Admin chỉ nói *ghế nào, ai ngồi*, ngay trong app.
+Mỗi thay đổi được **lưu lên server ngay**; trang của mọi người tự cập nhật sau tối đa 30 giây, không phải tải lại.
+Không có file Excel / OneDrive nào để giữ (chủ repo, 12/2026: "tôi ko muốn dựa vào file nào cả").
 
-### File Excel cần có
+### Đăng nhập admin
 
-Một dòng tiêu đề với ít nhất 3 cột (đặt ở sheet nào, dòng nào cũng được; thứ tự cột tuỳ ý):
+1. Đặt biến `ADMIN_KEY` trên Vercel (một lần, xem `docs/DEPLOY.md`). Đây là **mật khẩu admin**.
+2. Mở app → ở màn hình đăng nhập bấm **🔐 Đăng nhập admin** (dưới nút "Tham quan") → gõ mật khẩu admin.
+3. Vào bản đồ: hàng nút trên cùng có thêm **⚙️ Sơ đồ (admin)**. Máy đó nhớ quyền admin; muốn bỏ: **⚙️ Sơ đồ → 🚪 Thoát admin**.
 
-| Tầng | Số ghế | Họ tên | Dự án | Nhãn | Ghi chú |
-|---|---|---|---|---|---|
-| 8 | 31 | Nguyễn Văn A | MVR | Mới, MEP | |
-| 3A | 5 | TTS. Trần Thị B | WCP | | Ngồi từ 15/12 |
+### Sửa chỗ ngồi
 
-- **Tầng:** `8`, `3A`, `1`, `B1` (viết "Tầng 8" cũng được).
-- **Số ghế:** phải trùng số ghế trên bản đồ (`05` = `5`). Ghế không có trong file = **ghế trống**.
-- **Nhãn** (tuỳ chọn, cách nhau dấu phẩy): `Mới`, `MEP`, `TTS`, `Chỗ mới`, `Trống`, `ARCHI`, `Prefab`. Tên bắt đầu bằng `TTS.` = thực tập sinh.
-- Một người chuyển chỗ: sửa số ghế ở dòng của họ. Người nghỉ: xoá tên. Người mới: điền tên vào ghế trống.
-  Trang tự hiện "📋 Thay đổi chỗ ngồi" (🆕 người mới, 🔄 chuyển chỗ, 👋 đã nghỉ) cho mọi người.
+| Muốn | Làm |
+|---|---|
+| Sửa tên / dự án / nhãn (Mới, Thực tập, MEP…) | bấm vào người đó trên bản đồ (hoặc tìm 🔎) → **✏️ Sửa** → **💾 Lưu** |
+| Chuyển một người sang ghế khác | bấm người đó → **🔀 Đổi chỗ** → bấm ghế mới (đổi tầng bằng nút tầng nếu cần) → xác nhận |
+| Đổi chỗ hai người cho nhau | như trên, bấm vào ghế của người kia: hai người đổi ghế cho nhau |
+| Xếp người mới | bấm vào **ghế trống** → gõ tên → **💾 Lưu** |
+| Người nghỉ | bấm người đó → **✏️ Sửa** → **🪑 Để trống ghế** |
 
-**Cách nhanh nhất để có file đúng mẫu:** mở trang với quyền quản trị → **⚙️ Sơ đồ (admin)** → **📥 Tải file Excel mẫu**.
-File chứa toàn bộ ghế trên bản đồ và người đang ngồi. Lưu nó lên OneDrive rồi sửa từ đó.
+Mọi người thấy "📋 Thay đổi chỗ ngồi" (🆕 người mới, 🔄 chuyển chỗ, 👋 đã nghỉ). Nhân vật của người được chuyển giữ nguyên ngoại hình.
+Hai admin sửa cùng lúc: người lưu sau được báo "người khác vừa lưu", trang tải bản mới rồi sửa lại, không ai ghi đè mất của ai.
 
-## Cài một lần (khoảng 5 phút)
+### 🖨 In sơ đồ
 
-1. Đặt biến `ADMIN_KEY` trên Vercel (xem `docs/DEPLOY.md`). Mở `<link-app>/tim-cho?admin=<ADMIN_KEY>` một lần trên máy của bạn.
-   Hàng nút trên cùng có thêm **⚙️ Sơ đồ (admin)**.
-2. Bấm **📥 Tải file Excel mẫu**, đưa file lên **OneDrive / SharePoint**.
-3. Trên OneDrive: chuột phải file → **Chia sẻ** → bấm vào dòng quyền → chọn **"Bất kỳ ai có liên kết"** (Anyone with the link),
-   quyền **Có thể xem** → **Sao chép liên kết**.
-4. Quay lại **⚙️ Sơ đồ (admin)** → dán link → **Lưu & đọc ngay**. Ô trạng thái hiện số người đọc được, hoặc lỗi.
+**⚙️ Sơ đồ (admin) → 🖨 In sơ đồ chỗ ngồi**: mở trang in (khổ A4 ngang), mỗi tầng 2 trang:
+1. **Mặt bằng tầng**: mỗi ghế một chấm có **số ghế**, dưới là **tên** (🔵 có người, ⚪ ghế trống);
+2. **Danh sách** theo số ghế: số ghế · họ tên · dự án.
 
-Từ giờ chỉ cần sửa file trên OneDrive (Excel online hoặc Excel trên máy có đồng bộ OneDrive). Muốn thấy ngay: **🔄 Đọc lại ngay**.
+Bấm **🖨 In / Lưu PDF** (hoặc Ctrl + P) để in giấy hoặc lưu PDF gửi mọi người.
 
-**Nếu công ty không cho chia sẻ "Bất kỳ ai có liên kết"** (link chỉ mở được khi đăng nhập Microsoft), server không tải được file.
-Dùng **📤 Tải file lên thay link**: sửa Excel xong thì tải file lên, mọi người thấy ngay.
+### Giới hạn hiện tại
 
-## Lỗi thường gặp
-
-| Thông báo | Nguyên nhân | Sửa |
-|---|---|---|
-| "link mở ra trang web, không phải file" | link chưa để "Bất kỳ ai có liên kết" | chia sẻ lại như bước 3, hoặc tải file lên |
-| "Không tìm thấy dòng tiêu đề…" | thiếu cột Tầng / Số ghế / Họ tên | thêm dòng tiêu đề, hoặc dùng file mẫu |
-| "Không có ghế N ở tầng X trên bản đồ" | số ghế trong file không có trên bản đồ | sửa số ghế; ghế mới hoàn toàn cần vẽ thêm vào bản đồ |
-| "ghế N tầng X trùng với dòng …" | hai người cùng một ghế | giữ một người |
-
-Lỗi đọc file không làm mất dữ liệu: trang giữ sơ đồ đọc được lần gần nhất.
+Ghế mới hoàn toàn (bàn chưa có trên bản đồ) chưa thêm được trong app: cần vẽ thêm vào file thiết kế `public/index.html`.
 
 ## Thông tin cá nhân
 

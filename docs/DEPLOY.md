@@ -75,14 +75,11 @@ Chọn môi trường **Production** (và Preview nếu muốn) cho mỗi biến
 
 ## Bước 5. Quyền quản trị
 
-Mở game **một lần** trên máy của bạn với đuôi `?admin=` + `ADMIN_KEY`, ví dụ:
+`ADMIN_KEY` là **mật khẩu admin**. Mở app → màn hình đăng nhập → **🔐 Đăng nhập admin** → gõ mật khẩu đó. Máy đó được nhớ là admin:
+có nút **⚙️ Sơ đồ (admin)** để xếp / đổi chỗ ngồi trên bản đồ và in sơ đồ (xem `docs/TIM-CHO.md`), và các nút quản trị của game
+(ví dụ reset tài khoản nhân vật khi đồng nghiệp quên mật khẩu). Cách cũ vẫn dùng được: mở một lần với đuôi `?admin=` + `ADMIN_KEY`.
 
-```text
-https://4alangha.vercel.app/?admin=harec-2026-xyz
-```
-
-Máy đó được nhớ là quản trị (lưu trong trình duyệt), dùng được các nút quản trị của game, ví dụ reset tài khoản nhân vật khi
-đồng nghiệp quên mật khẩu. Không gửi link có `?admin=` cho người khác. Đổi `ADMIN_KEY` trên Vercel thì mọi máy cũ mất quyền.
+Không gửi mật khẩu admin cho người khác. Đổi `ADMIN_KEY` trên Vercel (rồi Redeploy) thì mọi máy cũ mất quyền.
 
 ## Cập nhật về sau
 
