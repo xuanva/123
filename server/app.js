@@ -170,6 +170,11 @@ export function makeApp(db, { serveStatic = true } = {}) {
   app.use('/api', (req, res) => res.status(404).json({ error: 'not found' }));
   app.use((err, req, res, next) => { console.error(err); res.status(500).json({ error: 'server error' }); });
 
+  // the home page is the seat finder (owner, 12/2026: "bỏ task và mọi thứ"); the game itself stays at /game
+  if (serveStatic) {
+    app.get('/', (req, res) => res.redirect(302, '/finder'));
+    app.get('/game', (req, res) => res.sendFile(path.join(here, '..', 'public', 'index.html')));
+  }
   if (serveStatic) app.use(express.static(path.join(here, '..', 'public'), { extensions: ['html'] }));
   return app;
 }

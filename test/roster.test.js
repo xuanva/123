@@ -101,3 +101,17 @@ test('finder pages are up to date (npm run build) and keep the game hooks', () =
   new Function(fs.readFileSync(new URL('../public/finder.js', import.meta.url), 'utf8'));
   new Function(fs.readFileSync(new URL('../public/finder-search.js', import.meta.url), 'utf8'));
 });
+
+test('home page is the seat finder, the game stays at /game', async () => {
+  const db = await openDb(), srv = makeApp(db, { serveStatic: true }).listen(0), base = `http://127.0.0.1:${srv.address().port}`;
+  try {
+    const r = await fetch(base + '/', { redirect: 'manual' });
+    assert.equal(r.status, 302); assert.equal(r.headers.get('location'), '/finder');
+    assert.match(await (await fetch(base + '/finder')).text(), /finder-search\.js/);
+    const g = await (await fetch(base + '/game')).text();
+    assert.ok(g.includes('lang.js') && !g.includes('finder.js'));
+    const v = JSON.parse(fs.readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
+    assert.deepEqual(v.redirects[0], { source: '/', destination: '/finder', permanent: false });
+    assert.ok(v.rewrites.some(x => x.source === '/game' && x.destination === '/index.html'));
+  } finally { srv.close(); }
+});

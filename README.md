@@ -51,6 +51,8 @@ Thay đổi so với file thiết kế gốc (chỉ những dòng này):
 
 ## 🔎 Tìm chỗ ngồi (`/tim-cho`): bản dành cho người mới
 
+**Trang chính (`/`) mở thẳng bản Tìm chỗ ngồi** (`/finder`, tiếng Việt `/tim-cho`). Game đầy đủ (nhiệm vụ, xu, cửa hàng) vẫn ở `/game`.
+
 Bản sao của game chỉ giữ phần tìm chỗ: bản đồ, **🔎 tìm đồng nghiệp có hoạt cảnh** (thang máy → radar → camera bay tới → ghim, đèn rọi),
 dẫn đường, online (vòng xanh), chat, ngoại hình, đăng nhập; **giờ = giờ thật Việt Nam**. Bỏ nhiệm vụ, xu (cả xu trên sàn), cửa hàng,
 cửa hàng trang phục, cấp bậc, câu hỏi, việc được giao, hỏi sếp. **Ai ngồi đâu lấy từ file Excel trên OneDrive** do quản trị sửa; server đọc lại mỗi phút,

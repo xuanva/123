@@ -6,7 +6,7 @@
   var path=location.pathname;
   var dir=path.replace(/[^/]*$/,''),file=path.slice(dir.length).replace(/\.html$/,'');
   var finder=file==='finder'||file==='tim-cho';   // seat finder: finder.html (EN) ↔ tim-cho.html (VI)
-  function url(vi){return dir+(finder?(vi?'tim-cho.html':'finder.html'):(vi?'vi.html':''))+location.search+location.hash;}
+  function url(vi){return dir+(finder?(vi?'tim-cho.html':'finder.html'):(vi?'vi.html':'game'))+location.search+location.hash;}
   var want=null;try{want=localStorage.getItem(KEY);}catch(e){}
   if(want==='vi'&&!isVi){location.replace(url(true));return;}
   if(want==='en'&&isVi){location.replace(url(false));return;}

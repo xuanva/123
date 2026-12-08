@@ -1,6 +1,6 @@
 # 🔎 Tìm chỗ ngồi: hướng dẫn cho quản trị
 
-Trang **`<link-app>/tim-cho`** (tiếng Anh: `/finder`) là bản sao của game, chỉ giữ phần giúp người mới tìm chỗ ngồi của mọi người:
+Trang **`<link-app>`** (mở thẳng `/finder`; tiếng Việt: `/tim-cho`; game gốc ở `/game`) là bản sao của game, chỉ giữ phần giúp người mới tìm chỗ ngồi của mọi người:
 bản đồ các tầng, nút **🔎 Tìm chỗ ngồi**, "Dẫn tôi tới" (nhân vật dẫn đường, kể cả đi thang máy), ai đang online, trò chuyện,
 🧑 Ngoại hình (miễn phí), đăng nhập. Đã bỏ: nhiệm vụ, xu / đá (cả xu rơi trên sàn), cửa hàng, cửa hàng trang phục, túi đồ, thăng chức
 (cả biểu tượng cấp bậc trên tên), câu hỏi / thử thách, việc được giao, hoạt động tại chỗ, đồng nghiệp ghé hỏi, sự kiện, hỏi sếp (AI),

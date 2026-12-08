@@ -23,4 +23,7 @@
   thang máy → radar → bay tới → ghim + thẻ "Dẫn tôi tới"; mọi thao tác bỏ qua hoạt cảnh), vẽ trên `render` gốc. Người online: vòng xanh.
   **Giờ = giờ thật Việt Nam** (chủ repo, 12/2026: "thời gian trong game giống thời gian đời thật real time"): `gameHour` theo UTC+7,
   không ghi `SAVE.clock`. Test: `test/roster.test.js` (trang có `finder-search.js`, file parse được).
+- **Trang chính = Tìm chỗ ngồi** (chủ repo, 12/2026: "bỏ task và mọi thứ", ảnh gạch nhiệm vụ, xu, Shop, Bag, Outfits): `/` chuyển
+  (302) sang `/finder`; game gốc vẫn ở `/game` (và `/vi.html`). Vercel: `redirects` + rewrite `/game`; Express: cùng hai route.
+  Test: `test/roster.test.js` ("home page is the seat finder").
 - Trả lời chủ repo bằng tiếng Việt, ngắn gọn. `npm test` phải pass trước khi push.
