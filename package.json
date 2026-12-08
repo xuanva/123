@@ -4,15 +4,22 @@
   "description": "4aLangHa Simulator – game văn phòng 4A Láng Hạ (giao diện theo thiết kế gốc), chạy độc lập với server riêng",
   "type": "module",
   "private": true,
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "build:vi": "node scripts/build-vi.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.6.0",
     "@libsql/client": "^0.18.0",
     "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "acorn": "^8.19.0",
+    "acorn-walk": "^8.3.5"
   }
 }

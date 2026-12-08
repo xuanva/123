@@ -1,0 +1,324 @@
+4aLangHa Simulator · 
+use strict
+Data Central
+84|Nguyen Thi Hong Minh||
+85|Nguyen Van Thanh||m
+86|Bui Minh Hieu||m
+82|Tran Dao Quang Huy||s
+81|Nguyen Thi Huong||
+80|Nguyen Hong Quang||
+79|Nguyen Thi Thuan||m
+75|Pham Nhu Truong||
+76|Ngo Viet Hoang||
+77|Nguyen Tien Anh||
+78|Phan Thanh Tuyen||
+74|Phan Tuan Dat||
+73|Doan Quang Thang||
+72|Dang Thanh Binh||
+71|Nguyen Duc Tu||
+67|Phuong Anh Hai||
+68|Ta Quoc Dat|TSC|
+69|Pham Hoang Phuc|TSC|
+70|Do Thi Gam||
+66|Tran Nguyen Phuong||
+65|Bui Tuan Nghia|CTM|s
+64|Nguyen Quoc Toan|MEP|n
+63|Pham Thu Trang|TSC|n
+59|Nguyen Tuan Huy|TSC|
+60|Mai Van Hoan|TSC|
+61|Phan Cong Hung||m
+62|Bui Duc Tung||m
+58|Ho Khac Cuong||m
+57|Nguyen Thai Long||m
+56|Le Minh Quang||
+55|Le Dang Nam||m
+51|Tran Van Duyen||
+52|Pham Le Man Nghi|SJC|
+53|Nguyen Van Dat||
+54|Pham Xuan Va||
+101|Tran Pham Phuong Linh||
+102|Dinh Hong Thai||
+103|Pham Cong Ha||
+50|Le Anh Tien||
+97|Do Hong Phuong||
+99|Tran The Anh||
+43|Chu Hoang Thanh||
+44|Nguyen Duc Cuong|SG-06|
+45|Nguyen Quoc Khang||
+42|Nguyen Huy Cuong||
+41|Dang Kieu Trang|MB1A|
+40|Vu Thanh Dat||
+39|Vu Truong Tho||
+35|Nguyen Thu Ha||
+36|Vo Quang Minh||
+37|Hoang Tri Nhan|JBH19|
+38|Trần Thanh Khiêm|DC|n
+34|Nguyen Vinh Truong Giang||m
+33|Nguyen Manh Hung|MEP - new|n
+32|Le Cao Duc||m
+31|AbdulRahman Attamimi||
+27|Do Thanh Hai||
+28|Truong Ngoc My||
+26|Le Quang Tai|TBS|m
+24|Dang Quang Khiem|P105|m
+23|Nguyen Van Vu|MEP|m
+104|Do Cong Hieu||
+105|Pham Khanh Hoan|CRP|n
+108|Van Viet Tong||m
+89|Tran Minh Dung||
+88|Mai Anh Tuan|MVR|
+87|Kieu Hoang Linh|MVR|
+92|Truong Bao Lam||
+91|Ma Ngoc Quy||
+93|Nguyen Dinh Sy||
+94|Nguyen Van Nhi||
+95|Do Quoc Dung|ASTAR|
+96|Pham Van Dung||
+22|Nguyen Bui Duong||m
+12|Tran Tuan Anh|TAPIR|m
+13|Cao Tien Hung|TAPIR|m
+14|Tong Van Bien|TAPIR|m
+15|Dao Duy Thai|TAPIR|m
+17|Kieu Tuan Anh|TRITON|m
+16|Khong Thi Nhung||m
+10|Nguyen Van Thai||
+9|Nguyen Dang Quang||
+8|Nguyen Thi Nhan||
+6|Pham Van Tuan Viet||
+30|Nguyen Van Khai|WCP|
+31|Pham Duc Anh|WCP|
+26|Tran Xuan Thanh|WCP|
+|Nguyen Duc Hoa|ZRB|r
+17|Pham Duc Tan|WCP|r
+9|Pham Dinh Hung|P105|
+10|Bui Huy Hoang|CR106|
+6|Le Trung Son|P105|
+52|Nguyen Manh Hiep|ZRA|
+49|Nguyen Ngoc Hoang|ZRA|p
+50|Nguyen Ngoc Hai|ZRA|p
+44|Nguyen Tien Linh|FJX|p
+46|Hoang Van Hai|FJX|p
+42|Tran Huyen My||p
+43|Bui Thi Hong Anh|FJX|p
+39|TTS. Tran Viet Anh Hung||n
+40|Pham Duc Nam|ZRA|p
+35|Hoang Minh Hiep|ZRB|p
+36|Doan Duc Trong|ZRA|p
+37|Hoang Anh Dung|ZRB|p
+32|TTS. Nguyen Van Dong||p
+33|Nguyen Tat Hung|HLD|p
+34|Nguyen Khac Trang|HLD|p
+27|Duong Thanh Hai|WCP|r
+28|Nguyen Kim Ngoc Trang|WCP|r
+25|Le Ngoc Huy|WCP|r
+22|Bui Vu Long Thanh|WCP|
+23|Pham Viet Anh|ZRA|m
+19|Trinh Van Nghi|CR106|
+20|Nguyen Thi Thu Trang|P105|
+21|Duong Tien Cuong|CR106, P105|
+15|Dong Hai Nam|CR106|
+16|Nguyen Ngoc Tung|CR106|
+11|Nguyen Thai Duong|TENDER|
+12|Phan Van Khai|TENDER|
+7|Pham Hoang Son|TENDER|
+8|Bui Tung Anh|TENDER|
+3|Ngo Trung Dung|TENDER|
+4|Nguyen Thanh Khuong|TENDER|
+47|Phuong Van Nghia|IT Executive|
+nguyen son tung
+Tai nghe
+Balo laptop
+Robot mini
+600 9px "Be Vietnam Pro"
+800 4px "Be Vietnam Pro"
+600 3.6px "Be Vietnam Pro"
+px "Be Vietnam Pro"
+700 4px "Be Vietnam Pro"
+600 16px "Be Vietnam Pro"
+600 11px "Be Vietnam Pro"
+700 11px "Be Vietnam Pro"
+800 15px "Be Vietnam Pro"
+700 9px "Be Vietnam Pro"
+700 10px "Be Vietnam Pro"
+700 6px "Be Vietnam Pro"
+800 3.2px "Be Vietnam Pro"
+700 2.6px "Be Vietnam Pro"
+800 3px "Be Vietnam Pro"
+800 2.8px "Be Vietnam Pro"
+700 2.2px "Be Vietnam Pro"
+The Pearl Hotel
+VIB Lang Ha
+800 22px "Be Vietnam Pro"
+800 11px "Be Vietnam Pro"
+800 12px "Be Vietnam Pro"
+700 8px "Be Vietnam Pro"
+700 7px "Be Vietnam Pro"
+800 40px "Be Vietnam Pro"
+700 3.6px "Be Vietnam Pro"
+<button class="btn
+<span class="tag 
+<div class="res" data-id="
+700 12.5px "Be Vietnam Pro"
+600 13px "Be Vietnam Pro"
+<div class="res
+<button class="
+<button style="background:
+<button data-k="
+800 13px "Be Vietnam Pro"
+<div class="promo" style="--rc:
+<div class="rankbox" style="--rc:
+<span class="
+<div class="rq 
+
+   <button class="btn primary" 
+</div><button class="btn primary" onclick="buyC('
+<div class="card"><div class="ic"><canvas class="icv" width="64" height="64" data-k="
+</div><button class="btn primary" onclick="buyI('
+<div class="slot 
+<div class="ic"><canvas class="icv sm" width="64" height="64" data-k="
+"></canvas></div><div class="lv" style="background:
+<div class="card 
+"><div class="ic"><canvas class="icv" width="64" height="64" data-k="
+"></canvas><span class="lv" style="background:
+</div>
+      <div class="row2"><button class="btn 
+</button><button class="btn hammer" onclick="openEnh(
+<div class="forge"><div class="anvil 
+"><canvas id="forgeCv" width="230" height="230"></canvas><div class="big"><canvas class="icv big" width="64" height="64" data-k="
+"></canvas></div><div class="lvbig" style="color:
+</div>
+    <div class="chips" style="margin-top:8px"><button class="
+)</button><button class="
+<div class="quest 
+<button class="btn 
+<div class="qsec" style="color:
+Dynamo Player
+<div class="tl 
+<div class="sb" title="
+Vu Thi Giang
+<div class="dl" style="--sc:
+import clr
+from Autodesk.Revit.DB import *
+OUT = [w.Name for w in walls]
+names = [s.SheetNumber + ' - ' + s.Name for s in sheets]
+<button class="wl" data-i="
+<button class="wr" data-i="
+<div class="dg" id="
+<button data-i="
+<button class="btn" 
+.sim button[data-k="
+System family
+Loadable family
+In-place family
+Type & Instance parameter
+Shared parameter
+View template
+Design Option
+Central model
+Linked model
+Shared coordinates
+Purge Unused
+Section box
+Scope box
+View filter
+Hard clash
+Soft clash
+Workflow clash
+Shop drawing
+Revit API
+Design option
+Sync with Central
+Place Component
+Thin Lines
+Reference Plane
+Mirror – Pick Axis
+Split Element
+Aligned Dimension
+Detail Line
+<button data-d="
+ <button class="btn" onclick="netGo('
+<button onclick="sendEmo('
+Xanh navy
+Xanh jean
+Sneaker xanh
+Vest navy
+</b><div><span class="ftier" style="background:
+<button class="btn primary" onclick="fWear('
+<button class="btn primary" 
+<div class="fcard 
+';renderFashion()">
+       <canvas class="fcv" width="70" height="84" data-f="
+700 12px "Be Vietnam Pro"
+<span class="rar r
+<div class="bcell" style="border-color:
+"><canvas class="icv" width="64" height="64" data-k="
+<div class="bwin r
+"><span class="rar" style="background:
+<button class="btn" style="margin-top:6px" onclick="openBox()" 
+<div class="lgopt" data-id="
+</div>
+    <div class="socR" style="color:
+<div class="socTag" style="color:
+<button class="audi" data-k="
+<button class="btn" onclick="startExam()" 
+<button class="btn primary"
+Truong Bao Lam
+Ma Ngoc Quy
+Van Viet Tong
+<div class="am 
+<button data-q="
+><button class="btn primary" id="askGo" 
+<div class="popMsg 
+50 m site tape measure
+3D laser scanning robot
+3D concrete printing robot
+View Filter
+Scope Box
+Reference Line
+Section Box
+30–40 times the diameter
+5 times the diameter
+1 m for every bar
+4D simulation: link the model to the schedule
+4D BIM shows the construction sequence over time.
+3D laser scan the site
+<button onclick="pickMyth('
+')"><canvas class="icv" width="64" height="64" data-k="
+<button class="btn" onclick="startFinal()" 
+Cardigan len be
+<span class="rar" style="background:
+Retaining wall
+Curtain wall
+Fire sprinkler
+As-built drawing
+Main contractor
+Site supervisor
+Variation order
+Method statement
+Punch list
+Dung sai
+Setting out
+Floor plan
+Load-bearing wall
+Concrete pouring
+Please ___ the updated model to the CDE by Friday.
+The duct clashes ___ the beam on Level 3.
+Could you clarify the rebar spacing at grid C/4? — This message is an ___.
+Drawings marked “Issued for ___” can be used on site.
+The shop drawing has been ___ with comments. Please revise and resubmit.
+We need to ___ a coordination meeting with the MEP team.
+The concrete must be ___ for at least 7 days.
+All workers must wear a ___ on site.
+hard hat
+baseball cap
+Please find ___ the clash report for your review.
+The slab thickness does not ___ the structural drawing.
+The deadline for the 50% design submission is next Monday. Please ___ it.
+The architect ___ the ceiling height from 2.8 m to 2.7 m.
+English for BIM Master
+<button class="btn" onclick="startMust('
+English for BIM
+ <button class="btn" onclick="
+AbdulRahman Attamimi
+Nguyen Hang Nga
+<button class="btn" onclick="snGo('

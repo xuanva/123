@@ -33,9 +33,27 @@ tiến độ, biết ai đang online và hỏi AI. Ra ngoài claude.ai thì khô
 Không có server (mở file trực tiếp) thì game vẫn chơi được một mình, như trên claude.ai khi chưa đăng nhập.
 
 Thay đổi so với file thiết kế gốc (chỉ những dòng này):
-- thêm `<script src="claude-shim.js">` trước `</head>`;
+- thêm `<script src="claude-shim.js">` và `<script src="lang.js">` (nút 🌐 VI / EN) trước `</head>`;
 - link mời bạn (`GAME_URL`) = địa chỉ của app thay cho link claude.ai; 4 câu chữ nhắc "claude.ai" đổi cho đúng;
 - nút "Original plan": không vẽ khi chưa có ảnh bản vẽ (tránh đứng màn hình). Ảnh cần chép vào `public/img/` (xem `public/img/README.md`).
+
+## Tiếng Việt / English (🌐 VI · EN)
+
+- `public/index.html` = bản tiếng Anh (file thiết kế), `public/vi.html` = bản tiếng Việt, **tạo tự động** từ file thiết kế +
+  từ điển `i18n/vi.json` (khoảng 2.150 câu). Không sửa tay `vi.html`.
+- Nút 🌐 VI / 🌐 EN ở hàng nút trên cùng và ở màn hình đăng nhập (`public/lang.js`). Lựa chọn nhớ trong máy; tiến độ chơi
+  dùng chung cho hai bản.
+- Sửa một câu dịch: sửa trong `i18n/vi.json` (bên trái là câu tiếng Anh gốc, bên phải là tiếng Việt), rồi chạy:
+
+```bash
+npm run build:vi
+```
+
+- Sửa file thiết kế `index.html` xong cũng phải chạy lệnh trên (test báo lỗi nếu `vi.html` cũ). `node scripts/build-vi.mjs --list`
+  ghi các câu chưa có bản dịch vào `i18n/untranslated.txt`.
+- Vì sao vài chữ vẫn tiếng Anh: tên khu (Reception, Lift lobby…), tên loại đồ (Clothes, Accessory) là "khoá" mà code dùng để
+  so sánh khi tính nhiệm vụ; dịch chúng sẽ làm hỏng luật chơi, nên script tự giữ nguyên. Tên người, lệnh Revit và các bài
+  luyện tiếng Anh (English for BIM) cũng giữ tiếng Anh có chủ ý.
 
 ## Biến môi trường
 
@@ -48,6 +66,8 @@ Thay đổi so với file thiết kế gốc (chỉ những dòng này):
 | `PORT` | cổng khi chạy `npm start` (mặc định 3000) |
 
 ## Đưa lên Vercel
+
+Hướng dẫn từng bước (Turso, token, biến môi trường): [docs/DEPLOY.md](docs/DEPLOY.md). Tóm tắt:
 
 1. Import repo vào Vercel (không cần build command, `vercel.json` đã cấu hình: trang ở `public/`, API ở `api/index.js`).
 2. Tạo database Turso, đặt `TURSO_DATABASE_URL` + `TURSO_AUTH_TOKEN`; tuỳ chọn `ANTHROPIC_API_KEY`, `ADMIN_KEY`.
