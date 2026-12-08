@@ -49,6 +49,9 @@ Không có file Excel / OneDrive nào để giữ (chủ repo, 12/2026: "tôi ko
 
 **Admin theo tên:** **Pham Xuan Va** là admin sẵn: chỉ cần đăng nhập nhân vật của mình bằng mật khẩu của mình là có
 **⚙️ Sơ đồ (admin)**, không cần mật khẩu admin. Thêm người: biến `ADMIN_NAMES` trên Vercel (ví dụ `Nguyen Van A, Tran Thi B`), Redeploy.
+
+Nếu trang đã nhớ sẵn nhân vật (không phải gõ mật khẩu lúc vào), thanh nút trên cùng có **🔐 Admin**: bấm, gõ mật khẩu nhân vật của bạn (hoặc mật khẩu admin) một lần là có ⚙️ Sơ đồ (admin).
+
 Đăng xuất nhân vật là mất quyền admin trên máy đó.
 
 ### Sửa chỗ ngồi

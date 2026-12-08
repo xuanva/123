@@ -370,11 +370,20 @@
     o.onclick = function (e) { if (e.target === o) o.remove(); };
     return o;
   }
+  function myName() {
+    try {
+      if (typeof started === 'undefined' || !started || typeof ACTIVE === 'undefined' || !ACTIVE || ACTIVE === 'guest') return '';
+      var s = (typeof LOGIN !== 'undefined' && LOGIN.seat) || SEATS.find(function (x) { return x.name && seatKey(x.name) === ACTIVE; });
+      return s && s.name ? String(s.name).replace(/\s*\(\d+\)$/, '') : '';
+    } catch (e) { return ''; }
+  }
   function adminLogin() {
     if (F.admin) { openAdmin(); return; }
+    var me = myName(), byName = !!me && (F.adminNames || []).indexOf(norm(me)) >= 0;
     var o = overlay('<h2>🔐 ' + t('Đăng nhập admin', 'Admin sign-in') + '</h2><div class="fa-help">' +
-      t('Admin xếp và đổi chỗ ngồi trực tiếp trên bản đồ, in sơ đồ.', 'The admin places and moves people on the map and prints the plan.') + '</div>' +
-      '<div class="fa-row"><input type="password" id="faKey" placeholder="' + t('Mật khẩu admin', 'Admin password') + '" autocomplete="current-password" style="flex:1;padding:10px 12px;border-radius:10px;border:2px solid #d8c7b4;font:inherit"></div>' +
+      t('Admin xếp và đổi chỗ ngồi trực tiếp trên bản đồ, in sơ đồ.', 'The admin places and moves people on the map and prints the plan.') +
+      (byName ? ' ' + t('Gõ mật khẩu nhân vật của bạn (hoặc mật khẩu admin).', 'Type your own character password (or the admin password).') : '') + '</div>' +
+      '<div class="fa-row"><input type="password" id="faKey" placeholder="' + (byName ? t('Mật khẩu của ' + me, 'Password of ' + me) : t('Mật khẩu admin', 'Admin password')) + '" autocomplete="current-password" style="flex:1;padding:10px 12px;border-radius:10px;border:2px solid #d8c7b4;font:inherit"></div>' +
       '<div id="faMsg" class="fa-err" style="min-height:18px"></div>' +
       '<div class="fa-row" style="justify-content:flex-end"><button class="btn" id="faNo">' + t('Huỷ', 'Cancel') + '</button><button class="btn primary" id="faGo">' + t('Đăng nhập', 'Sign in') + '</button></div>');
     var inp = o.querySelector('#faKey'); setTimeout(function () { inp.focus(); }, 50);
@@ -382,10 +391,16 @@
     var go = async function () {
       var m = o.querySelector('#faMsg'); m.textContent = t('Đang kiểm tra…', 'Checking…');
       try {
-        var r = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: inp.value }) });
-        var j = await r.json().catch(function () { return {}; });
+        var post = function (b) { return fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }); };
+        var r, j = {}, keep = inp.value;
+        if (byName) {           // the character's own password first, then the admin password
+          r = await post({ name: me, password: inp.value }); j = await r.json().catch(function () { return {}; });
+          if (r.ok && j.token) keep = j.token;
+        }
+        if (!r || !r.ok || !j.token) { r = await post({ key: inp.value }); j = await r.json().catch(function () { return {}; }); keep = inp.value; }
         if (!r.ok) { m.textContent = '⚠️ ' + (j.error || ('HTTP ' + r.status)); return; }
-        try { localStorage.setItem('xv_admin_key', inp.value); } catch (e) {}
+        try { localStorage.setItem('xv_admin_key', keep); } catch (e) {}
+        var ob = document.getElementById('bSeatAdmin'); if (ob && !F.admin) ob.remove();
         o.remove(); adminOn();
         document.querySelectorAll('.lgAdmIn').forEach(function (a) { a.textContent = t('🔐 Admin (đã đăng nhập)', '🔐 Admin (signed in)'); });
         toast(t('✅ Đã đăng nhập admin. Vào bản đồ → bấm một người để sửa / đổi chỗ.', '✅ Signed in as admin. On the map, click a person to edit / move.'));
@@ -422,6 +437,17 @@
         return a0.apply(this, arguments);
       };
     }
+    // already signed in (the page remembers the character, no password typed this time): a 🔐 Admin button in the top bar
+    // asks for the character's own password once (owner, 12/2026: "tôi muốn phần chỉnh chỗ của ADMIN trong này luôn")
+    F.adminNames = names;
+    setInterval(function () {
+      if (F.admin || document.getElementById('bSeatAdmin')) return;
+      var n = myName(); if (!n || names.indexOf(norm(n)) < 0) return;
+      var tools = document.getElementById('tools'); if (!tools) return;
+      var b = document.createElement('button'); b.className = 'btn'; b.id = 'bSeatAdmin'; b.textContent = t('🔐 Admin', '🔐 Admin');
+      b.title = t('Đăng nhập admin để sửa / đổi chỗ ngồi', 'Sign in as admin to edit / move seats');
+      b.onclick = adminLogin; tools.appendChild(b);
+    }, 1500);
     var out = document.getElementById('bChar');      // 🚪 sign out of the character → the admin-by-name token goes too
     if (out) out.addEventListener('click', function () { if (/^u\./.test(KEY())) adminOff(); }, true);
   }
