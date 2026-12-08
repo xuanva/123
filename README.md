@@ -60,7 +60,7 @@ cửa hàng trang phục, cấp bậc, câu hỏi, việc được giao, hỏi s
 trang đang mở tự cập nhật. Hướng dẫn cho quản trị: [docs/TIM-CHO.md](docs/TIM-CHO.md).
 
 - `public/tim-cho.html` (VI) và `public/finder.html` (EN) được **tạo tự động** từ trang game (`npm run build`); phần riêng nằm ở
-  `public/finder.js` (tắt phần chơi, áp sơ đồ, bảng quản trị), `public/finder-search.js` (tìm kiếm + hoạt cảnh, vòng online, giờ thật) và `server/roster.js` (đọc Excel, link OneDrive, tìm thay đổi).
+  `public/finder.js` (tắt phần chơi, áp sơ đồ, bảng quản trị), `public/finder-search.js` (tìm kiếm + hoạt cảnh, vòng online, giờ thật), `public/finder-look.js` (nhân vật chi tiết hơn, tạo nhân vật nhiều tuỳ chọn) và `server/roster.js` (đọc Excel, link OneDrive, tìm thay đổi).
 - Đọc .xlsx bằng `server/xlsx.js` (tự viết, không thư viện ngoài: thư viện Excel phổ biến kéo theo gói có lỗ hổng bảo mật).
 - API: `GET /api/roster.js` (trang nạp trước game), `GET /api/roster?v=` (kiểm tra mỗi phút), `/api/admin/roster*` (cần `ADMIN_KEY`).
 

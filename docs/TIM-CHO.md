@@ -12,6 +12,12 @@ tuần), không có màn hình "hết ngày làm việc". Người **đang onlin
 
 **Giờ trong app = giờ thật ở Việt Nam** (đồng hồ ☀️ / 🌙 trên thanh trên cùng); trời tối dần sau 18:00 như ngoài đời.
 
+## 🧑 Nhân vật của bạn
+
+Lần đầu đăng nhập (hoặc bấm **🧑 Ngoại hình**) bạn tự tạo nhân vật, miễn phí, 5 tab: Cơ thể · Khuôn mặt (mắt, màu mắt, lông mày,
+miệng, râu, má hồng, mi mắt, son môi, tàn nhang / nốt ruồi) · Tóc (20 kiểu, 12 màu, tóc bóng) · Quần áo (kiểu áo, màu áo, cà vạt,
+quần / váy, giày) · Phụ kiện (kính, tai nghe, mũ…, khuyên tai, dây thẻ nhân viên). Lưu theo tài khoản, đăng nhập máy khác vẫn giữ.
+
 ## 🔎 Tìm đồng nghiệp (cho mọi người)
 
 1. Bấm **🔎 Tìm chỗ ngồi của đồng nghiệp…** (giữa màn hình, trên điện thoại ở dưới cùng) hoặc phím **/**.

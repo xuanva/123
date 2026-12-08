@@ -16,7 +16,7 @@ export function buildFinder(s, title) {
   swap('const SEAT_NEWS=[', 'const SEAT_NEWS=(window.ROSTER&&ROSTER.news&&ROSTER.news.length)?ROSTER.news.slice():[');
   s = s.replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`);
   const body = s.indexOf('<body'), first = s.indexOf('<script>', body);
-  s = s.slice(0, first) + '<script src="/api/roster.js"></script>\n<script src="finder.js"></script>\n<script src="finder-search.js"></script>\n' + s.slice(first);
+  s = s.slice(0, first) + '<script src="/api/roster.js"></script>\n<script src="finder.js"></script>\n<script src="finder-search.js"></script>\n<script src="finder-look.js"></script>\n' + s.slice(first);
   const re = /<script>([\s\S]*?)<\/script>/g; let m;
   while ((m = re.exec(s))) acorn.parse(m[1], { ecmaVersion: 'latest' });
   return s;
