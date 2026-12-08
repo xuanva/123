@@ -4,4 +4,4 @@ import { makeApp } from './app.js';
 
 const port = +process.env.PORT || 3000;
 const db = await openDb();
-makeApp(db).listen(port, () => console.log(`4aLangHa Simulator: http://localhost:${port}`));
+makeApp(db).listen(port, () => console.log(`WHVN Smap: http://localhost:${port}`));

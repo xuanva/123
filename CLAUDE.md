@@ -1,4 +1,4 @@
-# 4aLangHa Simulator: notes for Claude
+# WHVN Smap (trước là 4aLangHa Simulator): notes for Claude
 
 - **Giao diện = file thiết kế, giữ nguyên.** `public/index.html` là file thiết kế của chủ repo. Không sửa giao diện / luật chơi trong đó
   trừ khi được yêu cầu; mọi thay đổi so với bản gốc ghi trong README ("Thay đổi so với file thiết kế gốc").

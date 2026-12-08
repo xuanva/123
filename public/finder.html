@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>4A Lang Ha · Seat finder</title>
+<title>WHVN Smap · Seat finder</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -210,7 +210,7 @@ canvas.icv{width:58px;height:58px;border-radius:12px;display:block;box-shadow:in
 
 #login{position:fixed;inset:0;z-index:150;display:none;align-items:center;justify-content:center;padding:16px;background:linear-gradient(160deg,rgba(16,24,48,.92),rgba(30,43,79,.88)),#1e2b4f}
 #login .lgcard{width:min(400px,94vw);background:#fbf5ec;border-radius:20px;padding:24px 24px 18px;box-shadow:0 24px 60px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:6px;color:#2a221c}
-.lglogo{font-size:26px;font-weight:900;color:#1f2b4f;letter-spacing:.5px;text-align:center}.lglogo span{color:#f5a623}.lgsub{text-align:center;font-size:13px;color:#8a7462;margin-bottom:10px}
+.lglogo{font-size:26px;font-weight:900;color:#1f2b4f;letter-spacing:.5px;text-align:center}.lglogo span{color:#e53935}.lgsub{text-align:center;font-size:13px;color:#8a7462;margin-bottom:10px}
 #login label{font-size:12.5px;font-weight:800;color:#8a7462;margin-top:6px;text-transform:uppercase;letter-spacing:.3px}
 #login input{font:inherit;font-size:16px;padding:11px 13px;border-radius:12px;border:2px solid #d8cbb8;background:#fff;color:#2a221c;width:100%;box-sizing:border-box}#login input:focus{outline:none;border-color:#f5a623}
 .lgwho{position:relative}#lgList{display:none;position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:2px solid #d8cbb8;border-radius:12px;max-height:250px;overflow:auto;z-index:5;box-shadow:0 10px 24px rgba(0,0,0,.15)}
@@ -263,7 +263,7 @@ canvas.icv{width:58px;height:58px;border-radius:12px;display:block;box-shadow:in
 
 <div id="hud" class="panel">
   <div class="logo">4A</div>
-  <div><div class="t1"><span class="brand">4aLangHa Simulator · </span><span id="floorName">Floor 1</span></div><div class="t2">Location: <span id="zone">—</span></div><div id="stats"></div><div class="econ"><span class="pill">💰 <b id="coinN">0</b></span><span class="pill">💎 <b id="stoneN">0</b></span><span class="pill clk" id="clockN">🕒</span><button class="pill home" id="homeBtn">🏠 Go home</button><button class="pill dn" id="dnMode">📅 Day</button><span class="pill sv" id="saveTag">💾</span><span class="pill work" id="workTag">💼 Working +coins</span><span class="pill buff" id="buffTag"></span></div></div>
+  <div><div class="t1"><span class="brand">WHVN <b style="color:#e53935">S</b>map · </span><span id="floorName">Floor 1</span></div><div class="t2">Location: <span id="zone">—</span></div><div id="stats"></div><div class="econ"><span class="pill">💰 <b id="coinN">0</b></span><span class="pill">💎 <b id="stoneN">0</b></span><span class="pill clk" id="clockN">🕒</span><button class="pill home" id="homeBtn">🏠 Go home</button><button class="pill dn" id="dnMode">📅 Day</button><span class="pill sv" id="saveTag">💾</span><span class="pill work" id="workTag">💼 Working +coins</span><span class="pill buff" id="buffTag"></span></div></div>
   <div id="floors" title="Choose a floor (by lift)"><button data-f="8">8</button><button data-f="3A">3A</button><button data-f="1" class="on">1</button><button data-f="B1">B1</button></div>
 </div>
 
@@ -302,7 +302,7 @@ canvas.icv{width:58px;height:58px;border-radius:12px;display:block;box-shadow:in
 
 <div id="start">
   <div class="card panel">
-    <h1>Welcome to 4aLangHa Simulator</h1>
+    <h1>Welcome to WHVN Smap</h1>
     <div id="contBox"></div>
     <div class="sub">Pick your name on the seating plan, then create your character. You'll appear in front of HAREC Building (4A Lang Ha) — take the lift up to floor 3A or 8, down to basement B1, or head out to the street for lunch.</div>
     <div class="steps">
@@ -3364,7 +3364,7 @@ QUESTS.push({id:'q_box1',tier:0,name:'Try your luck',desc:'Open 1 🎁 Mystery B
 var LOGIN={seat:null,claim:null,mode:'',busy:false},_openStart=openStart;
 const LAST_LS='whvn_last_name';
 function lgEl(){let el=document.getElementById('login');if(el)return el;el=document.createElement('div');el.id='login';document.body.appendChild(el);
-  el.innerHTML=`<div class="lgcard"><div class="lglogo">4aLangHa <span>Simulator</span></div><div class="lgsub">HAREC Building office · 4A Lang Ha</div>
+  el.innerHTML=`<div class="lgcard"><div class="lglogo">WHVN <span>S</span>map</div><div class="lgsub">HAREC Building office · 4A Lang Ha</div>
    <label>Who are you?</label><div class="lgwho"><input id="lgName" placeholder="Type your name…" autocomplete="off"><div id="lgList"></div></div>
    <div id="lgInfo" class="lginfo"></div>
    <label id="lgPLab">Password</label><input id="lgPw" type="password" maxlength="40" placeholder="Password" autocomplete="current-password">
@@ -3423,7 +3423,7 @@ function lgSaveLook(){const s=player.seat;if(!s||!LOGIN.claim||seatKey(s.name)!=
 const LGSTEPS=['🏠 Leaving home, locking the door…','🛵 Riding along Lang Ha street…','🅿️ Parking in HAREC basement B1…','🏢 Arrived at 4A Lang Ha!'];
 function lgLoading(done){(document.getElementById('login')||{style:{}}).style.display='none';document.getElementById('start').style.display='none';
   let el=document.getElementById('lgLoad');if(!el){el=document.createElement('div');el.id='lgLoad';document.body.appendChild(el);}
-  el.innerHTML=`<div class="ldbox"><div class="ldt">4A LANG HA</div><div class="lds">HAREC Building · 4aLangHa Simulator</div><div class="ldbar"><i id="ldI"></i></div><div class="ldst" id="ldS">${LGSTEPS[0]}</div><div class="ldtip">${typeof bimTip==='function'?bimTip():''}</div></div>`;
+  el.innerHTML=`<div class="ldbox"><div class="ldt">4A LANG HA</div><div class="lds">HAREC Building · WHVN Smap</div><div class="ldbar"><i id="ldI"></i></div><div class="ldst" id="ldS">${LGSTEPS[0]}</div><div class="ldtip">${typeof bimTip==='function'?bimTip():''}</div></div>`;
   el.style.display='flex';let i=0;const n=LGSTEPS.length;requestAnimationFrame(()=>{document.getElementById('ldI').style.width='100%';});
   const iv=setInterval(()=>{i++;if(i<n)document.getElementById('ldS').textContent=LGSTEPS[i];else{clearInterval(iv);el.style.opacity='0';setTimeout(()=>{el.style.display='none';el.style.opacity='1';done&&done();},350);}},520);}
 function lgStart(){const st=document.getElementById('start');st.classList.remove('creator');(document.getElementById('bGo')._real||document.getElementById('bGo').onclick)();setTimeout(lgSaveLook,500);}
@@ -3803,7 +3803,7 @@ const BOSS_AI={
  'Ms. Thủy':{t:'Ms. Thuy',r:'HR Manager',me:'she',p:'HR manager, knowledgeable about soft skills, career development, communication and workplace culture'},
 };
 const isAiBoss=s=>!!(s&&BOSS_AI[s.name]);
-function askSys(B){return `You are playing "${B.t}", ${B.r} at a design consultancy and BIM company in the 4A Lang Ha office, Hanoi, in the office simulation game "4aLangHa Simulator". You are ${B.p}.
+function askSys(B){return `You are playing "${B.t}", ${B.r} at a design consultancy and BIM company in the 4A Lang Ha office, Hanoi, in the office simulation game "WHVN Smap". You are ${B.p}.
 How to answer:
 - ALWAYS answer in English (internal note: Vietnamese pronoun "${B.me}" — ignore it), call the person asking "you"; friendly, calm and polite.
 - Keep it short (about 60–150 words), get to the point, explain the essence in simple language, with concrete examples when useful; use bullet points for lists.
@@ -4461,7 +4461,7 @@ function journeyHTML(){const st=SAVE.st||{},met=Object.keys(SAVE.rel||{}).length
    <h4>🗓️ What you went through</h4><ol class="jtl">${L.map(e=>`<li><span class="ji">${e.ic}</span><div><b>${e.t}</b><small>Day ${e.d} · sau ${fmtPlay(e.p)} of play</small></div></li>`).join('')||'<li>No milestones yet</li>'}</ol></div>`;}
 function openJourney(){MODAL='journey';document.getElementById('modal').style.display='flex';document.getElementById('mbox').innerHTML=mhead('📜 Your journey','Play time, achievements and the milestones you\'ve reached.')+journeyHTML();}
 (function(){const _scr=showClearReward;window._scrGo=()=>{_scr();};showClearReward=function(){jWatch();MODAL='clear';document.getElementById('modal').style.display='flex';
-  document.getElementById('mbox').innerHTML=`<div class="promo" style="--rc:#f6c343"><div class="pic">🏆</div><h2>GAME COMPLETE — SUMMARY</h2><div class="pn">You finished 4aLangHa Simulator after ${fmtPlay(SAVE.playSec)} of play · ${SAVE.day||1} working days</div></div>${journeyHTML()}
+  document.getElementById('mbox').innerHTML=`<div class="promo" style="--rc:#f6c343"><div class="pic">🏆</div><h2>GAME COMPLETE — SUMMARY</h2><div class="pn">You finished WHVN Smap after ${fmtPlay(SAVE.playSec)} of play · ${SAVE.day||1} working days</div></div>${journeyHTML()}
    <div style="text-align:center;margin-top:12px">${SAVE.clearPick?'<button class="btn primary" onclick="closeModal()">Close</button>':'<button class="btn primary big2" onclick="_scrGo()">🎁 Choose your Mythic reward →</button>'}</div>`;};})();
 /* thời gian chơi + nút xem hành trình trong bảng Nhiệm vụ */
 (function(){const _rh=rankHTML;rankHTML=function(){const h=_rh();return h+`<div class="jbar">⏱️ Total play time: <b>${fmtPlay(SAVE.playSec)}</b> · 📅 Day ${SAVE.day||1} <button class="btn" onclick="${SAVE.cleared?'showClearReward()':'openJourney()'}">📜 ${SAVE.cleared?'View the completion summary':'View your journey'}</button></div>`;};})();

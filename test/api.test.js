@@ -61,7 +61,7 @@ test('AI: messages cleaned (user first, user last, text only)', () => {
 test('page: the design file is served as is, plus the shim', () => {
   const html = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
   assert.match(html, /<script src="claude-shim\.js"><\/script>\n<script src="lang\.js"><\/script>\n<\/head>/);
-  assert.match(html, /<title>4aLangHa Simulator \(English\)<\/title>/);
+  assert.match(html, /<title>WHVN Smap \(English\)<\/title>/);
   assert.doesNotMatch(html, /claude\.ai\/artifact/);
   new Function(fs.readFileSync(new URL('../public/claude-shim.js', import.meta.url), 'utf8'));
 });

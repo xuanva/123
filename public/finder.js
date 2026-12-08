@@ -126,7 +126,7 @@
       bl.onclick = function () { try { if (player.seat) lgCreator(player.seat); } catch (e) {} };
       bf.parentNode.insertBefore(bl, bf);
     }
-    var br = document.querySelector('#hud .brand'); if (br) br.textContent = t('4A Láng Hạ · Tìm chỗ · ', '4A Lang Ha · Seat finder · ');
+    var br = document.querySelector('#hud .brand'); if (br) br.innerHTML = 'WHVN <b style="color:#e53935">S</b>map · ';
     var calm = function () {
       try { BOSS.on = false; if (bossWho) { bossWho.bossOut = false; bossWho = null; } } catch (e) {}
       try { taskNext = 1e12; } catch (e) {}

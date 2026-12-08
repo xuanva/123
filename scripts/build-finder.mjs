@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import * as acorn from 'acorn';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PAGES = [['index.html', 'finder.html', '4A Lang Ha · Seat finder'], ['vi.html', 'tim-cho.html', '4A Láng Hạ · Tìm chỗ ngồi']];
+const PAGES = [['index.html', 'finder.html', 'WHVN Smap · Seat finder'], ['vi.html', 'tim-cho.html', 'WHVN Smap · Tìm chỗ ngồi']];
 
 export function buildFinder(s, title) {
   const swap = (a, b) => { if (s.split(a).length !== 2) throw new Error('hook not found once: ' + a.slice(0, 50)); s = s.replace(a, b); };
