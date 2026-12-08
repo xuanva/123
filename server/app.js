@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openDb } from './db.js';
 import { aiOn, ask, cleanMessages, AI_DAILY } from './ai.js';
+import { dbHealth } from './health.js';
 import { rosterState, saveRoster, floorId, seatNum } from './roster.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -36,6 +37,7 @@ export function makeApp(db, { serveStatic = true } = {}) {
   };
 
   app.get('/api/config', (req, res) => res.json({ ai: aiOn() }));
+  app.get('/api/health', async (req, res) => res.set('Cache-Control', 'no-store').json(await dbHealth()));
 
   // admin = whoever knows ADMIN_KEY (the page keeps it after opening the game once with ?admin=KEY)
   app.get('/api/me', (req, res) => {

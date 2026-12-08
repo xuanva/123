@@ -42,4 +42,7 @@
   Test: `test/roster.test.js` ("home page is the seat finder").
 - **Sau mỗi lần sửa, gửi link để chủ repo test** (chủ repo, 12/2026): app chạy ở https://whvnsmap.vercel.app (Vercel tự deploy từ `main`):
   trang chính `/` (tìm chỗ, EN), `/tim-cho` (VI), game gốc `/game`. Ghi kèm link thẳng tới chỗ vừa sửa và nhắc Ctrl + F5.
+- **🩺 `/api/health`** (chủ repo, 12/2026: "check database"): xem database có kết nối được không, chạy cả khi app không khởi động
+  được (`api/index.js` gọi trước `getApp`; `server/health.js`). Ghi địa chỉ database, token chỉ "đã đặt (n ký tự)", không bao giờ in token.
+  Turso 404 = database không tồn tại; 401 = token sai. Test: `test/health.test.js`.
 - Trả lời chủ repo bằng tiếng Việt, ngắn gọn. `npm test` phải pass trước khi push.

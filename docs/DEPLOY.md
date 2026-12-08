@@ -71,6 +71,9 @@ Chọn môi trường **Production** (và Preview nếu muốn) cho mỗi biến
 | Tiến độ mất sau vài phút | quên `TURSO_DATABASE_URL` nên server dùng file tạm | thêm đủ 2 biến Turso → Redeploy |
 | Sếp luôn "đang họp" | chưa có `ANTHROPIC_API_KEY`, hoặc hết lượt trong ngày | thêm key → Redeploy |
 
+**Kiểm tra database:** mở `<link-app>/api/health`. `"ok": true` = kết nối được; nếu không, dòng `status` nói nguyên nhân và cách sửa
+(404 = database không tồn tại, 401 = token sai). Trang này không hiện token.
+
 Đổi biến môi trường xong **phải Redeploy** (Deployments → ⋯ → Redeploy) thì mới có hiệu lực.
 
 ## Bước 5. Quyền quản trị
