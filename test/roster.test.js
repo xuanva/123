@@ -71,7 +71,11 @@ test('finder pages are up to date (npm run build) and keep the game hooks', () =
     assert.equal(buildFinder(fs.readFileSync(new URL('../public/' + src, import.meta.url), 'utf8'), title), page, out);
     assert.ok(page.includes('<script src="/api/roster.js"></script>\n<script src="finder.js"></script>\n<script src="finder-search.js"></script>\n<script src="finder-look.js"></script>'));
   }
-  new Function(fs.readFileSync(new URL('../public/finder.js', import.meta.url), 'utf8'));
+  const fj = fs.readFileSync(new URL('../public/finder.js', import.meta.url), 'utf8');
+  new Function(fj);
+  // no "Original plan" button / P key in the finder; the top buttons are laid out in even rows (tidyTop)
+  assert.match(fj, /#bPlan,#searchWrap\{display:none!important\}/); assert.match(fj, /window\.togglePlan = function \(\) \{\}/);
+  assert.ok(!/bản vẽ gốc|original plan/i.test(fj.replace(/\/\*[\s\S]*?\*\//g, '')));
   new Function(fs.readFileSync(new URL('../public/finder-search.js', import.meta.url), 'utf8'));
   new Function(fs.readFileSync(new URL('../public/finder-look.js', import.meta.url), 'utf8'));
 });

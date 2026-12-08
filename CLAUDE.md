@@ -18,6 +18,10 @@
   `ADMIN_KEY`), sửa / đổi chỗ / xếp người vào ghế trống ngay trên bản đồ, mỗi lần lưu gửi cả sơ đồ (`PUT /api/admin/roster/rows`, có
   `base`: lưu xen giữa → 409, không ghi đè); 🖨 In sơ đồ (mỗi tầng: mặt bằng có số ghế + tên, danh sách). Đã bỏ Excel / OneDrive
   (`server/xlsx.js`, link, tải file): không thêm lại. Trang hỏi thay đổi mỗi 30 s. Test: `test/roster.test.js`.
+  **Thanh trên cùng gọn, cân đối** (chủ repo, 12/2026: "bỏ bản vẽ gốc, các item sắp xếp gọn gàng cân đối"): không có nút / phím P
+  "Bản vẽ gốc"; `finder.js tidyTop`: các nút bên phải cùng chiều rộng, 2 hàng đều (3 + 3, admin 4 + 3), thứ tự cố định; ô 🔎 ở giữa
+  khoảng trống giữa thẻ bên trái và các nút, thiếu chỗ thì nằm ngay dưới thẻ; điện thoại / máy tính bảng: thẻ → ô tìm → hàng nút (không
+  đè bảng thang máy ở dưới). Nút mới thêm vào `#tools` thì cho nó một `order` trong `tidyTop`.
   **Người không online ngồi làm việc tại bàn, thỉnh thoảng mới đứng dậy rồi quay lại chỗ** (chủ repo, 12/2026: "di chuyển như npc
   nhưng rất ít rồi quay lại chỗ ngồi, tôi ko muốn nó quá tĩnh"; trước đó: "ngồi làm việc và ko đi đâu cả"): `finder.js` thay `agentsUpdate`
   (mỗi người ngồi 2–7 phút giữa hai lần đi; mỗi tầng tối đa 1–3 người đi cùng lúc; đi pha cà phê / máy in / WC / bàn đồng nghiệp gần,

@@ -127,6 +127,7 @@
       bl.onclick = function () { try { if (player.seat) lgCreator(player.seat); } catch (e) {} };
       bf.parentNode.insertBefore(bl, bf);
     }
+    tidyTop();
     var br = document.querySelector('#hud .brand'); if (br) br.innerHTML = 'WHVN <b style="color:#e53935">S</b>map · ';
     var calm = function () {
       try { BOSS.on = false; if (bossWho) { bossWho.bossOut = false; bossWho = null; } } catch (e) {}
@@ -155,8 +156,63 @@
       ], function () { SAVE.tut = 'done'; try { persist(); } catch (e) {} });
     };
     var help = document.getElementById('help');
-    if (help) help.textContent = t('🔎 Phím / để tìm đồng nghiệp · WASD / ↑↓←→ di chuyển · Bấm sàn để đi · Bấm vào người để xem chỗ · Lăn chuột để phóng to · P bản vẽ gốc',
-      '🔎 Press / to find a colleague · WASD / ↑↓←→ move · Click the floor to walk · Click people to see their seat · Scroll to zoom · P original plan');
+    if (help) help.textContent = t('🔎 Phím / để tìm đồng nghiệp · WASD / ↑↓←→ di chuyển · Bấm sàn để đi · Bấm vào người để xem chỗ · Lăn chuột để phóng to',
+      '🔎 Press / to find a colleague · WASD / ↑↓←→ move · Click the floor to walk · Click people to see their seat · Scroll to zoom');
+  }
+
+  /* ---------- a tidy top bar (owner, 12/2026: "bỏ bản vẽ gốc, các item sắp xếp gọn gàng cân đối") ----------
+     No "Original plan" button (nor the P key). The buttons on the right: all the same width, in two even rows
+     (3 + 3; with the admin button 4 + 3, the short row centred), always in the same order. The 🔎 search pill sits centred in
+     the space between the card on the left and the buttons; too little space → right under the card on the left. */
+  function tidyTop() {
+    window.togglePlan = function () {};
+    var css = document.createElement('style');
+    css.textContent = '#bPlan,#searchWrap{display:none!important}#bMySeat::before{content:"📍 "}' +
+      '#bMySeat{order:1}#bLook{order:2}#bChat{order:3}#bOnline{order:4}#bSeatAdmin{order:5}#tools>[data-lang-switch]{order:6}#bChar{order:7}' +
+      '#tools>.btn{justify-content:center;text-align:center;white-space:nowrap;box-sizing:border-box}' +
+      '@media (min-width:1151px){#tools{justify-content:center;max-width:none}#tools>.btn{width:var(--tw,auto)}}' +
+      '@media (max-width:1150px){#fsRes{bottom:18px!important}#fsBtn{padding:9px 14px!important}}';
+    document.head.appendChild(css);
+    var busy = false;
+    function lay() {
+      if (busy) return; busy = true;
+      try {
+        var tools = document.getElementById('tools'), hud = document.getElementById('hud'), fb = document.getElementById('fsBtn');
+        if (!tools) return;
+        if (innerWidth <= 1150) {      // phone / tablet: card, search, buttons stacked at the top (nothing over the lift panel at the bottom)
+          tools.style.width = ''; tools.style.removeProperty('--tw');
+          if (fb && hud) {
+            var hb = hud.getBoundingClientRect();
+            fb.style.top = (hb.bottom + 8) + 'px'; fb.style.bottom = 'auto'; var fw = Math.min(innerWidth - 2 * hb.left, 600); fb.style.left = (hb.left + fw / 2) + 'px'; fb.style.width = fw + 'px'; fb.style.minWidth = '0';
+            tools.style.top = (hb.bottom + 8 + fb.getBoundingClientRect().height + 8) + 'px';
+          }
+          return;
+        }
+        tools.style.top = '';
+        if (fb) fb.style.bottom = '';
+        var bs = [].filter.call(tools.children, function (b) { return b.classList.contains('btn') && getComputedStyle(b).display !== 'none'; });
+        tools.style.removeProperty('--tw'); tools.style.width = 'max-content';
+        var w = 0; bs.forEach(function (b) { w = Math.max(w, b.getBoundingClientRect().width); });
+        w = Math.ceil(w) + 2;
+        var cols = bs.length <= 4 ? bs.length : Math.ceil(bs.length / 2), gap = 8;
+        tools.style.setProperty('--tw', w + 'px'); tools.style.width = (cols * w + (cols - 1) * gap) + 'px';
+        if (fb && hud) {
+          var l = hud.getBoundingClientRect().right + 16, r = tools.getBoundingClientRect().left - 16, room = r - l;
+          var hr = hud.getBoundingClientRect(), low = room < 300;
+          fb.style.minWidth = '0';
+          if (low) { fb.style.left = (hr.left + hr.width / 2) + 'px'; fb.style.width = Math.max(hr.width, 300) + 'px'; fb.style.top = (hr.bottom + 10) + 'px'; }   // under the card on the left
+          else { fb.style.left = ((l + r) / 2) + 'px'; fb.style.width = Math.min(room, 440) + 'px'; fb.style.top = ''; }
+        }
+      } finally { busy = false; }
+    }
+    addEventListener('resize', lay);
+    var t0 = null, later = function () { clearTimeout(t0); t0 = setTimeout(lay, 30); };
+    var go = function () {
+      lay();
+      var tools = document.getElementById('tools'); if (tools) new MutationObserver(later).observe(tools, { childList: true, subtree: true, characterData: true });
+      var hud = document.getElementById('hud'); if (hud) new MutationObserver(later).observe(hud, { childList: true, subtree: true, characterData: true });
+    };
+    setTimeout(go, 0); setTimeout(lay, 800); if (document.fonts) document.fonts.ready.then(lay);
   }
 
   /* ---------- live: the sheet changed → seats change on the open page ---------- */

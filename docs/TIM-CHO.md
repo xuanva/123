@@ -6,6 +6,10 @@ bản đồ các tầng, nút **🔎 Tìm chỗ ngồi**, "Dẫn tôi tới" (nh
 (cả biểu tượng cấp bậc trên tên), câu hỏi / thử thách, việc được giao, hoạt động tại chỗ, đồng nghiệp ghé hỏi, sự kiện, hỏi sếp (AI),
 dự báo thời tiết, nút "xoá dữ liệu cũ".
 
+**Thanh trên cùng:** bên trái là thẻ tên app + nút tầng, giữa là ô **🔎 Tìm chỗ ngồi**, bên phải các nút xếp 2 hàng đều nhau:
+📍 Bàn của tôi · 🧑 Ngoại hình · 💬 Trò chuyện / 🟢 online · 🌐 EN · 🚪 Đăng xuất (admin có thêm ⚙️ Sơ đồ). Không còn nút "Bản vẽ gốc".
+Trên điện thoại: thẻ tên → ô tìm → hàng nút, xếp chồng ở trên cùng.
+
 **Người không online ngồi làm việc tại bàn**, thỉnh thoảng mới đứng dậy (pha cà phê, lấy giấy in, WC, sang bàn đồng nghiệp gần
 đó) vài giây rồi **quay về chỗ**; mỗi tầng chỉ 1–3 người đi lại cùng lúc nên văn phòng sinh động mà vẫn thấy mọi người ở bàn. Không
 ăn trưa, không tan làm, không có "sếp" đi tuần, không có màn hình "hết ngày làm việc". Người đang được tìm 🔎 về ngay chỗ ngồi.

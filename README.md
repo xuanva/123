@@ -59,7 +59,8 @@ Bản sao của game chỉ giữ phần tìm chỗ: bản đồ, **🔎 tìm đ�
 dẫn đường, online (vòng xanh), chat, ngoại hình, đăng nhập; **giờ = giờ thật Việt Nam**. Bỏ nhiệm vụ, xu (cả xu trên sàn), cửa hàng,
 cửa hàng trang phục, cấp bậc, câu hỏi, việc được giao, hỏi sếp. **Ai ngồi đâu do admin sửa ngay trên bản đồ** (🔐 Đăng nhập admin → bấm người → ✏️ Sửa / 🔀 Đổi chỗ,
 bấm ghế trống để xếp người), lưu lên server, trang của mọi người tự cập nhật sau tối đa 30 giây; không dùng file Excel / OneDrive.
-**🖨 In sơ đồ**: mỗi tầng một mặt bằng có số ghế + tên và một danh sách. Hướng dẫn cho quản trị: [docs/TIM-CHO.md](docs/TIM-CHO.md).
+**🖨 In sơ đồ**: mỗi tầng một mặt bằng có số ghế + tên và một danh sách.
+Thanh trên cùng gọn: không còn "Bản vẽ gốc", các nút cùng cỡ xếp 2 hàng đều, ô 🔎 ở giữa (điện thoại: thẻ → ô tìm → hàng nút). Hướng dẫn cho quản trị: [docs/TIM-CHO.md](docs/TIM-CHO.md).
 
 - `public/tim-cho.html` (VI) và `public/finder.html` (EN) được **tạo tự động** từ trang game (`npm run build`); phần riêng nằm ở
   `public/finder.js` (tắt phần chơi, áp sơ đồ, bảng quản trị), `public/finder-search.js` (tìm kiếm + hoạt cảnh, vòng online, giờ thật), `public/finder-look.js` (nhân vật chi tiết hơn, tạo nhân vật nhiều tuỳ chọn) và `server/roster.js` (lưu sơ đồ, tìm thay đổi).
