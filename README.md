@@ -49,6 +49,17 @@ Thay đổi so với file thiết kế gốc (chỉ những dòng này):
 - lưu tiến độ mỗi 3 giây thay cho 15 giây (2 dòng `setInterval`, xem "Đồng bộ real time");
 - nút "Original plan": không vẽ khi chưa có ảnh bản vẽ (tránh đứng màn hình). Ảnh cần chép vào `public/img/` (xem `public/img/README.md`).
 
+## 🔎 Tìm chỗ ngồi (`/tim-cho`): bản dành cho người mới
+
+Bản sao của game chỉ giữ phần tìm chỗ: bản đồ, ô tìm đồng nghiệp, dẫn đường, online, chat, trang phục, đăng nhập. Bỏ nhiệm vụ, xu,
+cửa hàng, câu hỏi, việc được giao, hỏi sếp. **Ai ngồi đâu lấy từ file Excel trên OneDrive** do quản trị sửa; server đọc lại mỗi phút,
+trang đang mở tự cập nhật. Hướng dẫn cho quản trị: [docs/TIM-CHO.md](docs/TIM-CHO.md).
+
+- `public/tim-cho.html` (VI) và `public/finder.html` (EN) được **tạo tự động** từ trang game (`npm run build`); phần riêng nằm ở
+  `public/finder.js` (tắt phần chơi, áp sơ đồ, bảng quản trị) và `server/roster.js` (đọc Excel, link OneDrive, tìm thay đổi).
+- Đọc .xlsx bằng `server/xlsx.js` (tự viết, không thư viện ngoài: thư viện Excel phổ biến kéo theo gói có lỗ hổng bảo mật).
+- API: `GET /api/roster.js` (trang nạp trước game), `GET /api/roster?v=` (kiểm tra mỗi phút), `/api/admin/roster*` (cần `ADMIN_KEY`).
+
 ## Tiếng Việt / English (🌐 VI · EN)
 
 - `public/index.html` = bản tiếng Anh (file thiết kế), `public/vi.html` = bản tiếng Việt, **tạo tự động** từ file thiết kế +
@@ -58,7 +69,7 @@ Thay đổi so với file thiết kế gốc (chỉ những dòng này):
 - Sửa một câu dịch: sửa trong `i18n/vi.json` (bên trái là câu tiếng Anh gốc, bên phải là tiếng Việt), rồi chạy:
 
 ```bash
-npm run build:vi
+npm run build
 ```
 
 - Sửa file thiết kế `index.html` xong cũng phải chạy lệnh trên (test báo lỗi nếu `vi.html` cũ). `node scripts/build-vi.mjs --list`
@@ -75,6 +86,7 @@ npm run build:vi
 | `ANTHROPIC_API_KEY` | bật 🎓 Ask. Không có thì sếp "đang họp" |
 | `AI_MODEL` (mặc định `claude-opus-5-5`), `AI_DAILY_LIMIT` (mặc định 30) | model và số câu hỏi mỗi người mỗi ngày |
 | `ADMIN_KEY` | mở game một lần với `?admin=KEY` → máy đó có quyền quản trị (reset tài khoản nhân vật…) |
+| `SEATS_XLSX_URL` | (tuỳ chọn) link Excel chỗ ngồi mặc định; quản trị đổi được trong trang |
 | `PORT` | cổng khi chạy `npm start` (mặc định 3000) |
 
 ## Đưa lên Vercel

@@ -14,6 +14,8 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS presence(peer TEXT PRIMARY KEY, data TEXT NOT NULL, updated_at INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS presence_time ON presence(updated_at)`,
   // "Ask the boss" (Claude): daily count per player, so one player cannot run up the bill
+  // small key → value settings (seating sheet link, current seating, seating news)
+  `CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT)`,
   `CREATE TABLE IF NOT EXISTS ai_usage(uid TEXT NOT NULL, day TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY(uid, day))`,
 ];
 

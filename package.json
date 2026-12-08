@@ -11,7 +11,9 @@
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",
     "test": "node --test test/*.test.js",
-    "build:vi": "node scripts/build-vi.mjs"
+    "build:vi": "node scripts/build-vi.mjs",
+    "build:finder": "node scripts/build-finder.mjs",
+    "build": "node scripts/build-vi.mjs && node scripts/build-finder.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.6.0",
