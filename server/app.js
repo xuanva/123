@@ -12,7 +12,16 @@ export const COLLS = ['players', 'saves', 'claims'];   // the only collections t
 export const LISTABLE = ['players'];                   // claims hold password hashes: read one by one, never listed
 export const MAX_DOC = 256 * 1024;                      // bytes of JSON per document
 export const ROOM_TTL = 20_000;                         // a peer that has not been heard from for 20 s has left
+export const SYNC_OVERLAP = 5_000;                     // a client asks again for the last 5 s of changes (clock skew between servers)
 const ID_RE = /^[A-Za-z0-9_.:-]{1,120}$/;
+const GONE = 'null';                                    // a deleted document stays as a tombstone so other games learn it is gone
+
+/** documents of a listable collection changed since `since` (ms), tombstones included: the real-time feed */
+async function changesSince(db, coll, since) {
+  const rows = await db.all('SELECT id, data, updated_at FROM docs WHERE coll=? AND updated_at>=? ORDER BY updated_at LIMIT 400', [coll, since]);
+  return { now: Date.now(), docs: rows.map(r => r.data === GONE ? { id: r.id, t: Number(r.updated_at), deleted: true }
+    : { id: r.id, t: Number(r.updated_at), data: JSON.parse(r.data) }) };
+}
 
 export function makeApp(db, { serveStatic = true } = {}) {
   const app = express();
@@ -36,7 +45,7 @@ export function makeApp(db, { serveStatic = true } = {}) {
   app.get('/api/doc/:coll/:id', async (req, res) => {
     const a = docArgs(req, res); if (!a) return;
     const row = await db.get('SELECT data FROM docs WHERE coll=? AND id=?', a);
-    res.json(row ? { exists: true, data: JSON.parse(row.data) } : { exists: false, data: null });
+    res.json(row && row.data !== GONE ? { exists: true, data: JSON.parse(row.data) } : { exists: false, data: null });
   });
 
   app.put('/api/doc/:coll/:id', async (req, res) => {
@@ -52,16 +61,18 @@ export function makeApp(db, { serveStatic = true } = {}) {
 
   app.delete('/api/doc/:coll/:id', async (req, res) => {
     const a = docArgs(req, res); if (!a) return;
-    await db.run('DELETE FROM docs WHERE coll=? AND id=?', a);
+    await db.run('UPDATE docs SET data=?, updated_at=? WHERE coll=? AND id=?', [GONE, Date.now(), ...a]);
     res.json({ ok: true });
   });
 
   app.get('/api/docs/:coll', async (req, res) => {
     const { coll } = req.params;
     if (!LISTABLE.includes(coll)) return res.status(403).json({ code: 'permission_denied', error: 'not listable' });
+    if (req.query.since != null) return res.json(await changesSince(db, coll, Math.max(0, +req.query.since || 0)));
     const limit = Math.max(1, Math.min(400, +req.query.limit || 400));
-    const rows = await db.all('SELECT id, data FROM docs WHERE coll=? ORDER BY updated_at DESC LIMIT ?', [coll, limit]);
-    res.json({ docs: rows.map(r => ({ id: r.id, data: JSON.parse(r.data) })) });
+    const now = Date.now();
+    const rows = await db.all('SELECT id, data, updated_at FROM docs WHERE coll=? AND data<>? ORDER BY updated_at DESC LIMIT ?', [coll, GONE, limit]);
+    res.json({ now, docs: rows.map(r => ({ id: r.id, t: Number(r.updated_at), data: JSON.parse(r.data) })) });
   });
 
   // live room: each open game posts its presence (or null when it leaves) and gets everyone fresh back
@@ -77,7 +88,14 @@ export function makeApp(db, { serveStatic = true } = {}) {
     } else await db.run('UPDATE presence SET updated_at=? WHERE peer=?', [now, peer]);
     if (Math.random() < 0.05) await db.run('DELETE FROM presence WHERE updated_at<?', [now - ROOM_TTL * 3]);
     const rows = await db.all('SELECT peer, data FROM presence WHERE updated_at>=?', [now - ROOM_TTL]);
-    res.json({ peers: rows.map(r => ({ peer: r.peer, presence: JSON.parse(r.data) })) });
+    const out = { peers: rows.map(r => ({ peer: r.peer, presence: JSON.parse(r.data) })) };
+    // real-time documents ride on this same request (no extra call): watch = { players: <since ms> }
+    const watch = req.body && req.body.watch;
+    if (watch && typeof watch === 'object') {
+      out.changes = {};
+      for (const coll of Object.keys(watch)) if (LISTABLE.includes(coll)) out.changes[coll] = await changesSince(db, coll, Math.max(0, +watch[coll] || 0));
+    }
+    res.json(out);
   });
 
   // 🎓 Ask the boss: streamed plain text

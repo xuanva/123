@@ -65,3 +65,23 @@ test('page: the design file is served as is, plus the shim', () => {
   assert.doesNotMatch(html, /claude\.ai\/artifact/);
   new Function(fs.readFileSync(new URL('../public/claude-shim.js', import.meta.url), 'utf8'));
 });
+
+test('real time: changes since a time, deletions as tombstones, fed through the room request', async () => {
+  const put = (id, data) => j('/api/doc/players/' + id, { method: 'PUT', body: JSON.stringify({ data }) });
+  await put('rt1', { seatName: 'A' });
+  const all = (await j('/api/docs/players')).b;
+  assert.ok(all.now > 0 && all.docs.find(d => d.id === 'rt1').t > 0);
+  const since = Date.now();
+  await new Promise(r => setTimeout(r, 5));
+  await put('rt2', { seatName: 'B' });
+  await j('/api/doc/players/rt1', { method: 'DELETE' });
+  const ch = (await j('/api/docs/players?since=' + since)).b;
+  assert.deepEqual(ch.docs.map(d => [d.id, !!d.deleted]).sort(), [['rt1', true], ['rt2', false]]);
+  assert.equal((await j('/api/doc/players/rt1')).b.exists, false);
+  assert.ok(!(await j('/api/docs/players')).b.docs.some(d => d.id === 'rt1'));   // the full list has no tombstones
+  const room = (await j('/api/room', { method: 'POST', body: JSON.stringify({ peer: 'rt', watch: { players: since, claims: 0 } }) })).b;
+  assert.ok(room.changes.players.docs.some(d => d.id === 'rt2'));
+  assert.equal(room.changes.claims, undefined);   // claims are never listed, not even as changes
+  await put('rt1', { seatName: 'A2' });           // a deleted document can come back
+  assert.equal((await j('/api/doc/players/rt1')).b.data.seatName, 'A2');
+});

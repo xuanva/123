@@ -2530,7 +2530,7 @@ async function cloudInit(){
     const snap=await DB.doc('players/'+UID).get();
     // progress is now stored per character account (saves/<account>), not per Claude user
     DB.collection('players').limit(400).onSnapshot(applyOthers,()=>{});
-    setInterval(()=>cloudFlush(false),15000);
+    setInterval(()=>cloudFlush(false),3000);
   }catch(e){cloudState='local';updSaveTag();}
 }
 setInterval(()=>{if(started&&!riding){saveLocalPos();}},4000);
@@ -3455,7 +3455,7 @@ function accSaveLocal(){if(!ACTIVE||ACTIVE==='guest'||!started)return;
 async function accFlush(){if(!ADB||!accDirty||accBusy||!ACTIVE||ACTIVE==='guest')return;accBusy=true;accDirty=false;
   try{const blob=JSON.parse(localStorage.getItem(accLS(ACTIVE))||'null');if(blob)await withTimeout(ADB.doc('saves/'+ACTIVE).set(blob),10000);}catch(e){accDirty=true;}accBusy=false;}
 (function(){const _p=persist;persist=function(){_p.apply(this,arguments);accSaveLocal();};})();
-setInterval(()=>{if(started){accSaveLocal();accFlush();}},15000);
+setInterval(()=>{if(started){accSaveLocal();accFlush();}},3000);
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&started){accSaveLocal();accFlush();}});
 function guestSeat(){const free=SEATS.filter(s=>s.floor==='8'&&s.zone==='ws'&&!s.name);const s=free[Math.floor(Math.random()*free.length)]||SEATS.find(x=>x.floor==='8'&&!x.name);
   if(s){s.name='Guest '+(s.num||Math.floor(Math.random()*90+10));s.note='Visitor experience desk';}return s;}

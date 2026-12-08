@@ -42,13 +42,60 @@
   function enc(p) { var a = split(p); return '/doc/' + encodeURIComponent(a[0]) + '/' + encodeURIComponent(a[1]); }
   function snap(id, exists, data) { return { id: id, exists: exists, data: function () { return data; } }; }
 
+  /* ---- writes: skip a save that changes nothing. Save time stamps (savedAt, at) never count; what only ticks along
+     (position, game clock, play time) is sent at most every 30 s: other games see you move through the room every
+     ~1 s anyway. So the game can save every few seconds and the database only gets real changes. ---- */
+  var lastPut = {}, STAMP = { savedAt: 1, at: 1 }, TICK = { pos: 1, clock: 1, playSec: 1 };
+  function sig(d, all) {
+    return JSON.stringify(d, function (k, v) { return STAMP[k] || (!all && TICK[k]) ? undefined : v; });
+  }
+  async function put(p, data) {
+    var key = sig(data, false), full = sig(data, true), last = lastPut[p], now = Date.now();
+    if (last && last.key === key && (last.full === full || (now - last.t < 30000 && document.visibilityState !== 'hidden'))) return;   // leaving: always send
+    await call('PUT', enc(p), { data: data });
+    lastPut[p] = { key: key, full: full, t: now };
+  }
+
+  /* ---- real time: collection(name).onSnapshot(cb) keeps a copy of the collection and asks only for what changed.
+     The question rides on the room request (~1.2 s) when a room is open, else its own request every 4 s. ---- */
+  var OVERLAP = 5000, watches = {};
+  function watchOf(name) {
+    var w = watches[name];
+    if (!w) w = watches[name] = { since: 0, docs: {}, subs: [], loaded: null, fed: 0 };
+    return w;
+  }
+  function feed(name, ch) {   // ch = { now, docs: [{ id, t, data | deleted }] } → tell subscribers if anything changed
+    var w = watches[name]; if (!w || !ch) return;
+    var changed = false;
+    ch.docs.forEach(function (d) {
+      var o = w.docs[d.id];
+      if (d.deleted) { if (o) { delete w.docs[d.id]; changed = true; } }
+      else if (!o || o.t !== d.t) { w.docs[d.id] = { t: d.t, data: d.data }; changed = true; }
+    });
+    w.since = Math.max(w.since, ch.now - OVERLAP); w.fed = Date.now();
+    if (changed) emit(w);
+  }
+  function emit(w) {
+    w.subs.forEach(function (s) {
+      var list = Object.keys(w.docs).map(function (id) { return { id: id, t: w.docs[id].t, data: w.docs[id].data }; })
+        .sort(function (a, b) { return b.t - a.t; }).slice(0, s.lim)
+        .map(function (d) { return snap(d.id, true, d.data); });
+      try { s.cb({ docs: list }); } catch (e) { console.error(e); }
+    });
+  }
+  function watchBody() {
+    var o = null;
+    Object.keys(watches).forEach(function (n) { var w = watches[n]; if (w.subs.length && w.since) (o || (o = {}))[n] = w.since; });
+    return o;
+  }
+
   /* ---- db: doc(path).get/set/delete, collection(name).limit(n).onSnapshot(cb, onError) ---- */
   var db = {
     doc: function (p) {
       return {
         get: async function () { var j = await call('GET', enc(p)); return snap(split(p)[1], !!j.exists, j.data); },
-        set: async function (data) { await call('PUT', enc(p), { data: JSON.parse(JSON.stringify(data)) }); },
-        delete: async function () { await call('DELETE', enc(p)); }
+        set: async function (data) { await put(p, JSON.parse(JSON.stringify(data))); },
+        delete: async function () { delete lastPut[p]; await call('DELETE', enc(p)); }
       };
     },
     collection: function (name) {
@@ -60,14 +107,26 @@
           return { docs: j.docs.map(function (d) { return snap(d.id, true, d.data); }) };
         },
         onSnapshot: function (cb, onErr) {
-          var stop = false, t = null;
+          var w = watchOf(name), sub = { cb: cb, lim: lim }, stop = false, t = null;
+          w.subs.push(sub);
+          async function first() {
+            var j = await call('GET', '/docs/' + encodeURIComponent(name) + '?limit=400');
+            w.docs = {}; j.docs.forEach(function (d) { w.docs[d.id] = { t: d.t, data: d.data }; });
+            w.since = j.now - OVERLAP; w.fed = Date.now();
+          }
           async function tick() {
             if (stop) return;
-            try { cb(await q.get()); } catch (e) { if (onErr) try { onErr(e); } catch (x) {} }
-            if (!stop) t = setTimeout(tick, document.visibilityState === 'hidden' ? 60000 : 20000);
+            try {
+              if (!w.loaded) w.loaded = first().catch(function (e) { w.loaded = null; throw e; });
+              await w.loaded;
+              if (!sub.seen) { sub.seen = true; emit({ docs: w.docs, subs: [sub] }); }
+              // no open room feeding us lately: ask ourselves
+              else if (Date.now() - w.fed > 3500) feed(name, await call('GET', '/docs/' + encodeURIComponent(name) + '?since=' + w.since));
+            } catch (e) { if (onErr) try { onErr(e); } catch (x) {} }
+            if (!stop) t = setTimeout(tick, document.visibilityState === 'hidden' ? 30000 : 4000);
           }
           tick();
-          return function () { stop = true; clearTimeout(t); };
+          return function () { stop = true; clearTimeout(t); w.subs = w.subs.filter(function (x) { return x !== sub; }); };
         }
       };
       return q;
@@ -90,8 +149,10 @@
     async function sync() {
       if (busy) return; busy = true; clearTimeout(timer);
       var body = { peer: PEER }; if (have) { body.presence = pending; have = false; }
+      var wb = watchBody(); if (wb) body.watch = wb;
       try {
         var j = await call('POST', '/room', body); fails = 0; lastSend = Date.now();
+        if (j.changes) Object.keys(j.changes).forEach(function (n) { feed(n, j.changes[n]); });
         var peers = j.peers.map(function (p) { return { peer: p.peer, isMe: p.peer === PEER, kind: 'viewer', guest: false, presence: p.presence }; });
         listeners.forEach(function (l) { try { l.cb({ peers: peers }); } catch (e) { console.error(e); } });
       } catch (e) {

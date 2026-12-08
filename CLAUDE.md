@@ -5,6 +5,9 @@
 - Trang gọi `window.claude.use(...)` như một artifact claude.ai; `public/claude-shim.js` cung cấp lại API đó, server ở `server/app.js`.
   Đổi API của shim thì đổi cả server và `test/api.test.js`.
 - `claims/*` chứa hash mật khẩu nhân vật: đọc từng cái, **không bao giờ cho liệt kê** (`LISTABLE`).
+- **Real time** (chủ repo, 12/2026: "đồng bộ real time với database"): `onSnapshot` hỏi phần thay đổi (`?since=` / `watch` đi kèm
+  `POST /api/room`), không tải lại cả danh sách; xoá = bia mộ `data='null'`; shim bỏ qua lần lưu không đổi. Không thêm request
+  polling riêng. Test: `test/api.test.js` ("real time").
 - **EN / VI**: `public/vi.html` được tạo từ `index.html` + `i18n/vi.json` bằng `npm run build:vi`; không sửa tay. Sửa `index.html`
   thì chạy lại (test `test/i18n.test.js` bắt). Chữ code dùng để so sánh / làm khoá được script giữ tiếng Anh; không ép dịch.
 - Trả lời chủ repo bằng tiếng Việt, ngắn gọn. `npm test` phải pass trước khi push.

@@ -30,11 +30,23 @@ tiến độ, biết ai đang online và hỏi AI. Ra ngoài claude.ai thì khô
 | 🎓 Ask (hỏi sếp) | `sample` | `POST /api/sample` (trả chữ dần dần) | `ai_usage` (30 câu/người/ngày) |
 | Quyền quản trị | `user.canEdit()` | `GET /api/me` | biến `ADMIN_KEY` |
 
+### Đồng bộ real time với database
+
+- **Đọc (thấy người khác):** trang giữ sẵn một bản danh sách nhân vật và chỉ hỏi server *"có gì đổi từ lúc X?"*. Câu hỏi đi
+  kèm luôn request ai-đang-online (~1,2 s), nên **không tốn thêm request** nào. Ngoại hình, cấp bậc của đồng nghiệp cập nhật
+  sau ~1–3 giây (trước là 20 giây). Không có phòng online thì trang tự hỏi mỗi 4 giây.
+- **Ghi (lưu tiến độ):** game lưu mỗi 3 giây (trước 15 giây) và khi rời trang. Shim bỏ qua lần lưu không có gì mới; thứ chỉ
+  "chạy đều" (vị trí, đồng hồ game, thời gian chơi) gửi tối đa 30 giây một lần. Đứng yên = 0 lần ghi; nhận xu = ghi sau < 3 giây.
+- **Xoá** một tài liệu để lại "bia mộ" (`data = 'null'`) để các máy khác biết nó đã bị xoá.
+- Vì sao không dùng WebSocket: server trên Vercel chạy nhiều bản cùng lúc và Turso không báo thay đổi, nên "hỏi phần thay
+  đổi" là cách chắc chắn và rẻ nhất (mỗi lần hỏi chỉ đọc vài dòng nhờ chỉ mục `updated_at`).
+
 Không có server (mở file trực tiếp) thì game vẫn chơi được một mình, như trên claude.ai khi chưa đăng nhập.
 
 Thay đổi so với file thiết kế gốc (chỉ những dòng này):
 - thêm `<script src="claude-shim.js">` và `<script src="lang.js">` (nút 🌐 VI / EN) trước `</head>`;
 - link mời bạn (`GAME_URL`) = địa chỉ của app thay cho link claude.ai; 4 câu chữ nhắc "claude.ai" đổi cho đúng;
+- lưu tiến độ mỗi 3 giây thay cho 15 giây (2 dòng `setInterval`, xem "Đồng bộ real time");
 - nút "Original plan": không vẽ khi chưa có ảnh bản vẽ (tránh đứng màn hình). Ảnh cần chép vào `public/img/` (xem `public/img/README.md`).
 
 ## Tiếng Việt / English (🌐 VI · EN)
