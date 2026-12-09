@@ -60,6 +60,10 @@
   mở admin nữa (chỉ dùng để ký token); đăng nhập trả token `p.<v>.<chữ ký>`, đổi mật khẩu thì mọi token cũ hết hiệu lực. Sai 5 lần → chờ
   1 phút. Link "🔐 Đăng nhập admin" ở màn hình đăng nhập chỉ hiện khi có `?admin` trên địa chỉ. **Không ghi mật khẩu thật vào repo**
   (kể cả test). Test: `test/roster.test.js` ("admin password set in the app").
+- **💾 Ghi nhớ đăng nhập** (chủ repo, 12/2026: "xóa coin, thêm lưu đăng nhập cho lần sau"): ô "Ghi nhớ đăng nhập trên máy này" (bật sẵn)
+  dưới mật khẩu; `finder.js` giữ `localStorage.xv_remember` = { key, name, look } (không có mật khẩu, 60 ngày) từ lần đăng nhập
+  (`sessionStorage.whvn_go`) và lần sau đặt lại `whvn_go` trước khi game chạy = vào thẳng. 🚪 Đăng xuất thì quên. Nút "Tiếp tục tham
+  quan (khách)" không ghi ngày / cấp bậc / coin.
 - **Mỗi người một nhân vật online** (chủ repo, 12/2026: "ở đâu ra mấy ông này vậy", 3 nhân vật Xuan Va): một người mở nhiều tab / máy
   thì `POST /api/room` chỉ trả máy gửi tin gần nhất (theo tên chỗ ngồi `presence.s`, không dấu); trang hỏi không thấy các máy khác
   của chính mình. Khách (không có chỗ) không gộp. Test: `test/api.test.js` ("one character per person").

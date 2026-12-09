@@ -13,6 +13,55 @@
   var isGuest = function (s) { return /^Guest \d*$/.test(s.name || ''); };   // a visitor's desk (guestSeat in the game)
   var seatNum = function (v) { var s = String(v == null ? '' : v).trim(); return /^\d+$/.test(s) ? String(+s) : s; };
 
+  /* ---------- 💾 stay signed in on this device (owner, 12/2026: "thêm lưu đăng nhập cho lần sau") ----------
+     The game signs in by reloading the page with sessionStorage.whvn_go = { key, name, look }. When "Remember me" was ticked,
+     that sign-in is kept in localStorage.xv_remember (no password, only who and the look) and replayed on the next visit, before
+     the game starts. 🚪 Log out forgets it. Kept 60 days. */
+  var REM = 'xv_remember', REM_DAYS = 60;
+  try {
+    var go0 = JSON.parse(sessionStorage.getItem('whvn_go') || 'null'), ok0 = sessionStorage.getItem('xv_rem_ok');
+    if (go0 && !go0.guest && go0.key) {
+      if (ok0 === '0') localStorage.removeItem(REM);
+      else if (ok0 === '1' || localStorage.getItem(REM)) localStorage.setItem(REM, JSON.stringify({ key: go0.key, name: go0.name, look: go0.look || null, at: Date.now() }));
+    } else if (!go0) {
+      var rem0 = JSON.parse(localStorage.getItem(REM) || 'null');
+      if (rem0 && rem0.key && Date.now() - (rem0.at || 0) < REM_DAYS * 864e5)
+        sessionStorage.setItem('whvn_go', JSON.stringify({ t: Date.now(), key: rem0.key, name: rem0.name, look: rem0.look || undefined, creator: !rem0.look }));
+    }
+    sessionStorage.removeItem('xv_rem_ok');
+  } catch (e) {}
+  function rememberMe() {
+    // the tick box under the password; its state rides along with the sign-in (the game reloads the page)
+    var add = function () {
+      var pw = document.getElementById('lgPw'); if (!pw || document.getElementById('lgRem')) return;
+      var w = document.createElement('label'); w.id = 'lgRemW';
+      w.style.cssText = 'display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600;color:#6d5b4c;margin:8px 0 0;cursor:pointer;text-transform:none;letter-spacing:0';
+      w.innerHTML = '<input type="checkbox" id="lgRem" checked style="width:18px;height:18px;margin:0"> ' + t('Ghi nhớ đăng nhập trên máy này', 'Remember me on this device');
+      var after = document.getElementById('lgPw2Wrap') || pw; after.parentNode.insertBefore(w, after.nextSibling);
+    };
+    var mark = function () { var c = document.getElementById('lgRem'); try { sessionStorage.setItem('xv_rem_ok', c && !c.checked ? '0' : '1'); } catch (e) {} };
+    document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('#lgGo')) mark(); }, true);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && /^lgPw2?$/.test(e.target.id)) mark(); }, true);
+    // 🚪 log out (in the game) = forget this device
+    document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('#bChar') && typeof started !== 'undefined' && started) { try { localStorage.removeItem(REM); } catch (x) {} } }, true);
+    // the look changes in the game (🧑 Look): keep the remembered one up to date
+    setInterval(function () {
+      try {
+        var r = JSON.parse(localStorage.getItem(REM) || 'null');
+        if (r && typeof started !== 'undefined' && started && typeof ACTIVE !== 'undefined' && ACTIVE === r.key && player && player.look) {
+          var lk = cleanLook(player.look); if (JSON.stringify(lk) !== JSON.stringify(r.look)) { r.look = lk; localStorage.setItem(REM, JSON.stringify(r)); }
+        }
+      } catch (e) {}
+    }, 15000);
+    // no coins on the guest "continue" button (owner, 12/2026: "xóa coin")
+    var guestBtn = function () {
+      var b = document.getElementById('lgResume'); if (!b || b.dataset.fx) return;
+      b.dataset.fx = 1; b.innerHTML = '<b>▶ ' + t('Tiếp tục tham quan (khách)', 'Continue guest visit') + '</b>';
+    };
+    add(); guestBtn();
+    new MutationObserver(function () { add(); guestBtn(); }).observe(document.documentElement, { childList: true, subtree: true });
+  }
+
   /* ---------- 1. who sits where ---------- */
   var F = window.FINDER = { unmatched: [], v: null };
   /** seats of the map ← rows of the sheet (by floor + seat number). Returns the seats whose occupant changed. */
@@ -44,6 +93,7 @@
     try { adminButton(); } catch (e) { console.error('finder admin', e); }
     try { adminByName(); } catch (e) { console.error('finder admin name', e); }
     try { keepProfile(); } catch (e) { console.error('finder profile', e); }
+    try { rememberMe(); } catch (e) { console.error('finder remember', e); }
   });
 
   /* ---------- your character follows you to the next sign-in, on any device ----------
