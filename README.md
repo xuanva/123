@@ -46,7 +46,7 @@ Không có server (mở file trực tiếp) thì game vẫn chơi được một
 Thay đổi so với file thiết kế gốc (chỉ những dòng này):
 - thêm `<script src="claude-shim.js">` và `<script src="lang.js">` (nút 🌐 VI / EN) trước `</head>`;
 - link mời bạn (`GAME_URL`) = địa chỉ của app thay cho link claude.ai; 4 câu chữ nhắc "claude.ai" đổi cho đúng;
-- tầng 8, phòng họp: vách gỗ (tường loại `'w'`), chia đôi thành Phòng họp 1 / Phòng họp 2 bằng vách gỗ, mỗi phòng một cửa ra lối đi, bàn 9 chỗ + màn hình, hai góc phía lối đi bo cong (`MEET_CURVE`) (chủ repo 12/2026: "phòng họp được tạo bởi vách gỗ, có cửa ra vào chia đôi thành 2 phòng, bo cong các góc hướng ra trục đi");
+- tầng 8, phòng họp: vách gỗ (tường loại `'w'`), chia đôi thành Phòng họp 1 / Phòng họp 2 bằng vách gỗ, mỗi phòng một cửa ra lối đi ngay cạnh góc bo cong, vẽ kiểu bản vẽ: cánh cửa mở vào trong + đường cung (`MEET_DOORS`, theo phác thảo của chủ repo), bàn 9 chỗ + màn hình, hai góc phía lối đi bo cong (`MEET_CURVE`) (chủ repo 12/2026: "phòng họp được tạo bởi vách gỗ, có cửa ra vào chia đôi thành 2 phòng, bo cong các góc hướng ra trục đi");
 - tầng 8, khu sofa · máy in: bỏ 4 bàn tròn + ghế (`LOUNGE_TABLES=[]`, chủ repo 12/2026: "xóa mấy cái ghế này đi"); bỏ chữ "SOFA AREA · PRINTER", thay bằng nhãn nhỏ "PRINTER" ngay trên máy in, khu tên "Printer area" ("bỏ chữ khu sofa máy in để đúng chỗ");
 - lưu tiến độ mỗi 3 giây thay cho 15 giây (2 dòng `setInterval`, xem "Đồng bộ real time");
 - nút "Original plan": không vẽ khi chưa có ảnh bản vẽ (tránh đứng màn hình). Ảnh cần chép vào `public/img/` (xem `public/img/README.md`).

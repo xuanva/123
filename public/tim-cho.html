@@ -381,11 +381,11 @@ F8.walls=[
  // meeting rooms (owner, 12/2026: "phòng họp được tạo bởi vách gỗ, có cửa ra vào chia đôi thành 2 phòng, bo cong các góc hướng ra trục đi"):
  // timber walls ('w'), a timber partition in the middle, one door per room on the walkway side, the two corners on the walkway rounded
  // (MEET_CURVE draws them; the 'x' blocks are their invisible collision)
- [685,352,4,87,'w'],[897,352,4,87,'w'],[791,352,4,97,'w'],[699,449,27,4,'w'],[746,449,94,4,'w'],[860,449,27,4,'w'],
+ [685,352,4,87,'w'],[897,352,4,87,'w'],[791,352,4,97,'w'],[719,449,148,4,'w'],
  [691,443,4,4,'x'],[686,439,4,3,'x'],[695,447,4,3,'x'],[891,443,4,4,'x'],[896,439,4,3,'x'],[887,447,4,3,'x'],
 ];
 F8.doors=[[600,205,20,5],[795,205,17,5],[640,348,36,4],[828,240,4,22],[835,238,20,4],[925,338,30,5],[965,270,5,35],[972,229,18,5],
- [992,346,18,4],[991,366,19,4],[929,438,4,18],[726,449,20,4],[840,449,20,4],[1064,535,7,23]];
+ [992,346,18,4],[991,366,19,4],[929,438,4,18],[699,449,20,4],[867,449,20,4],[1064,535,7,23]];
 
 /* ---------- Seats (from the latest seating sheet) ----------
    The seating sheet is drawn rotated 180° relative to the floor plan.
@@ -1382,6 +1382,7 @@ function paint8(c){
   c.strokeStyle='#a9d6ee';c.lineWidth=1.2;c.beginPath();c.moveTo(1130,679);c.lineTo(1091,720);c.stroke();
   windows(c);
   F8.doors.forEach(d=>door(c,d));
+  MEET_DOORS(c);
   // labels
   const lab=(t,x,y,sz,col)=>{sz=(sz||5)*1.25;c.font=`800 ${sz}px "Be Vietnam Pro"`;c.textAlign='center';c.lineJoin='round';c.lineWidth=sz*0.32;c.strokeStyle='rgba(255,255,255,.92)';c.strokeText(t,x,y);c.fillStyle='#3b2a1a';c.fillText(t,x,y);};
   lab('PANTRY',508,338,5.4);lab('PHÒNG NGHỈ',505,240,4);lab('WC',630,195,5,'rgba(60,80,90,.6)');lab('WC',760,186,5,'rgba(60,80,90,.6)');
@@ -1445,6 +1446,11 @@ function MEET_CURVE(c){[[699,439,Math.PI/2,Math.PI],[887,439,0,Math.PI/2]].forEa
   c.lineCap='butt';c.strokeStyle='#5c3818';c.lineWidth=4.6;c.beginPath();c.arc(cx,cy,12,a0,a1);c.stroke();
   c.strokeStyle='#8a5629';c.lineWidth=3.6;c.beginPath();c.arc(cx,cy,12,a0,a1);c.stroke();
   c.strokeStyle='rgba(255,210,150,.35)';c.lineWidth=.9;c.beginPath();c.arc(cx,cy,10.8,a0,a1);c.stroke();});}
+// the meeting room doors, drawn like a plan: the leaf open into the room, hinged at the rounded corner, and its swing (owner's sketch, 12/2026)
+function MEET_DOORS(c){[[699,1],[887,-1]].forEach(([hx,k])=>{const y=451,w=20;
+  c.fillStyle='#646b77';c.fillRect(Math.min(hx,hx+k*w),449,w,4);
+  c.strokeStyle='rgba(40,30,20,.7)';c.lineWidth=.45;c.setLineDash([1.4,1]);c.beginPath();c.arc(hx,y,w,k>0?-Math.PI/2:Math.PI,k>0?0:-Math.PI/2);c.stroke();c.setLineDash([]);
+  c.fillStyle='#8a5629';c.fillRect(hx-(k>0?0:1.4),y-w,1.4,w);c.strokeStyle='#5c3818';c.lineWidth=.35;c.strokeRect(hx-(k>0?0:1.4),y-w,1.4,w);});}
 function door(c,d){const[x,y,w,h]=d;c.fillStyle='#e7dccb';c.fillRect(x,y,w,h);c.strokeStyle='rgba(120,80,40,.45)';c.lineWidth=.4;c.setLineDash([1.2,1.2]);c.strokeRect(x,y,w,h);c.setLineDash([]);}
 
 function seatFurniture(c,f){
