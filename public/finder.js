@@ -398,7 +398,7 @@
           if (r.ok && j.token) keep = j.token;
         }
         if (!r || !r.ok || !j.token) { r = await post({ key: inp.value }); j = await r.json().catch(function () { return {}; }); keep = inp.value; }
-        if (!r.ok) { m.textContent = '⚠️ ' + (r.status >= 500 ? t('Máy chủ chưa kết nối được database, chưa đăng nhập admin được. Mở /api/health để xem lỗi.', 'The server cannot reach its database yet. Open /api/health to see why.') : (j.error || ('HTTP ' + r.status))); return; }
+        if (!r.ok) { m.textContent = '⚠️ ' + (r.status === 503 ? (j.error || 'ADMIN_KEY') : r.status >= 500 ? t('Máy chủ chưa kết nối được database, chưa đăng nhập admin được. Mở /api/health để xem lỗi.', 'The server cannot reach its database yet. Open /api/health to see why.') + (j.error ? ' (' + j.error + ')' : '') : (j.error || ('HTTP ' + r.status))); return; }
         try { localStorage.setItem('xv_admin_key', keep); } catch (e) {}
         var ob = document.getElementById('bSeatAdmin'); if (ob && !F.admin) ob.remove();
         o.remove(); adminOn();
