@@ -17,7 +17,7 @@
   dễ dàng và lưu có thể in ra một sơ đồ dễ hiểu"): admin đăng nhập trong app (🔐 Đăng nhập admin, `POST /api/admin/login`, mật khẩu =
   `ADMIN_KEY`), sửa / đổi chỗ / xếp người vào ghế trống ngay trên bản đồ, mỗi lần lưu gửi cả sơ đồ (`PUT /api/admin/roster/rows`, có
   `base`: lưu xen giữa → 409, không ghi đè); 🖨 In sơ đồ (mỗi tầng: mặt bằng có số ghế + tên, danh sách). Đã bỏ Excel / OneDrive
-  (`server/xlsx.js`, link, tải file): không thêm lại. Trang hỏi thay đổi mỗi 30 s. Test: `test/roster.test.js`.
+  (`server/xlsx.js`, link, tải file): không thêm lại. **⚙️ Sơ đồ (admin) mở ngay trình sắp xếp** (chủ repo, 12/2026: "tạo ra một bản đồ đơn giản ngay sau khi mở tab này để admin sắp xếp… xóa người ngồi, điền người ngồi, dữ liệu thông tin và dự án"): `finder.js openAdmin` toàn màn hình: tab tầng, mặt bằng có mọi ghế đánh số (xanh có người, xám trống), tìm tên / dự án / số ghế, bấm ghế → form bên phải (tên có gợi ý, dự án, ghi chú, nhãn · 💾 Lưu · 🗑 Xoá người · 🔀 Chuyển chỗ), kéo một người thả vào ghế khác = chuyển / đổi chỗ; điền tên người đang có chỗ khác → hỏi chuyển sang (ghế cũ để trống); 🖨 In, 🚪 Thoát admin. Trang hỏi thay đổi mỗi 30 s. Test: `test/roster.test.js`.
   **Thanh trên cùng gọn, cân đối** (chủ repo, 12/2026: "bỏ bản vẽ gốc, các item sắp xếp gọn gàng cân đối"): không có nút / phím P
   "Bản vẽ gốc"; `finder.js tidyTop`: các nút bên phải cùng chiều rộng, 2 hàng đều (3 + 3, admin 4 + 3), thứ tự cố định; ô 🔎 ở giữa
   khoảng trống giữa thẻ bên trái và các nút, thiếu chỗ thì nằm ngay dưới thẻ; điện thoại / máy tính bảng: thẻ → ô tìm → hàng nút (không

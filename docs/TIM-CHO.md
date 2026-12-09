@@ -45,7 +45,7 @@ Không có file Excel / OneDrive nào để giữ (chủ repo, 12/2026: "tôi ko
 
 1. Đặt biến `ADMIN_KEY` trên Vercel (một lần, xem `docs/DEPLOY.md`). Đây là **mật khẩu admin**.
 2. Mở app → ở màn hình đăng nhập bấm **🔐 Đăng nhập admin** (dưới nút "Tham quan") → gõ mật khẩu admin.
-3. Vào bản đồ: hàng nút trên cùng có thêm **⚙️ Sơ đồ (admin)**. Máy đó nhớ quyền admin; muốn bỏ: **⚙️ Sơ đồ → 🚪 Thoát admin**.
+3. Vào bản đồ: hàng nút trên cùng có thêm **⚙️ Sơ đồ (admin)**. Bấm vào là mở **trình sắp xếp chỗ**: mặt bằng từng tầng với mọi ghế đánh số (xanh = có người, xám = trống). Bấm một ghế để điền người, sửa tên / dự án / ghi chú / nhãn, 🗑 xoá người, 🔀 chuyển chỗ; hoặc kéo một người thả sang ghế khác (ghế có người thì hai người đổi chỗ). Ô tìm ở trên tìm theo tên, dự án, số ghế. Máy đó nhớ quyền admin; muốn bỏ: **⚙️ Sơ đồ → 🚪 Thoát admin**.
 
 **Admin theo tên:** **Pham Xuan Va** là admin sẵn: chỉ cần đăng nhập nhân vật của mình bằng mật khẩu của mình là có
 **⚙️ Sơ đồ (admin)**, không cần mật khẩu admin. Thêm người: biến `ADMIN_NAMES` trên Vercel (ví dụ `Nguyen Van A, Tran Thi B`), Redeploy.

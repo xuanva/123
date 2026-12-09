@@ -71,7 +71,22 @@
       '#finderAdmin .fa-st{background:#fff8ee;border-radius:12px;padding:10px 12px;margin:8px 0;line-height:1.55;font-size:14px}#finderAdmin .fa-err{color:#b3261e;font-weight:600}' +
       '#finderAdmin .fa-warn{max-height:140px;overflow:auto;font-size:13px;color:#8a5a00}#finderAdmin .fa-help{font-size:13px;color:#6d5b4c;line-height:1.5}' +
       '#finderAdmin h2{margin:0 0 6px}#finderAdmin .msub{margin-bottom:6px}#finderAdmin .fa-l{display:block;font-size:13px;font-weight:600;color:#6d5b4c;margin:8px 0 0}' +
-      '#finderAdmin .fa-l input{display:block;width:100%;box-sizing:border-box;margin-top:3px}#finderAdmin .fa-tag{font-size:13px;display:inline-flex;gap:4px;align-items:center;background:#f3ede4;border-radius:9px;padding:4px 8px}';
+      '#finderAdmin .fa-l input{display:block;width:100%;box-sizing:border-box;margin-top:3px}#finderAdmin .fa-tag{font-size:13px;display:inline-flex;gap:4px;align-items:center;background:#f3ede4;border-radius:9px;padding:4px 8px}' +
+      // ⚙️ the seating editor (openAdmin)
+      '#faEd{position:fixed;inset:0;z-index:99000;background:#f6efe4;display:flex;flex-direction:column;font-family:inherit;color:#3b2f25}' +
+      '#faEd .btn{padding:7px 12px}#faEd .ed-top,#faEd .ed-tabs{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:#fffaf3;border-bottom:1px solid #e6d8c6}' +
+      '#faEd .ed-t{font-size:17px}#faEd .ed-st{font-size:13px;color:#7a6654}#faEd .ed-sp{flex:1}#faEd #edQ{flex:1;min-width:180px;max-width:360px;padding:8px 12px;border-radius:12px;border:2px solid #d8c7b4;font:inherit}' +
+      '#faEd .ed-tabs small{opacity:.7;font-weight:500}#faEd .ed-mv{background:#ff9800;color:#fff;font-weight:600;padding:8px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}' +
+      '#faEd .ed-body{flex:1;display:flex;min-height:0}#faEd .ed-map{flex:1;overflow:auto;background:#ece3d6;padding:10px}#faEd .ed-map svg{display:block;background:#fbf8f3;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.12);touch-action:none;user-select:none;min-width:100%}' +
+      '#faEd .es{cursor:pointer}#faEd .es:hover circle:last-of-type{stroke:#ffd54f;stroke-width:1.6}#faEd text.n{font:700 3.6px Arial;fill:#fff;text-anchor:middle;pointer-events:none}' +
+      '#faEd text.nm{font:600 3.9px Arial;fill:#111;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:1.1px;pointer-events:none}' +
+      '#faEd .ed-side{width:340px;max-width:42vw;overflow:auto;background:#fffaf3;border-left:1px solid #e6d8c6;padding:12px 14px}#faEd .ed-h{font-weight:700;margin:4px 0 6px}#faEd .ed-help{font-size:13px;line-height:1.55;color:#6d5b4c;margin-bottom:10px}' +
+      '#faEd .ed-row{display:block;width:100%;text-align:left;border:0;background:#fff;border-radius:10px;padding:7px 10px;margin:4px 0;font:inherit;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}#faEd .ed-row small{display:block;color:#8a7764}' +
+      '#faEd .fa-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}#faEd .fa-l{display:block;font-size:13px;font-weight:600;color:#6d5b4c;margin:8px 0 0}' +
+      '#faEd .fa-l input{display:block;width:100%;box-sizing:border-box;margin-top:3px;padding:9px 11px;border-radius:10px;border:2px solid #d8c7b4;font:inherit}#faEd .fa-tag{font-size:13px;display:inline-flex;gap:4px;align-items:center;background:#f3ede4;border-radius:9px;padding:4px 8px}' +
+      '#faEd .ed-key{font-size:12px;padding:6px 12px;background:#fffaf3;border-top:1px solid #e6d8c6;color:#6d5b4c}#faEd .ed-key i{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;margin:0 4px 0 10px}' +
+      '.ed-ghost{position:fixed;z-index:99999;pointer-events:none;background:#ff9800;color:#fff;font-weight:700;padding:5px 10px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.3)}' +
+      '@media (max-width:760px){#faEd .ed-body{flex-direction:column}#faEd .ed-side{width:auto;max-width:none;border-left:0;border-top:1px solid #e6d8c6;max-height:46vh}#faEd .ed-st{display:none}}';
     document.head.appendChild(css);
     var noop = function () {};
     // tasks, quizzes, minigames, the AI boss, colleagues asking questions, events, quests, coins, energy
@@ -579,31 +594,173 @@
     }, b ? t('🔀 Đã đổi chỗ ' + a + ' ↔ ' + b, '🔀 Swapped ' + a + ' ↔ ' + b) : t('🔀 ' + a + ' đã chuyển sang ghế ' + to.num, '🔀 ' + a + ' moved to seat ' + to.num));
   };
 
-  /* ⚙️ the admin panel */
+  /* ⚙️ the admin panel = a simple seating editor, open at once (owner, 12/2026: "tôi muốn tạo ra một bản đồ đơn giản ngay sau khi
+     mở tab này để admin sắp xếp bằng việc có những chức năng, xóa người ngồi, điền người ngồi, dữ liệu thông tin và dự án của người đó"):
+     the floor plan with every numbered seat (blue = taken, grey = empty), floor tabs, search; click a seat → the form on the right
+     (name, project, note, tags · 💾 Save · 🗑 Remove the person · 🔀 Move); drag a person onto another seat = move (a taken seat swaps).
+     Every change goes through save() like the edits on the map. */
+  var ED = { floor: null, sel: null, zoom: innerWidth < 760 ? 2.4 : 1, q: '', moving: null };
+  var floorsWithSeats = function () { return (typeof FLOOR_ORDER !== 'undefined' ? FLOOR_ORDER : Object.keys(FLOORS)).filter(function (f) { return SEATS.some(function (s) { return s.floor === f && s.num; }); }); };
+  var shortN = function (n) { var p = n.split(' '); return p.length > 1 ? p.slice(-2).join(' ') : n; };
+  var seatOf = function (k) { return SEATS.find(function (s) { return s.num && key(s) === k; }); };
   async function openAdmin() {
     var st = {}; try { st = await api('GET', '/api/admin/roster'); } catch (e) { if (e.status === 403) { adminOff(); adminLogin(); return; } }
-    var people = SEATS.filter(function (s) { return s.num && realName(s); }).length, free = SEATS.filter(function (s) { return s.num && !realName(s); }).length;
-    var news = (st.news || []).slice().reverse().map(function (g) {
-      return '<div><b>' + esc(g.date) + '</b>: ' + g.items.slice(0, 6).map(function (i) {
-        return esc(i.name) + ' ' + (i.t === 'new' ? t('(mới, ghế ', '(new, seat ') + esc(i.num) + ')' : i.t === 'move' ? '→ ' + t('ghế ', 'seat ') + esc(i.num) : t('(rời sơ đồ)', '(left the plan)'));
-      }).join(', ') + (g.items.length > 6 ? '…' : '') + '</div>';
+    ED.changedAt = st.changedAt; ED.news = st.news || [];
+    var fl = floorsWithSeats(); if (!ED.floor || fl.indexOf(ED.floor) < 0) ED.floor = fl.indexOf(FL && FL.id) >= 0 ? FL.id : fl[0];
+    var o = document.getElementById('faEd'); if (o) o.remove();
+    o = document.createElement('div'); o.id = 'faEd'; document.body.appendChild(o);
+    ['keydown', 'keyup', 'wheel'].forEach(function (ev) { o.addEventListener(ev, function (e) { e.stopPropagation(); if (ev === 'keydown' && e.key === 'Escape') { if (ED.moving) { ED.moving = null; edDraw(); } else closeEd(); } }, ev === 'wheel' ? { passive: true } : false); });
+    edDraw();
+  }
+  F.openEditor = openAdmin;
+  function closeEd() { var o = document.getElementById('faEd'); if (o) o.remove(); ED.moving = null; }
+  function edDraw() {
+    var o = document.getElementById('faEd'); if (!o) return;
+    var m0 = o.querySelector('#edMap'), sc = m0 && ED.lastFloor === ED.floor ? [m0.scrollLeft, m0.scrollTop] : null; ED.lastFloor = ED.floor;
+    var fl = floorsWithSeats(), F0 = FLOORS[ED.floor];
+    var seats = SEATS.filter(function (s) { return s.floor === ED.floor && s.num; });
+    var all = SEATS.filter(function (s) { return s.num; });
+    var people = all.filter(function (s) { return realName(s); }).length;
+    var q = norm(ED.q || ''), hit = function (s) { var n = realName(s); return q && (norm(n).indexOf(q) >= 0 || norm(s.proj || '').indexOf(q) >= 0 || String(s.num) === ED.q.trim()); };
+    var img = ''; try { img = F0.map.toDataURL('image/jpeg', 0.8); } catch (e) {}
+    var xs = seats.map(function (s) { return s.x; }), ys = seats.map(function (s) { return s.y; });
+    var bx = Math.max(F0.x0, Math.min.apply(0, xs) - 24), by = Math.max(F0.y0, Math.min.apply(0, ys) - 24);
+    var bw = Math.min(F0.x0 + F0.w, Math.max.apply(0, xs) + 24) - bx, bh = Math.min(F0.y0 + F0.h, Math.max.apply(0, ys) + 24) - by;
+    var marks = seats.map(function (s) {
+      var n = realName(s), k = key(s), sel = ED.sel === k, h = hit(s), mv = ED.moving === k;
+      var c = mv ? '#ff9800' : sel ? '#e53935' : n ? '#1565c0' : '#b0b0b0';
+      return '<g class="es" data-k="' + esc(k) + '">' + (h ? '<circle cx="' + s.x + '" cy="' + s.y + '" r="9.5" fill="#ffd54f" opacity=".85"/>' : '') +
+        '<circle cx="' + s.x + '" cy="' + s.y + '" r="' + (sel || mv ? 6.4 : 5.2) + '" fill="' + c + '" stroke="#fff" stroke-width=".9"/>' +
+        '<text x="' + s.x + '" y="' + (s.y + 1.5) + '" class="n">' + esc(s.num) + '</text>' +
+        (n ? '<text x="' + s.x + '" y="' + (s.y + 10.2) + '" class="nm">' + esc(shortN(n)) + '</text>' : '') + '</g>';
     }).join('');
-    var o = overlay('<h2>⚙️ ' + t('Sơ đồ chỗ ngồi (admin)', 'Seating plan (admin)') + '</h2>' +
-      '<div class="fa-st">👥 <b>' + people + '</b> ' + t('người có chỗ', 'people seated') + ' · 🪑 <b>' + free + '</b> ' + t('ghế trống', 'empty seats') + '<br>' +
-        t('Lưu lần cuối', 'Last saved') + ': <b>' + when(st.changedAt) + '</b></div>' +
-      '<div class="fa-help"><b>' + t('Cách sửa', 'How to edit') + '</b><br>' +
-        t('• Bấm vào <b>một người</b> trên bản đồ → <b>✏️ Sửa</b> (tên, dự án, nhãn) hoặc <b>🔀 Đổi chỗ</b> rồi bấm ghế mới (có người thì hai người đổi cho nhau).<br>' +
-          '• Bấm vào <b>ghế trống</b> → nhập tên để xếp người mới.<br>' +
-          '• Mỗi thay đổi <b>lưu ngay lên server</b>; mọi người thấy sau tối đa 30 giây. Không cần file nào.',
-          '• Click <b>a person</b> on the map → <b>✏️ Edit</b> (name, project, tags) or <b>🔀 Move</b>, then click the new seat (a taken seat swaps the two).<br>' +
-          '• Click <b>an empty seat</b> → type a name to place someone.<br>' +
-          '• Every change is <b>saved on the server at once</b>; everyone sees it within 30 s. No file needed.') + '</div>' +
-      (news ? '<div class="fa-st" style="font-size:13px"><b>' + t('Thay đổi gần đây', 'Recent changes') + '</b>' + news + '</div>' : '') +
-      '<div class="fa-row"><button class="btn primary" id="faPrint">🖨 ' + t('In sơ đồ chỗ ngồi', 'Print the seating plan') + '</button>' +
-        '<button class="btn" id="faOut">🚪 ' + t('Thoát admin', 'Sign out of admin') + '</button><button class="btn" id="faClose">' + t('Đóng', 'Close') + '</button></div>');
-    o.querySelector('#faClose').onclick = function () { o.remove(); };
-    o.querySelector('#faOut').onclick = adminOff;
-    o.querySelector('#faPrint').onclick = function () { o.remove(); printPlan(); };
+    var tabs = fl.map(function (f) {
+      var c = SEATS.filter(function (s) { return s.floor === f && s.num; }), p = c.filter(function (s) { return realName(s); }).length;
+      return '<button class="btn' + (f === ED.floor ? ' primary' : '') + '" data-f="' + esc(f) + '">' + esc(FLOORS[f].name) + ' <small>' + p + '/' + c.length + '</small></button>';
+    }).join('');
+    var found = q ? all.filter(hit).slice(0, 30) : [];
+    o.innerHTML =
+      '<div class="ed-top"><b class="ed-t">⚙️ ' + t('Sắp xếp chỗ ngồi', 'Arrange the seating') + '</b>' +
+        '<span class="ed-st">👥 ' + people + ' · 🪑 ' + (all.length - people) + ' ' + t('trống', 'empty') + ' · ' + t('lưu', 'saved') + ': ' + esc(when(ED.changedAt)) + '</span>' +
+        '<input id="edQ" type="search" placeholder="🔎 ' + t('Tìm tên, dự án, số ghế…', 'Find a name, project, seat…') + '" value="' + esc(ED.q) + '">' +
+        '<span class="ed-sp"></span><button class="btn" id="edPrint">🖨 ' + t('In sơ đồ', 'Print') + '</button>' +
+        '<button class="btn" id="edOut">🚪 ' + t('Thoát admin', 'Sign out of admin') + '</button><button class="btn primary" id="edClose">✕ ' + t('Đóng', 'Close') + '</button></div>' +
+      '<div class="ed-tabs">' + tabs + '<span class="ed-sp"></span><button class="btn" id="edZo">−</button><button class="btn" id="edZi">+</button></div>' +
+      (ED.moving ? '<div class="ed-mv">🔀 ' + t('Bấm ghế mới cho <b>' + esc(realName(seatOf(ED.moving)) || '') + '</b> (có thể đổi tầng). Ghế có người → hai người đổi chỗ.', 'Click the new seat for <b>' + esc(realName(seatOf(ED.moving)) || '') + '</b> (other floors too). A taken seat → the two swap.') + ' <button class="btn" id="edMvNo">' + t('Huỷ', 'Cancel') + '</button></div>' : '') +
+      '<div class="ed-body"><div class="ed-map" id="edMap"><svg id="edSvg" viewBox="' + bx + ' ' + by + ' ' + bw + ' ' + bh + '" style="width:' + (100 * ED.zoom) + '%" xmlns="http://www.w3.org/2000/svg">' +
+        (img ? '<image href="' + img + '" x="' + F0.x0 + '" y="' + F0.y0 + '" width="' + F0.w + '" height="' + F0.h + '" opacity=".5"/>' : '') + marks + '</svg></div>' +
+      '<div class="ed-side" id="edSide">' + edSide(found) + '</div></div>' +
+      '<div class="ed-key"><i style="background:#1565c0"></i>' + t('Có người', 'Taken') + '<i style="background:#b0b0b0"></i>' + t('Trống', 'Empty') + '<i style="background:#e53935"></i>' + t('Đang chọn', 'Selected') +
+        ' · ' + t('Bấm ghế để điền / sửa / xoá · kéo một người sang ghế khác để đổi chỗ', 'Click a seat to fill / edit / remove · drag a person onto another seat to move') + '</div>';
+    var $ = function (s) { return o.querySelector(s); };
+    $('#edClose').onclick = closeEd; $('#edOut').onclick = function () { closeEd(); adminOff(); };
+    $('#edPrint').onclick = printPlan;
+    $('#edZi').onclick = function () { ED.zoom = Math.min(4, ED.zoom * 1.4); edDraw(); };
+    $('#edZo').onclick = function () { ED.zoom = Math.max(1, ED.zoom / 1.4); edDraw(); };
+    o.querySelectorAll('.ed-tabs [data-f]').forEach(function (b) { b.onclick = function () { ED.floor = b.dataset.f; edDraw(); }; });
+    var mvNo = $('#edMvNo'); if (mvNo) mvNo.onclick = function () { ED.moving = null; edDraw(); };
+    var qi = $('#edQ'); qi.oninput = function () { ED.q = qi.value; var p = qi.selectionStart; edDraw(); var n = document.getElementById('edQ'); n.focus(); try { n.setSelectionRange(p, p); } catch (e) {} };
+    o.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { var s = seatOf(b.dataset.go); if (!s) return; ED.floor = s.floor; ED.sel = b.dataset.go; edDraw(); }; });
+    if (sc) { var m1 = $('#edMap'); m1.scrollLeft = sc[0]; m1.scrollTop = sc[1]; }
+    edWire(o);
+    edDrag(o);
+  }
+  function edSide(found) {
+    if (found.length) return (ED.sel ? edForm() + '<hr>' : '') + '<div class="ed-h">' + t('Kết quả tìm', 'Found') + ' (' + found.length + ')</div>' + found.map(function (s) {
+      var n = realName(s); return '<button class="ed-row" data-go="' + esc(key(s)) + '"><b>' + esc(s.num) + '</b> ' + (n ? esc(n) : '<i>' + t('trống', 'empty') + '</i>') + '<small>' + esc(flName(s.floor)) + (s.proj && n ? ' · ' + esc(s.proj) : '') + '</small></button>';
+    }).join('');
+    if (ED.sel) return edForm();
+    var news = ED.news.slice().reverse().slice(0, 4).map(function (g) {
+      return '<div><b>' + esc(g.date) + '</b>: ' + g.items.slice(0, 5).map(function (i) { return esc(i.name) + ' ' + (i.t === 'new' ? '(+' + esc(i.num) + ')' : i.t === 'move' ? '→ ' + esc(i.num) : '(−)'); }).join(', ') + '</div>';
+    }).join('');
+    return '<div class="ed-h">' + t('Cách dùng', 'How to') + '</div><div class="ed-help">' +
+      t('• Bấm <b>ghế trống</b> (xám) → gõ tên, dự án → 💾 Lưu.<br>• Bấm <b>ghế có người</b> (xanh) → sửa thông tin, 🗑 Xoá người, hoặc 🔀 Chuyển chỗ.<br>• <b>Kéo</b> một người thả vào ghế khác: chuyển (ghế có người thì đổi chỗ).<br>• Mỗi thay đổi lưu ngay; mọi người thấy sau tối đa 30 giây.',
+        '• Click an <b>empty seat</b> (grey) → type the name, project → 💾 Save.<br>• Click a <b>taken seat</b> (blue) → edit, 🗑 Remove, or 🔀 Move.<br>• <b>Drag</b> a person onto another seat: move (a taken seat swaps).<br>• Every change is saved at once; everyone sees it within 30 s.') + '</div>' +
+      (news ? '<div class="ed-h">' + t('Thay đổi gần đây', 'Recent changes') + '</div><div class="ed-help">' + news + '</div>' : '');
+  }
+  function edForm() {
+    var s = seatOf(ED.sel); if (!s) { ED.sel = null; return ''; }
+    var n = realName(s), tg = n ? s.tags || [] : [];
+    var names = {}; SEATS.forEach(function (x) { var m = realName(x); if (m) names[m] = 1; }); (F.unmatched || []).forEach(function (r) { if (r.name) names[r.name] = 1; });
+    return '<div class="ed-h">' + t('Ghế', 'Seat') + ' <b style="font-size:20px">' + esc(s.num) + '</b> · ' + esc(flName(s.floor)) + (n ? '' : ' · <i>' + t('trống', 'empty') + '</i>') + '</div>' +
+      '<label class="fa-l">' + t('Họ và tên', 'Full name') + '<input type="text" id="efName" list="efNames" maxlength="80" value="' + esc(n) + '" placeholder="' + t('Gõ tên để điền người vào ghế', 'Type a name to fill the seat') + '"></label>' +
+      '<datalist id="efNames">' + Object.keys(names).sort().map(function (m) { return '<option value="' + esc(m) + '">'; }).join('') + '</datalist>' +
+      '<label class="fa-l">' + t('Dự án / vai trò', 'Project / role') + '<input type="text" id="efProj" maxlength="60" value="' + esc(n ? s.proj || '' : '') + '"></label>' +
+      '<label class="fa-l">' + t('Ghi chú', 'Note') + '<input type="text" id="efNote" maxlength="200" value="' + esc(n ? s.note || '' : '') + '"></label>' +
+      '<div class="fa-row">' + TAGS.map(function (x) { return '<label class="fa-tag"><input type="checkbox" value="' + x[0] + '"' + (tg.indexOf(x[0]) >= 0 ? ' checked' : '') + '> ' + x[1] + '</label>'; }).join('') + '</div>' +
+      '<div class="fa-row" style="margin-top:10px"><button class="btn primary" id="efOk">💾 ' + t('Lưu', 'Save') + '</button>' +
+        (n ? '<button class="btn" id="efMove">🔀 ' + t('Chuyển chỗ', 'Move') + '</button><button class="btn" id="efDel" style="color:#c62828">🗑 ' + t('Xoá người', 'Remove') + '</button>' : '') +
+        '<button class="btn" id="efNo">' + t('Bỏ chọn', 'Deselect') + '</button></div>';
+  }
+  function edWire(o) {
+    var $ = function (s) { return o.querySelector(s); }, s = ED.sel && seatOf(ED.sel);
+    if (!s) return;
+    var n = realName(s), nm = $('#efName');
+    $('#efNo').onclick = function () { ED.sel = null; edDraw(); };
+    var mv = $('#efMove'); if (mv) mv.onclick = function () { ED.moving = ED.sel; edDraw(); };
+    var del = $('#efDel'); if (del) del.onclick = async function () {
+      if (!confirm(t('Xoá ' + n + ' khỏi ghế ' + s.num + '?', 'Remove ' + n + ' from seat ' + s.num + '?'))) return;
+      if (await save(function (by) { blank(by[key(s)]); }, t('🗑 Đã xoá ' + n + ' khỏi ghế ' + s.num, '🗑 ' + n + ' removed from seat ' + s.num))) edAfter();
+    };
+    var ok = async function () {
+      var name = nm.value.trim().replace(/\s+/g, ' ');
+      if (!name && !n) { nm.focus(); return; }
+      if (!name && !confirm(t('Tên trống = xoá người khỏi ghế. Tiếp tục?', 'No name = remove the person. Go on?'))) return;
+      var other = name && norm(name) !== norm(n) && SEATS.find(function (x) { return x !== s && x.num && norm(realName(x)) === norm(name); });
+      var mvOther = false;
+      if (other) {
+        if (confirm(t(name + ' đang ngồi ghế ' + other.num + ' · ' + flName(other.floor) + '.\nOK = chuyển sang ghế này (ghế cũ để trống). Huỷ = không lưu.', name + ' sits at seat ' + other.num + ' · ' + flName(other.floor) + '.\nOK = move here (the old seat becomes empty). Cancel = do not save.'))) mvOther = true; else return;
+      }
+      var tags = [].slice.call(o.querySelectorAll('.fa-tag input:checked')).map(function (c) { return c.value; });
+      var proj = $('#efProj').value.trim(), note = $('#efNote').value.trim();
+      var done = await save(function (by) {
+        var r = by[key(s)]; if (!name) return blank(r);
+        if (mvOther) { var q = by[key(other)]; if (!proj) proj = q.proj; if (!note) note = q.note; if (!tags.length) tags = (q.tags || []).slice(); blank(q); }
+        r.name = name; r.proj = proj; r.tags = tags; r.note = note;
+      }, t('💾 Đã lưu ghế ' + s.num, '💾 Seat ' + s.num + ' saved'));
+      if (done) edAfter();
+    };
+    $('#efOk').onclick = ok;
+    o.querySelectorAll('#edSide input[type=text]').forEach(function (i) { i.onkeydown = function (e) { if (e.key === 'Enter') ok(); }; });
+    if (!n && innerWidth >= 760) setTimeout(function () { nm.focus({ preventScroll: true }); }, 30);
+  }
+  function edAfter() { ED.changedAt = Date.now(); edDraw(); }
+  async function edMove(fromK, toK) {
+    var from = seatOf(fromK), to = seatOf(toK); if (!from || !to || from === to) return;
+    var a = realName(from), b = realName(to);
+    if (b && !confirm(t('Đổi chỗ ' + a + ' (ghế ' + from.num + ') ↔ ' + b + ' (ghế ' + to.num + ')?', 'Swap ' + a + ' (seat ' + from.num + ') ↔ ' + b + ' (seat ' + to.num + ')?'))) return;
+    ED.moving = null;
+    var ok = await save(function (by) {
+      var x = by[key(from)], y = by[key(to)], tmp = { name: x.name, proj: x.proj, tags: x.tags, note: x.note };
+      x.name = y.name; x.proj = y.proj; x.tags = y.tags; x.note = y.note;
+      y.name = tmp.name; y.proj = tmp.proj; y.tags = tmp.tags; y.note = tmp.note;
+    }, b ? t('🔀 Đã đổi chỗ ' + a + ' ↔ ' + b, '🔀 Swapped ' + a + ' ↔ ' + b) : t('🔀 ' + a + ' → ghế ' + to.num, '🔀 ' + a + ' → seat ' + to.num));
+    ED.sel = toK; if (ok) edAfter(); else edDraw();
+  }
+  // click a seat = select (or the target of 🔀); drag a taken seat onto another = move / swap
+  function edDrag(o) {
+    var svg = o.querySelector('#edSvg'); if (!svg) return;
+    var drag = null;
+    var seatAt = function (e) { var el = document.elementFromPoint(e.clientX, e.clientY); var g = el && el.closest && el.closest('.es'); return g ? g.dataset.k : null; };
+    svg.addEventListener('pointerdown', function (e) {
+      var k = seatAt(e); if (!k) return;
+      drag = { k: k, x: e.clientX, y: e.clientY, moved: false }; e.preventDefault();
+    });
+    window.onpointermove = function (e) {
+      if (!drag) return;
+      if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6 && realName(seatOf(drag.k))) {
+        drag.moved = true; drag.ghost = document.createElement('div'); drag.ghost.className = 'ed-ghost'; drag.ghost.textContent = '🔀 ' + realName(seatOf(drag.k)); document.body.appendChild(drag.ghost);
+      }
+      if (drag.moved) { drag.ghost.style.left = (e.clientX + 12) + 'px'; drag.ghost.style.top = (e.clientY + 12) + 'px'; }
+    };
+    window.onpointerup = function (e) {
+      if (!drag) return; var d = drag; drag = null;
+      if (d.ghost) d.ghost.remove();
+      if (!document.getElementById('faEd')) return;
+      if (d.moved) { var to = seatAt(e); if (to && to !== d.k) edMove(d.k, to); return; }
+      if (ED.moving) { if (d.k !== ED.moving) edMove(ED.moving, d.k); return; }
+      ED.sel = d.k; edDraw();
+    };
   }
 
   /* 🖨 a plan anyone can read on paper: per floor, the floor map with every seat numbered and the short name, then the list */
