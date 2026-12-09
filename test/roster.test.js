@@ -84,6 +84,7 @@ test('finder pages are up to date (npm run build) and keep the game hooks', () =
   assert.match(fj, /\.wallet{display:none/);   // no coins / stones / charms in any panel header
   assert.match(fj, /function exportXlsx/); assert.match(fj, /function floorPng/); assert.match(fj, /xl\/drawings\/drawing/);   // 📊 Excel has the floor maps as pictures
   assert.match(fj, /function zipStore/);   // 📊 export to Excel
+  assert.match(fj, /function tourStart/); assert.match(fj, /\['l', t\('Trưởng nhóm'/);   // 🧭 first tour with chị Giang, team leader tag
   assert.match(fj, /xv_remember/); assert.match(fj, /id="lgRem"/);   // remember me on this device
   assert.match(fj, /🔐 Admin/); assert.match(fj, /name: me, password: inp.value/);   // already signed in: 🔐 Admin in the top bar asks the own password
   assert.ok(!/bản vẽ gốc|original plan/i.test(fj.replace(/\/\*[\s\S]*?\*\//g, '')));

@@ -198,7 +198,7 @@ export function makeApp(db, { serveStatic = true } = {}) {
   });
   // the whole seating, as the admin's page has it after an edit. base = the version the page started from: someone else saved
   // in between → 409 and the page reloads it, nothing is lost silently
-  const TAGS = new Set(['n', 'm', 's', 'a', 'i', 'r', 'p']);
+  const TAGS = new Set(['l', 'n', 'm', 's', 'a', 'i', 'r', 'p']);
   const txt = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
   app.put('/api/admin/roster/rows', adminOnly, async (req, res) => {
     const b = req.body || {};

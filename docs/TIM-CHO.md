@@ -88,3 +88,9 @@ Ghế mới hoàn toàn (bàn chưa có trên bản đồ) chưa thêm được 
 Mỗi người đăng nhập bằng **tên + mật khẩu** (lần đầu tự tạo). Nhân vật (ngoại hình, trang phục) và vị trí lần cuối được lưu trên server,
 lần đăng nhập sau (kể cả trên máy khác) vào thẳng văn phòng. Tài khoản gắn với **tên**, nên chuyển chỗ không mất tài khoản. Khách
 ("Tham quan") được lưu trên máy đó.
+
+### 🧭 Tour lần đầu với chị Giang
+
+Lần đầu vào app (mỗi máy một lần), chị Giang (Nhân sự) đi trước dẫn bạn: lễ tân → pantry → máy in (tầng 8) → phòng IT (tầng 3A) → chỗ
+của trưởng nhóm → chỗ của bạn và đồng đội cùng team ngồi quanh. Tới mỗi chỗ chị nói vài câu; bấm "Bỏ qua" để dừng, nút **🧭 Tour** để đi lại.
+Trưởng nhóm = người có nhãn **Trưởng nhóm** trong ⚙️ Sơ đồ (admin) → bấm ghế → Nhãn.

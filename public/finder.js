@@ -94,6 +94,7 @@
     try { adminByName(); } catch (e) { console.error('finder admin name', e); }
     try { keepProfile(); } catch (e) { console.error('finder profile', e); }
     try { rememberMe(); } catch (e) { console.error('finder remember', e); }
+    try { tourSetup(); } catch (e) { console.error('finder tour', e); }
   });
 
   /* ---------- your character follows you to the next sign-in, on any device ----------
@@ -398,7 +399,7 @@
      click a person → ✏️ Edit / 🔀 Move (swap if the new seat is taken); click an empty seat → put someone there.
      Every change is saved on the server at once; other pages see it within 30 s. ⚙️ Seating → 🖨 Print the plan. */
   var KEY = function () { try { return localStorage.getItem('xv_admin_key') || ''; } catch (e) { return ''; } };
-  var TAGS = [['n', t('Nhân viên mới', 'New staff')], ['i', t('Thực tập', 'Intern')], ['m', 'MEP'], ['r', 'ARCHI'], ['p', 'Prefab']];
+  var TAGS = [['l', t('Trưởng nhóm', 'Team leader')], ['n', t('Nhân viên mới', 'New staff')], ['i', t('Thực tập', 'Intern')], ['m', 'MEP'], ['r', 'ARCHI'], ['p', 'Prefab']];
   async function adminButton() {
     loginLink();
     if (!KEY()) { if (/[?&]admin\b/.test(location.search)) setTimeout(adminLogin, 600); return; }
@@ -1047,6 +1048,174 @@
       im.onerror = function () { ok(null); };
       im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src);
     });
+  }
+
+  /* ---------- 🧭 first tour with chị Giang (owner, 12/2026: "lúc mới vào hãy để chị Giang dẫn đi Tour lần đầu: nhân vật dẫn đi lễ tân,
+     pantry, máy in, phòng IT, chỗ của trưởng nhóm và đồng đội") ----------
+     Giang (HR) walks a step ahead of you on your path and stops at each place with a few words: reception, pantry, printer (floor 8),
+     the IT room (floor 3A), then your team leader (seat tagged "Trưởng nhóm") and your own seat with the teammates around it.
+     It replaces the game tutorial on the first visit; 🧭 Tour replays it; "Bỏ qua" ends it any time. */
+  var TOUR = null;
+  function tourSpot(re) {          // a point you can walk to inside the zone whose name matches
+    var Z = FL.zones.find(function (z) { return re.test(z[0]); }); if (!Z) return null;
+    var r = Z[1][0], cx = r[0] + r[2] / 2, cy = r[1] + r[3] / 2;
+    for (var d = 0; d <= 40; d += 4) for (var a = 0; a < 8; a++) {
+      var x = cx + Math.cos(a * Math.PI / 4) * d, y = cy + Math.sin(a * Math.PI / 4) * d;
+      try { if (findPath(player.x, player.y, x, y)) return [x, y]; } catch (e) {}
+      if (!d) break;
+    }
+    return null;
+  }
+  function tourMe() {
+    var me = player.seat && player.seat.floor && player.seat.num ? player.seat : null;
+    if (!me) { var n = norm(player.name || ''); me = SEATS.find(function (x) { return x.num && realName(x) && norm(realName(x)) === n; }) || null; }
+    return me && realName(me) ? me : null;
+  }
+  function tourStops() {
+    var me = tourMe(), team = me ? teamOf(me) : '', S = [];
+    var place = function (f, re, title, lines) { S.push({ f: f, re: re, title: title, lines: lines }); };
+    var it = function () { place('3A', /\bIT\b/, t('Phòng IT', 'IT room'), [
+      t('Đây là phòng IT · Nhân sự ở tầng 3A. Máy tính, tài khoản, mạng, máy in không chạy… cứ qua đây nhé.', 'This is the IT · HR room on floor 3A. Computer, accounts, network, a printer that won\'t print… come here.'),
+      t('Ghi lại số ghế của em khi nhờ IT, các bạn ấy tìm em trên bản đồ này cho nhanh 😉', 'Give IT your seat number when you ask for help, they find you on this map in no time 😉')]); };
+    if (me && me.floor === '8') it();
+    place('8', /recep|lễ tân/i, t('Lễ tân', 'Reception'), [
+      t('Đây là quầy lễ tân tầng 8. Khách tới, nhận thư, nhận hàng, gửi đồ… đều qua đây.', 'This is the reception on floor 8. Visitors, mail, parcels… all come through here.')]);
+    place('8', /pantry/i, 'Pantry', [
+      t('Pantry · phòng nghỉ: có nước, cà phê, tủ lạnh, lò vi sóng. Trưa mọi người hay ăn ở đây.', 'The pantry: water, coffee, fridge, microwave. Many of us eat lunch here.'),
+      t('Dùng xong nhớ rửa cốc và lau bàn giúp chị nhé ☕', 'Please wash your cup and wipe the table when you\'re done ☕')]);
+    place('8', /printer|máy in/i, t('Máy in', 'Printer'), [
+      t('Khu sofa · máy in. In bản vẽ A3, A1 thì gửi lệnh in rồi ra đây lấy.', 'Sofa area · printer. Send A3 / A1 drawings to print, then pick them up here.'),
+      t('Hết giấy hay kẹt giấy thì báo IT ở tầng 3A, lát nữa chị dẫn em xuống đó.', 'Out of paper or jammed? Tell IT on floor 3A, I\'ll take you there next.')]);
+    if (!me || me.floor !== '8') it();
+    if (me && team) {
+      var lead = SEATS.filter(function (x) { return x !== me && realName(x) && (x.tags || []).indexOf('l') >= 0 && teamOf(x) === team; })
+        .sort(function (a, b) { return (a.floor === me.floor ? 0 : 1) - (b.floor === me.floor ? 0 : 1); })[0];
+      // right after the other stops on the leader's floor: no extra lift ride
+      var at = -1; S.forEach(function (x, i) { if (x.f === (lead || {}).floor) at = i; });
+      if (lead) S.splice(at >= 0 ? at + 1 : S.length, 0, { f: lead.floor, seat: lead, title: t('Trưởng nhóm', 'Team leader'), lines: [
+        t('Đây là chỗ của ' + realName(lead) + ', trưởng nhóm ' + team + ' của em.', 'This is ' + realName(lead) + '\'s seat, your ' + team + ' team leader.'),
+        t('Việc gì chưa rõ, cần duyệt bản vẽ hay xin nghỉ… em hỏi anh/chị ấy trước nhé.', 'Anything unclear, drawings to approve, a day off… ask your leader first.')] });
+    }
+    if (me) {
+      var mates = SEATS.filter(function (x) { return x !== me && x.floor === me.floor && realName(x) && team && teamOf(x) === team; })
+        .sort(function (a, b) { return Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y); }).slice(0, 4);
+      S.push({ f: me.floor, seat: me, mine: true, mates: mates, title: t('Chỗ của em', 'Your seat'), lines: [
+        t('Và đây là chỗ của em: ' + FLOORS[me.floor].name + ', ghế ' + me.num + (team ? ', team ' + team : '') + ' 🎉', 'And this is your seat: ' + FLOORS[me.floor].name + ', seat ' + me.num + (team ? ', team ' + team : '') + ' 🎉'),
+        mates.length ? t('Ngồi quanh em là đồng đội: ' + mates.map(function (x) { return realName(x) + ' (ghế ' + x.num + ')'; }).join(', ') + '. Chào mọi người một tiếng nhé!',
+          'Around you are your teammates: ' + mates.map(function (x) { return realName(x) + ' (seat ' + x.num + ')'; }).join(', ') + '. Say hi!')
+          : t('Đồng đội của em sẽ hiện ở đây khi admin xếp chỗ xong.', 'Your teammates show up here once the admin has placed them.'),
+        t('Cần tìm ai thì bấm 🔎 hoặc phím /, gõ tên, số ghế hay dự án. Chúc em ngày đầu vui vẻ! Muốn đi lại thì bấm 🧭 Tour.', 'To find anyone press 🔎 or /, type a name, seat number or project. Have a great first day! Press 🧭 Tour to do this again.')] });
+    } else S.push({ f: '8', re: /open-plan|làm việc mở/i, title: t('Khu làm việc', 'Work area'), lines: [
+      t('Đây là khu làm việc chung. Khi admin xếp chỗ cho em, chỗ ngồi và đồng đội sẽ hiện trên bản đồ.', 'This is the open-plan work area. Once the admin gives you a seat, it shows on the map with your teammates.'),
+      t('Cần tìm ai thì bấm 🔎 hoặc phím /. Chúc em ngày đầu vui vẻ! Muốn đi lại thì bấm 🧭 Tour.', 'To find anyone press 🔎 or /. Have a great first day! Press 🧭 Tour to do this again.')] });
+    return S;
+  }
+  function tourBar() {
+    var b = document.getElementById('tourBar');
+    if (!TOUR) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement('div'); b.id = 'tourBar'; document.body.appendChild(b); }
+    var st = TOUR.stops[TOUR.i];
+    b.innerHTML = '🧭 <b>' + t('Tour cùng chị Giang', 'Tour with Giang') + '</b> · ' + (st ? (TOUR.i + 1) + '/' + TOUR.stops.length + ' · ' + esc(st.title) : t('bắt đầu', 'starting')) +
+      ' <button class="btn" id="tourSkip">' + t('Bỏ qua', 'Skip') + '</button>';
+    document.getElementById('tourSkip').onclick = function () { tourEnd(); };
+  }
+  function tourEnd() {
+    if (!TOUR) return;
+    clearInterval(TOUR.chk); if (TOUR.gs) TOUR.gs.netHide = TOUR.gsHide;
+    TOUR = null; tourBar();
+    try { SAVE.tut = 'done'; persist(); } catch (e) {}
+    try { localStorage.setItem('xv_tour', '1'); } catch (e) {}
+  }
+  function tourStart() {
+    if (TOUR || typeof started === 'undefined' || !started) return;
+    try { closeEd(); hideInfo(); } catch (e) {}
+    var gs = null; try { gs = GIANG(); } catch (e) {}
+    TOUR = { stops: tourStops(), i: -1, gs: gs, gsHide: gs ? gs.netHide : false, look: gs && gs.look ? gs.look : defaultLook('Vu Thi Giang'),
+      g: { x: player.x + 10, y: player.y, dir: [0, 1], moving: false, floor: FL.id, say: '', sayUntil: 0 } };
+    if (gs) gs.netHide = true;          // she walks with you, not at her desk
+    tourBar();
+    var names = TOUR.stops.map(function (x) { return x.title.toLowerCase(); });
+    showDialog('giang', [
+      t('Chào {name}! Chị là Giang bên Nhân sự 👋 Chào mừng em tới WHVN, tầng 8 và 3A toà HAREC, 4A Láng Hạ.', 'Hi {name}! I\'m Giang from HR 👋 Welcome to WHVN, floors 8 and 3A of the HAREC building, 4A Lang Ha.'),
+      t('Chị dẫn em đi một vòng nhé: ' + names.join(', ') + '. Em cứ đi theo chị, tới mỗi chỗ chị nói vài câu. Muốn dừng thì bấm "Bỏ qua" ở dưới.',
+        'Let me show you around: ' + names.join(', ') + '. Just follow me, I\'ll say a few words at each place. Press "Skip" below to stop.')
+    ], function () { if (TOUR) setTimeout(tourNext, 200); });
+  }
+  function tourNext() {
+    if (!TOUR) return;
+    TOUR.i++; if (TOUR.i >= TOUR.stops.length) return tourEnd();
+    var st = TOUR.stops[TOUR.i]; tourBar();
+    var go = function () {
+      var pt = st.seat ? standPt(st.seat) : tourSpot(st.re);
+      if (!pt) return talk();
+      TOUR.g.say = t('Đi theo chị nhé! 👉 ', 'Follow me! 👉 ') + st.title; TOUR.g.sayUntil = T + 4;
+      try { if (st.seat) highlight = { s: st.seat, until: T + 30 }; } catch (e) {}
+      if (!goTo(pt[0], pt[1])) return talk();
+      cam.follow = true;
+      clearInterval(TOUR.chk);
+      TOUR.chk = setInterval(function () {
+        if (!TOUR) return;
+        if (FL.id === st.f && !player.path && !riding) { clearInterval(TOUR.chk); setTimeout(talk, 250); }
+      }, 300);
+    };
+    var talk = function () {
+      if (!TOUR) return;
+      if (st.seat) { player.dir = [st.seat.x - player.x, st.seat.y - player.y]; try { highlight = { s: st.seat, until: T + 12 }; } catch (e) {} }
+      if (st.mates) { var k = 0; st.mates.forEach(function (m) { setTimeout(function () { try { if (TOUR) highlight = { s: m, until: T + 2.4 }; } catch (e) {} }, 2400 * k++); }); }
+      showDialog('giang', st.lines, function () { if (TOUR) setTimeout(tourNext, 200); });
+    };
+    if (FL.id !== st.f) {
+      TOUR.g.say = t('Mình đi thang máy lên ', 'Let\'s take the lift to ') + FLOORS[st.f].name + ' 🛗'; TOUR.g.sayUntil = T + 4;
+      goTo(FL.liftFront[0], FL.liftFront[1], null, function () { ride(st.f, function () { setTimeout(go, 200); }); });
+    } else go();
+  }
+  // Giang: a step ahead of you on your path, beside you when you stop; same floor as you
+  function tourDraw() {
+    if (!TOUR) return;
+    var bar = document.getElementById('tourBar'); if (bar) bar.style.display = DLG ? 'none' : 'flex';    // not over Giang's dialog
+    var g = TOUR.g, now = performance.now(), dt = Math.min(0.1, (now - (g.t || now)) / 1000); g.t = now;
+    if (g.floor !== FL.id) { g.floor = FL.id; g.x = player.x + 8; g.y = player.y + 4; }
+    var tx, ty, p = player.path;
+    if (p && p.length) {          // 14 units ahead along the path
+      var left = 14, px = player.x, py = player.y; tx = p[p.length - 1][0]; ty = p[p.length - 1][1];
+      for (var i = 0; i < p.length; i++) { var d = Math.hypot(p[i][0] - px, p[i][1] - py); if (d >= left) { tx = px + (p[i][0] - px) * left / d; ty = py + (p[i][1] - py) * left / d; break; } left -= d; px = p[i][0]; py = p[i][1]; }
+    } else { var dx = player.dir[0] || 0, dy = player.dir[1] || 1, l = Math.hypot(dx, dy) || 1; tx = player.x - dy / l * 9 + dx / l * 4; ty = player.y + dx / l * 9 + dy / l * 4; }
+    var mx = tx - g.x, my = ty - g.y, md = Math.hypot(mx, my), step = Math.min(md, (md > 30 ? 160 : 70) * dt);
+    g.moving = md > 0.8;
+    if (md > 0.01) { g.x += mx / md * step; g.y += my / md * step; if (g.moving) g.dir = [mx, my]; else g.dir = [player.x - g.x, player.y - g.y]; }
+    ctx.setTransform(DPR * cam.z, 0, 0, DPR * cam.z, DPR * (VW / 2 - cam.x * cam.z), DPR * (VH / 2 - cam.y * cam.z));
+    drawChar(ctx, g.x, g.y, TOUR.look, g.dir, g.moving ? T : 0, false);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.font = '700 12.5px "Be Vietnam Pro"'; ctx.textAlign = 'center';
+    var sx = (g.x - cam.x) * cam.z + VW / 2, sy = (g.y - 25 - cam.y) * cam.z + VH / 2;
+    nameTag('🧭 ' + t('Chị Giang · Nhân sự', 'Giang · HR'), sx, sy, 'task');
+    if (g.say && g.sayUntil > T && !DLG) bubble(g.say, sx, sy - 24);
+  }
+  function tourSetup() {
+    var css = document.createElement('style');
+    css.textContent = '#tourBar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9000;background:#fffaf3;border:2px solid #f5a623;border-radius:14px;' +
+      'padding:7px 8px 7px 14px;box-shadow:0 4px 16px rgba(0,0,0,.18);font-size:14px;display:flex;gap:8px;align-items:center;white-space:nowrap;max-width:94vw}' +
+      '#tourBar .btn{padding:5px 12px}#bTour{order:6}';
+    document.head.appendChild(css);
+    window.startTutorial = function () { setTimeout(tourStart, 600); };
+    var r0 = window.render;
+    window.render = function () { r0.apply(this, arguments); try { tourDraw(); } catch (e) { console.error('tour', e); } };
+    var tools = document.getElementById('tools'), bc = document.getElementById('bChar');
+    if (tools && !document.getElementById('bTour')) {
+      var b = document.createElement('button'); b.className = 'btn'; b.id = 'bTour'; b.textContent = t('🧭 Tour', '🧭 Tour');
+      b.title = t('Chị Giang dẫn đi một vòng văn phòng', 'Giang shows you around the office');
+      b.onclick = function () { if (TOUR) tourEnd(); tourStart(); };
+      tools.insertBefore(b, bc || null);
+    }
+    // a first visit from a device that already played the game tutorial: still one tour, once
+    var tries = 0, wait = setInterval(function () {
+      if (++tries > 120) return clearInterval(wait);
+      if (typeof started === 'undefined' || !started || !player.look) return;
+      clearInterval(wait);
+      var seen = false; try { seen = localStorage.getItem('xv_tour') === '1'; } catch (e) {}
+      if (!seen && !TOUR && !DLG) setTimeout(tourStart, 1500);
+    }, 500);
+    F.tour = tourStart;
   }
 
   /* 🖨 a plan anyone can read on paper: per floor, the floor map with every seat numbered and the short name, then the list */
