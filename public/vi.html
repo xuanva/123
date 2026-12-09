@@ -373,11 +373,14 @@ F8.walls=[
  [932,366,59,4,'i'],[1010,366,54,4,'i'],[929,370,4,68,'g'],[929,456,135,4,'i'],
  // 8-seat workstation west wall
  [928,460,4,67,'i'],
- // meeting room (2 wooden doors at the bottom)
- [685,352,4,98,'g'],[897,352,4,98,'g'],[689,449,9,4,'g'],[717,449,153,4,'g'],[888,449,9,4,'g'],
+ // meeting rooms (owner, 12/2026: "phòng họp được tạo bởi vách gỗ, có cửa ra vào chia đôi thành 2 phòng, bo cong các góc hướng ra trục đi"):
+ // timber walls ('w'), a timber partition in the middle, one door per room on the walkway side, the two corners on the walkway rounded
+ // (MEET_CURVE draws them; the 'x' blocks are their invisible collision)
+ [685,352,4,87,'w'],[897,352,4,87,'w'],[791,352,4,97,'w'],[699,449,27,4,'w'],[746,449,94,4,'w'],[860,449,27,4,'w'],
+ [691,443,4,4,'x'],[686,439,4,3,'x'],[695,447,4,3,'x'],[891,443,4,4,'x'],[896,439,4,3,'x'],[887,447,4,3,'x'],
 ];
 F8.doors=[[600,205,20,5],[795,205,17,5],[640,348,36,4],[828,240,4,22],[835,238,20,4],[925,338,30,5],[965,270,5,35],[972,229,18,5],
- [992,346,18,4],[991,366,19,4],[929,438,4,18],[698,449,19,4],[870,449,18,4],[1064,535,7,23]];
+ [992,346,18,4],[991,366,19,4],[929,438,4,18],[726,449,20,4],[840,449,20,4],[1064,535,7,23]];
 
 /* ---------- Seats (from the latest seating sheet) ----------
    The seating sheet is drawn rotated 180° relative to the floor plan.
@@ -529,7 +532,7 @@ const F={
  kitchen:solid(583,150,14,52), counterTop:solid(457,141,124,11), fridge:solid(562,141,19,21), bins:solid(568,298,12,38), sofa:solid(458,174,10,57),
  bench:solid(429,258,10,72), bar:solid(443,341,93,14),
  recDesk:solid(601,373,14,57), display:solid(668,352,18,88), lowCab:solid(602,502,116,22), printer:solid(752,502,76,22), woodWall1:solid(579,498.5,139,3.5), woodWall2:solid(752,498.5,101,3.5), woodWall3:solid(749,553,3.5,125), bigPlant:solid(852,503,16,22),
- meetTable:solid(730,390,127,23), screen:solid(890,385,6,37),
+ meetTable:solid(707,390,66,23), meetTable2:solid(813,390,66,23), screen:solid(890,385,6,37), screen2:solid(690,385,5,37),
  sofaD:solid(945,370,51,14), coffee:solid(963,388,11,11), dirDesk:solid(1014,398,48,15), dirSide:solid(1050,370,12,28),
  rwsCab:solid(932,461,20,64), rwsCab2:solid(1050,461,13,60),
  wc1:solid(648,141,32,60), wcSink:solid(601,141,13,22), wc2:solid(720,141,80,30), wc2s:solid(745,192,40,9),
@@ -555,7 +558,7 @@ F8.zones=[
  ['Sảnh phụ',[[832,242,133,96]]],
  ['Phòng Nhân sự',[[992,234,72,112]]],
  ['Hành lang',[[970,234,18,134],[898,343,72,25],[538,345,42,182],[901,368,28,92]]],
- ['Phòng họp',[[689,352,208,97]]],
+ ['Phòng họp 1',[[689,352,102,97]]],['Phòng họp 2',[[795,352,102,97]]],
  ['Reception',[[583,352,102,98]]],
  ['Phòng Tổng Giám đốc',[[933,370,131,86]]],
  ['8-seat work area',[[932,460,132,67]]],
@@ -1260,7 +1263,7 @@ function paint8(c){
   tile(c,[[429,141,152,200],[581,141,16,86],[422,256,26,79]],'#efe8dc',8);
   tile(c,[[597,141,231,64]],'#dfe7ea',5);
   plain(c,[[832,141,88,97],[924,141,140,88]],'#c9c4bb');
-  plain(c,[[689,354,208,98]],'#646b77');
+  c.fillStyle='#646b77';c.beginPath();c.roundRect(689,352,208,97,[0,0,11,11]);c.fill();
   wood(c,933,370,131,86,'#b9875a',9);wood(c,992,234,72,112,'#c49467',9);
   // project groups (as on the seating map)
   
@@ -1324,11 +1327,13 @@ function paint8(c){
   for(let x=716;x<862;x+=16){c.fillStyle='#d6a24a';c.fillRect(x,456.5,11,2.6);}
   c.fillStyle='rgba(90,60,30,.55)';c.font='600 3.6px "Be Vietnam Pro"';c.textAlign='center';c.fillText('DỰ ÁN · GIẢI THƯỞNG',790,465);
   // meeting room
-  [741.7,755,768.3,781.7,805,818.3,831.7,845].forEach(x=>{chair(c,x,381,'D','#2b2b2b',4);chair(c,x,422,'U','#2b2b2b',4);});
-  [[725,383],[725,419],[861,383],[861,419]].forEach(([x,y])=>chair(c,x,y,x<800?'R':'L','#2b2b2b',4));
-  c.fillStyle='#8f5e33';rr(c,730,390,127,23,3);c.fill();c.fillStyle='#b47a45';rr(c,732,392,123,19,2);c.fill();
-  c.strokeStyle='rgba(0,0,0,.3)';c.lineWidth=.5;[761.5,793.5,825.5].forEach(x=>{c.beginPath();c.moveTo(x,390);c.lineTo(x,413);c.stroke();});
-  rect(c,F.screen,'#1b1d22','#000');
+  // two rooms, each: a table for 8 (+1 at the end) and a screen on the end wall
+  [[707,'R'],[813,'L']].forEach(([tx,end])=>{
+    [tx+10,tx+24.5,tx+39,tx+53.5].forEach(x=>{chair(c,x,381,'D','#2b2b2b',4);chair(c,x,422,'U','#2b2b2b',4);});
+    chair(c,end==='R'?tx+75:tx-9,401.5,end==='R'?'L':'R','#2b2b2b',4);
+    c.fillStyle='#8f5e33';rr(c,tx,390,66,23,3);c.fill();c.fillStyle='#b47a45';rr(c,tx+2,392,62,19,2);c.fill();
+    c.strokeStyle='rgba(0,0,0,.3)';c.lineWidth=.5;c.beginPath();c.moveTo(tx+33,390);c.lineTo(tx+33,413);c.stroke();});
+  rect(c,F.screen,'#1b1d22','#000');rect(c,F.screen2,'#1b1d22','#000');
   // director
   c.fillStyle='#6f7a86';rr(c,945,370,51,14,3);c.fill();c.fillStyle='#8b96a2';rr(c,947,373,47,8,2);c.fill();
   c.fillStyle='#efe9df';c.strokeStyle='#8b857c';c.lineWidth=.5;c.beginPath();c.arc(968.5,393.5,5.5,0,7);c.fill();c.stroke();c.beginPath();c.arc(959,397,3.5,0,7);c.fill();c.stroke();
@@ -1366,6 +1371,7 @@ function paint8(c){
   F8.plants.forEach(p=>plant(c,p[0],p[1],p[2]));
   // ---- walls
   F8.walls.forEach(w=>wall(c,w));
+  MEET_CURVE(c);
   // bay diagonal
   c.strokeStyle='#2e2a27';c.lineWidth=6;c.beginPath();c.moveTo(1130,679);c.lineTo(1091,720);c.stroke();
   c.strokeStyle='#a9d6ee';c.lineWidth=1.2;c.beginPath();c.moveTo(1130,679);c.lineTo(1091,720);c.stroke();
@@ -1376,7 +1382,7 @@ function paint8(c){
   lab('PANTRY',508,338,5.4);lab('PHÒNG NGHỈ',505,240,4);lab('WC',630,195,5,'rgba(60,80,90,.6)');lab('WC',760,186,5,'rgba(60,80,90,.6)');
   lab('THANG MÁY',715,282,4.2,'rgba(255,255,255,.75)');lab('THANG BỘ',881,236,4,'rgba(60,55,50,.6)');lab('KHO',1000,212,5,'rgba(60,55,50,.6)');
   lab('SẢNH THANG MÁY',715,330,5,'rgba(90,80,70,.55)');lab('SẢNH PHỤ',926,300,4.5,'rgba(90,80,70,.55)');
-  lab('LỄ TÂN',650,446,5);lab('PHÒNG HỌP',740,446,4.2,'rgba(255,255,255,.55)');lab('TỔNG GIÁM ĐỐC',995,447,4.2);
+  lab('LỄ TÂN',650,446,5);lab('PHÒNG HỌP 1',740,444,3.6,'rgba(255,255,255,.55)');lab('PHÒNG HỌP 2',846,444,3.6,'rgba(255,255,255,.55)');lab('TỔNG GIÁM ĐỐC',995,447,4.2);
   lab('PHÒNG NHÂN SỰ',1030,340,3.6);lab('MÁY IN',814,497,3.4);lab('KHU LÀM VIỆC MỞ',500,546,4.6,'rgba(255,255,255,.7)');
   lab('GÓC CỬA SỔ',1102,610,3.8);lab('HÀNH LANG',559,440,3.6,'rgba(255,255,255,.65)');lab('CIVIL · MEP',476,370,3.4);
   lab('MẶT BẰNG TẦNG 8',1100,150,5,'rgba(255,255,255,.35)');
@@ -1420,6 +1426,8 @@ function toiletBowl(c,x,y,f){c.fillStyle='#fff';c.strokeStyle='#8fa0a8';c.lineWi
 function plant(c,x,y,r){const R=rng(hash('p'+x+y));c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.arc(x+.6,y+.8,r,0,7);c.fill();
   const cols=['#2f7a3a','#3d9447','#5bb35a','#2a6b33','#7cc36b'];for(let i=0;i<9;i++){const a=R()*7,d=R()*r*0.55;c.fillStyle=cols[i%5];c.beginPath();c.ellipse(x+Math.cos(a)*d,y+Math.sin(a)*d,r*0.5,r*0.28,a,0,7);c.fill();}}
 function wall(c,w){const[x,y,ww,h,t]=w;
+  if(t==='x')return;
+  if(t==='w'){c.fillStyle='#8a5629';c.fillRect(x,y,ww,h);c.strokeStyle='#5c3818';c.lineWidth=.5;c.strokeRect(x+.25,y+.25,ww-.5,h-.5);c.fillStyle='rgba(255,210,150,.35)';if(ww>h)c.fillRect(x,y+.6,ww,.9);else c.fillRect(x+.6,y,.9,h);return;}
   if(t==='g'){c.fillStyle='rgba(190,222,236,.75)';c.fillRect(x,y,ww,h);c.strokeStyle='#1f1f1f';c.lineWidth=.6;c.strokeRect(x,y,ww,h);return;}
   if(t==='c'){c.fillStyle='#5b4a3b';c.fillRect(x,y,ww,h);c.fillStyle='#a7743f';c.fillRect(x,y+2,ww,h-2);return;}
   c.fillStyle=t==='e'?'#2e2a27':t==='b'?'#4d4740':'#4a4038';c.fillRect(x,y,ww,h);
@@ -1427,6 +1435,11 @@ function wall(c,w){const[x,y,ww,h,t]=w;
 }
 function windows(c){c.fillStyle='#a9d6ee';
   [[460,718.5,118,1.6],[602,718.5,226,1.6],[852,718.5,210,1.6],[411.5,358,1.6,145],[423.5,258,1.6,75],[1066,140,1.6,390],[1066,562,1.6,155],[1129,526,1.6,150],[460,135.5,100,1.6],[1030,135.5,30,1.6]].forEach(r=>c.fillRect(...r));}
+// the rounded timber corners of the floor 8 meeting rooms, on the walkway side
+function MEET_CURVE(c){[[699,439,Math.PI/2,Math.PI],[887,439,0,Math.PI/2]].forEach(([cx,cy,a0,a1])=>{
+  c.lineCap='butt';c.strokeStyle='#5c3818';c.lineWidth=4.6;c.beginPath();c.arc(cx,cy,12,a0,a1);c.stroke();
+  c.strokeStyle='#8a5629';c.lineWidth=3.6;c.beginPath();c.arc(cx,cy,12,a0,a1);c.stroke();
+  c.strokeStyle='rgba(255,210,150,.35)';c.lineWidth=.9;c.beginPath();c.arc(cx,cy,10.8,a0,a1);c.stroke();});}
 function door(c,d){const[x,y,w,h]=d;c.fillStyle='#e7dccb';c.fillRect(x,y,w,h);c.strokeStyle='rgba(120,80,40,.45)';c.lineWidth=.4;c.setLineDash([1.2,1.2]);c.strokeRect(x,y,w,h);c.setLineDash([]);}
 
 function seatFurniture(c,f){
@@ -2123,7 +2136,7 @@ const QUESTS=[
  {id:'q_meet',name:'Chào hỏi',desc:'Xem hồ sơ của 5 đồng nghiệp (bấm vào một người)',max:5,prog:()=>SAVE.st.viewed.length,rw:{coins:80}},
  {id:'q_social',name:'Người nổi tiếng',desc:'Xem hồ sơ của 25 đồng nghiệp',max:25,prog:()=>SAVE.st.viewed.length,rw:{item:'whvn'}},
  {id:'q_civil',name:'Ghé dự án Civil',desc:'Tới khu dự án Civil ở tầng 8',max:1,prog:()=>hasZone('8','Civil project')?1:0,rw:{item:'hardhat'}},
- {id:'q_meeting',name:'Họp giao ban sáng',desc:'Vào phòng họp ở tầng 8',max:1,prog:()=>hasZone('8','Phòng họp')?1:0,rw:{item:'pen'}},
+ {id:'q_meeting',name:'Họp giao ban sáng',desc:'Vào phòng họp ở tầng 8',max:1,prog:()=>hasZone('8','Phòng họp 1')||hasZone('8','Phòng họp 2')?1:0,rw:{item:'pen'}},
  {id:'q_pantry',name:'Giải lao cà phê',desc:'Ghé pantry ở cả tầng 8 và tầng 3A',max:2,prog:()=>(hasZone('8','Pantry')?1:0)+(hasZone('3A','Pantry')?1:0),rw:{luckc:1,coins:40}},
  {id:'q_shop',name:'Mua sắm',desc:'Mua 3 món ở cửa hàng',max:3,prog:()=>SAVE.st.bought,rw:{coins:100}},
  {id:'q_task1',name:'Việc đầu tiên',desc:'Hoàn thành 1 việc được giao (ô công việc ở góc trên bên trái)',max:1,prog:()=>SAVE.st.tasks||0,rw:{coins:100}},
@@ -2378,27 +2391,27 @@ const fname=f=>FLOORS[f].name;
 function makeDeliver(s,boss){const pf=s.floor;return {title:boss?'📋 Việc sếp giao':'📄 Chuyển tài liệu',reward:{coins:boss?180:70+Math.floor(Math.random()*50),stones:boss?1:0},boss,
   steps:[{text:`Lấy bản in ở máy in tầng ${fname(pf)}`,floor:pf,pt:PRINTER[pf]},{text:`Mang tài liệu tới ${s.name} (${fname(s.floor)}${s.num?' · seat '+s.num:''})`,floor:s.floor,seat:s}]};}
 function makeCoffee(s){return {title:'☕ Pha cà phê',reward:{coins:60+Math.floor(Math.random()*40)},steps:[{text:`Pha cà phê ở pantry tầng ${fname(s.floor)}`,floor:s.floor,pt:PANTRY[s.floor]},{text:`Mang cà phê tới ${s.name}`,floor:s.floor,seat:s}]};}
-function makeMeeting(){return {title:'🗓️ Họp: giao ban hằng ngày',reward:{coins:90},steps:[{text:'Vào phòng họp ở tầng 8',floor:'8',pt:[790,440]}]};}
+function makeMeeting(){return {title:'🗓️ Họp: giao ban hằng ngày',reward:{coins:90},steps:[{text:'Vào phòng họp ở tầng 8',floor:'8',pt:[740,438]}]};}
 function makeWork(){return {title:'💼 Hoàn thành báo cáo',reward:{coins:100,stones:1},steps:[{text:'Về bàn và làm việc 20 giây',floor:player.seat.floor,seat:player.seat,work:20,acc:0}]};}
 function makeScan(){return {title:'🖨️ Scan bản vẽ',reward:{coins:80},steps:[{text:'Scan bản vẽ ở máy photo tầng 3A',floor:'3A',pt:PRINTER['3A']},{text:'Giao bản vẽ cho lễ tân tầng 8',floor:'8',pt:[640,405]}]};}
-function makeRush(){const s=randColleague();return {title:'⏱️ Hồ sơ thầu GẤP',rush:true,limit:170,reward:{coins:350,stones:2},steps:[{text:'In hồ sơ ở máy photo tầng 3A',floor:'3A',pt:PRINTER['3A']},{text:'Xin chữ ký ở phòng họp tầng 8',floor:'8',pt:[790,440]},{text:`Bàn giao hồ sơ cho ${s.name} (${fname(s.floor)}${s.num?' · seat '+s.num:''})`,floor:s.floor,seat:s}]};}
+function makeRush(){const s=randColleague();return {title:'⏱️ Hồ sơ thầu GẤP',rush:true,limit:170,reward:{coins:350,stones:2},steps:[{text:'In hồ sơ ở máy photo tầng 3A',floor:'3A',pt:PRINTER['3A']},{text:'Xin chữ ký ở phòng họp tầng 8',floor:'8',pt:[740,438]},{text:`Bàn giao hồ sơ cho ${s.name} (${fname(s.floor)}${s.num?' · seat '+s.num:''})`,floor:s.floor,seat:s}]};}
 function makeBim(){const s=randColleague();const mine=player.seat;return {title:'🏗️ Phối hợp BIM · Kiểm tra xung đột',rush:true,bim:true,limit:220,reward:{coins:700,stones:3,luckc:1},
-  steps:[...(mine?[{text:'Về bàn, mở mô hình và chạy kiểm tra xung đột',floor:mine.floor,pt:standPt(mine),game:'clash',who:'Navisworks'}]:[]),{text:'Họp phối hợp các bộ môn ở phòng họp tầng 8',floor:'8',pt:[790,440]},{text:'In báo cáo xung đột ở máy in tầng 8',floor:'8',pt:PRINTER['8']},{text:`Gửi báo cáo cho ${s.name} (${fname(s.floor)})`,floor:s.floor,seat:s}]};}
+  steps:[...(mine?[{text:'Về bàn, mở mô hình và chạy kiểm tra xung đột',floor:mine.floor,pt:standPt(mine),game:'clash',who:'Navisworks'}]:[]),{text:'Họp phối hợp các bộ môn ở phòng họp tầng 8',floor:'8',pt:[740,438]},{text:'In báo cáo xung đột ở máy in tầng 8',floor:'8',pt:PRINTER['8']},{text:`Gửi báo cáo cho ${s.name} (${fname(s.floor)})`,floor:s.floor,seat:s}]};}
 const who=s=>`${s.name} (${fname(s.floor)}${s.num?' · seat '+s.num:''})`;
 function makeRepair(){const s=randColleague();return {title:'🔧 Sửa máy tính',reward:{coins:90},cost:{mana:6,gainKnow:3},steps:[{text:`Máy tính của ${who(s)} bị treo — tới sửa giúp`,floor:s.floor,seat:s,game:'wires',who:s.name}]};}
 function makeCheck(){const s=randColleague();return {title:'📐 Kiểm tra bản vẽ',reward:{coins:110},cost:{mana:8,gainKnow:5},steps:[{text:`Lấy bản in mới ở máy in tầng ${fname(s.floor)}`,floor:s.floor,pt:PRINTER[s.floor]},{text:`Rà soát bản vẽ cùng ${who(s)}`,floor:s.floor,seat:s,game:'diff',who:s.name}]};}
 function makeChat(){const s=randColleague();return {title:'💬 Hỏi thăm đồng nghiệp',reward:{coins:50},cost:{mana:3},steps:[{text:`Tới nói chuyện với ${who(s)}`,floor:s.floor,seat:s,game:'chat',who:s.name}]};}
-function makeBossTalk(){return {title:'👔 Báo cáo tiến độ cho sếp',reward:{coins:130},cost:{mana:8,gainKnow:6},steps:[{text:'Tới phòng họp tầng 8 để báo cáo sếp',floor:'8',pt:[790,440],bossHere:true,game:'quiz',who:'Sếp',after(){BOSS.tut=false;BOSS.stops=0;BOSS.wait=T+1;}}]};}
+function makeBossTalk(){return {title:'👔 Báo cáo tiến độ cho sếp',reward:{coins:130},cost:{mana:8,gainKnow:6},steps:[{text:'Tới phòng họp tầng 8 để báo cáo sếp',floor:'8',pt:[740,438],bossHere:true,game:'quiz',who:'Sếp',after(){BOSS.tut=false;BOSS.stops=0;BOSS.wait=T+1;}}]};}
 function makeMentor(){const pool=PEOPLE.filter(p=>p!==player.seat&&(p.tags.includes('n')||p.tags.includes('i')));const s=pool[Math.floor(Math.random()*pool.length)]||randColleague();
   return {title:'🎓 Kèm cặp đàn em',reward:{coins:140},cost:{mana:8,know:5},steps:[{text:`Hướng dẫn ${who(s)} cách dùng Revit`,floor:s.floor,seat:s,game:Math.random()<0.5?'simon':'keys',who:s.name}]};}
 function makeCode(){const mine=player.seat;return {title:'💻 Viết script Dynamo',reward:{coins:150},cost:{mana:10,gainKnow:8},steps:[{text:'Về bàn và viết một script tự động hoá',floor:mine.floor,pt:standPt(mine),game:'code',who:'Dynamo Player'}]};}
 function makePrinter(){const f=Math.random()<0.5?'8':'3A';return {title:'🖨️ Máy in kẹt giấy',reward:{coins:70},cost:{mana:5},steps:[{text:`Gỡ kẹt giấy ở máy in tầng ${fname(f)}`,floor:f,pt:PRINTER[f],game:'timing'}]};}
-function makeTakeoff(){const mine=player.seat;const f=mine?mine.floor:'8';return {title:'🧮 Bóc khối lượng',reward:{coins:120},cost:{mana:8,gainKnow:6},steps:[{text:'Về bàn và bóc khối lượng cho hồ sơ thầu',floor:f,pt:mine?standPt(mine):[790,440],game:'math'}]};}
+function makeTakeoff(){const mine=player.seat;const f=mine?mine.floor:'8';return {title:'🧮 Bóc khối lượng',reward:{coins:120},cost:{mana:8,gainKnow:6},steps:[{text:'Về bàn và bóc khối lượng cho hồ sơ thầu',floor:f,pt:mine?standPt(mine):[740,438],game:'math'}]};}
 function makeKeys(){const mine=player.seat;return {title:'⌨️ Luyện phím tắt Revit',reward:{coins:90},cost:{mana:5,gainKnow:4},steps:[{text:'Về bàn và luyện phím tắt Revit để làm nhanh hơn',floor:mine.floor,pt:standPt(mine),game:'keys',who:'Revit'}]};}
-function makeProcess(){return {title:'📋 Viết quy trình',reward:{coins:120},cost:{mana:8,gainKnow:6},steps:[{text:'Tới phòng họp tầng 8 và trình bày quy trình cho nhóm',floor:'8',pt:[790,440],game:'order',who:'Nhóm dự án'}]};}
+function makeProcess(){return {title:'📋 Viết quy trình',reward:{coins:120},cost:{mana:8,gainKnow:6},steps:[{text:'Tới phòng họp tầng 8 và trình bày quy trình cho nhóm',floor:'8',pt:[740,438],game:'order',who:'Nhóm dự án'}]};}
 function makeSort(){const mine=player.seat;return {title:'🗂️ Sắp xếp mô hình đa bộ môn',reward:{coins:100},cost:{mana:6,gainKnow:5},steps:[{text:'Về bàn và phân loại cấu kiện theo bộ môn trước khi xuất IFC',floor:mine.floor,pt:standPt(mine),game:'sort',who:'Mô hình tổng hợp'}]};}
 function makeStudy(){const f=Math.random()<0.5?'8':'3A';const sp=SPOTS[f].find(s=>s.acts.includes('read'));return {title:'📖 Tự học BIM',reward:{coins:80,stones:1},cost:{mana:4,gainKnow:4},steps:[{text:`Tới 📚 giá sách ở tầng ${fname(f)} và đọc (bấm E)`,floor:f,pt:[sp.x,sp.y],act:'read'},{text:'Tự kiểm tra những gì vừa đọc',floor:f,pt:[sp.x,sp.y+1],game:'quiz',who:'Sổ tay BIM'}]};}
-function makeSeminar(){return {title:'👨‍🏫 Workshop BIM nội bộ',reward:{coins:260,stones:2},cost:{mana:12,know:10,gainKnow:8},steps:[{text:'Chuẩn bị slide: lấy tài liệu ở máy in tầng 8',floor:'8',pt:PRINTER['8']},{text:'Trình bày workshop BIM ở phòng họp tầng 8',floor:'8',pt:[790,440],game:'seminar',who:'Cả nhóm'}]};}
+function makeSeminar(){return {title:'👨‍🏫 Workshop BIM nội bộ',reward:{coins:260,stones:2},cost:{mana:12,know:10,gainKnow:8},steps:[{text:'Chuẩn bị slide: lấy tài liệu ở máy in tầng 8',floor:'8',pt:PRINTER['8']},{text:'Trình bày workshop BIM ở phòng họp tầng 8',floor:'8',pt:[740,438],game:'seminar',who:'Cả nhóm'}]};}
 function genTask(){const r=SAVE.rank;const P=[];const add=(f,w)=>{for(let i=0;i<w;i++)P.push(f);};
   add(()=>makeDeliver(randColleague(),false),2);add(makeRepair,2);add(makeCheck,2);add(makeChat,2);add(makePrinter,1);add(makeMeeting,1);add(makeScan,1);add(makeBossTalk,1);
   if(player.seat){add(makeTakeoff,1);add(makeWork,1);}
@@ -2632,7 +2645,7 @@ const BOSS_LINES=['À, nhân viên mới đây rồi! Ngồi đi… ơ, phòng h
 function makeTutorial(){const g=GIANG();const steps=[];
   if(g)steps.push({text:`Tới Phòng Nhân sự ở ${FLOORS[g.floor].name} và gặp chị Giang (Nhân sự)`,floor:g.floor,seat:g,talk:GIANG_LINES,who:'giang',after(){stat('know',10);addCoins(100,player.x,player.y-10);}});
   steps.push({text:'Pha cà phê ở pantry tầng 3A (đứng sát, bấm E)',floor:'3A',pt:PANTRY['3A'],act:'coffee'});
-  steps.push({text:'Lên tầng 8 và gặp sếp ở phòng họp',floor:'8',pt:[790,440],talk:BOSS_LINES,who:'boss',bossHere:true,after(){giveReward({item:'mug'});BOSS.tut=false;BOSS.stops=0;BOSS.wait=T+1;}});
+  steps.push({text:'Lên tầng 8 và gặp sếp ở phòng họp',floor:'8',pt:[740,438],talk:BOSS_LINES,who:'boss',bossHere:true,after(){giveReward({item:'mug'});BOSS.tut=false;BOSS.stops=0;BOSS.wait=T+1;}});
   if(player.seat)steps.push({text:'Về bàn và làm việc 10 giây',floor:player.seat.floor,seat:player.seat,work:10,acc:0});
   return {title:'🎓 Hướng dẫn nhân viên mới',tut:true,reward:{coins:150,stones:2},steps};}
 function startTutorial(){showDialog('sys',['Chào mừng {name} đến toà nhà HAREC — 4A Láng Hạ! 👋','Hôm nay là ngày đầu tiên của bạn. Bảng bên trái sẽ hướng dẫn; mũi tên cam chỉ chỗ cần đi.','Đầu tiên: vào sảnh, đứng lên ô xanh trước thang máy và lên Phòng Nhân sự tầng 8 gặp chị Giang!'],()=>setTask(makeTutorial()));}
@@ -3688,7 +3701,7 @@ function gAudit(){const bad=senPick(AUDIT_BAD,4),ok=senPick(AUDIT_OK,4),items=sh
   document.getElementById('audGo').onclick=()=>{let err=0;items.forEach(([t,isBad],k)=>{const b=body().querySelector(`.audi[data-k="${k}"]`);b.disabled=true;if(isBad&&sel.has(k))b.classList.add('okb2');else if(isBad){b.classList.add('miss');err++;}else if(sel.has(k)){b.classList.add('badb');err++;}});
     err<=1?(stat('know',6),win(err?'Đạt kiểm tra (sót 1 lỗi nhỏ) ✅':'Tìm ra mọi lỗi — mô hình sẵn sàng phát hành! 🏆')):lose(`Sai ${err} mục — mô hình chưa đạt tiêu chuẩn.`);};}
 /* ---- senior task chains ---- */
-const MEET=['8',[790,440]],REC=['8',[640,410]];
+const MEET=['8',[740,438]],REC=['8',[640,410]];
 const sSeat=()=>player.seat;
 function sTask(title,icon,steps,reward,cost,extra){return Object.assign({title:'⭐ '+icon+' '+title,sen:true,reward,cost,steps},extra||{});}
 function mkSenAudit(){const m=sSeat();return sTask('Kiểm tra mô hình trước phát hành','🏗️',[
