@@ -116,7 +116,7 @@
   /* ---------- 2. no game: only the map, people, search, lift, chat, outfits ---------- */
   function strip() {
     var css = document.createElement('style');
-    css.textContent = '#bQuest,#bShop,#bBag,#bBook,#bSave,#hud .econ,#stats,#taskBox,#evBox,#socBtn,#cHint,#bFashion,#actPanel,#contBox,#lgReset,.lgreset{display:none!important}' +
+    css.textContent = '#bQuest,#bShop,#bBag,#bBook,#bSave,#hud .econ,#stats,#taskBox,#evBox,#socBtn,#cHint,#bFashion,#actPanel,#contBox,#lgReset,.lgreset,.wallet{display:none!important}' +
       '#finderAdmin .fa-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}#finderAdmin input[type=text]{flex:1;min-width:220px;padding:9px 11px;border-radius:10px;border:2px solid #d8c7b4;font:inherit}' +
       '#finderAdmin .fa-st{background:#fff8ee;border-radius:12px;padding:10px 12px;margin:8px 0;line-height:1.55;font-size:14px}#finderAdmin .fa-err{color:#b3261e;font-weight:600}' +
       '#finderAdmin .fa-warn{max-height:140px;overflow:auto;font-size:13px;color:#8a5a00}#finderAdmin .fa-help{font-size:13px;color:#6d5b4c;line-height:1.5}' +

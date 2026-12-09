@@ -27,7 +27,7 @@
   (mỗi người ngồi 2–7 phút giữa hai lần đi; mỗi tầng tối đa 1–3 người đi cùng lúc; đi pha cà phê / máy in / WC / bàn đồng nghiệp gần,
   đứng 5–13 s rồi về; người đang được tìm 🔎 về ngay chỗ ngồi), tắt `bossUpdate`, không có ngày game (`dayUpdate`: không ăn trưa / tan làm / màn hình hết ngày). Người online đi theo máy họ (`netHide`).
   **Không hiện tiền / thứ không cần** (chủ repo, 12/2026: "nhiệm vụ của app này là tìm kiếm chỗ ngồi"): không xu trên sàn, cấp bậc,
-  cửa hàng trang phục (thay bằng 🧑 Ngoại hình miễn phí), hoạt động tại chỗ, nút xoá dữ liệu.
+  cửa hàng trang phục (thay bằng 🧑 Ngoại hình miễn phí), hoạt động tại chỗ, nút xoá dữ liệu; không có ô ví 💰 💎 🍀 🛡 ở đầu các bảng (`.wallet`, chủ repo 12/2026: "bỏ tất cả những cái này đi").
   **Tìm có hoạt cảnh sinh động** (cùng lời): `public/finder-search.js` (nút 🔎 / phím `/`, tìm không dấu, lọc tầng / online / mới,
   thang máy → radar → bay tới → ghim + thẻ "Dẫn tôi tới"; mọi thao tác bỏ qua hoạt cảnh), vẽ trên `render` gốc.
   **Thang máy thật hơn** (chủ repo, 12/2026: "hoạt cảnh thang máy chưa đẹp, làm thật hơn"): `finder-search.js lift()` nhìn từ trong cabin
