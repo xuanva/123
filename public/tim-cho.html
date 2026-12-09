@@ -1328,9 +1328,7 @@ function paint8(c){
   [F.woodWall1,F.woodWall2,F.woodWall3].forEach(r=>{rect(c,r,'#8a5629','#5c3818');c.fillStyle='rgba(255,210,150,.35)';if(r[2]>r[3])c.fillRect(r[0],r[1]+.6,r[2],.9);else c.fillRect(r[0]+.6,r[1],.9,r[3]);});
   LOUNGE_TABLES.forEach(([x,y])=>{chair(c,x-10,y,'R','#efe9df',4,'#9c958a');chair(c,x+10,y,'L','#efe9df',4,'#9c958a');c.fillStyle='#3a3a3a';c.beginPath();c.arc(x,y,5.5,0,7);c.fill();c.strokeStyle='#777';c.lineWidth=.6;c.beginPath();c.arc(x,y,3.5,0,7);c.stroke();});
   c.fillStyle='#ddd';c.beginPath();c.arc(860,513,6,0,7);c.fill();plant(c,860,513,6);
-  // award wall
-  for(let x=716;x<862;x+=16){c.fillStyle='#d6a24a';c.fillRect(x,456.5,11,2.6);}
-  c.fillStyle='rgba(90,60,30,.55)';c.font='600 3.6px "Be Vietnam Pro"';c.textAlign='center';c.fillText('DỰ ÁN · GIẢI THƯỞNG',790,465);
+  // (award wall + "PROJECTS · AWARDS" removed: owner, 12/2026, "xóa mấy cái từ bản vẽ hoàn công đi")
   // meeting room
   // two rooms, each: a table for 8 (+1 at the end) and a screen on the end wall
   [[707,'R'],[813,'L']].forEach(([tx,end])=>{
