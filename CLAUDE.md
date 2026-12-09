@@ -67,10 +67,10 @@
 - **Mỗi người một nhân vật online** (chủ repo, 12/2026: "ở đâu ra mấy ông này vậy", 3 nhân vật Xuan Va): một người mở nhiều tab / máy
   thì `POST /api/room` chỉ trả máy gửi tin gần nhất (theo tên chỗ ngồi `presence.s`, không dấu); trang hỏi không thấy các máy khác
   của chính mình. Khách (không có chỗ) không gộp. Test: `test/api.test.js` ("one character per person").
-- **🧭 Tour lần đầu với chị Giang** (chủ repo, 12/2026: "lúc mới vào hãy để chị Giang dẫn đi Tour lần đầu: nhân vật dẫn đi lễ tân, pantry,
+- **🧭 Tour lần đầu với chị Linh** (trước là chị Giang; chủ repo, 12/2026: "Giang sửa thành ms. Linh") (chủ repo, 12/2026: "lúc mới vào hãy để chị Giang dẫn đi Tour lần đầu: nhân vật dẫn đi lễ tân, pantry,
   máy in, phòng IT, chỗ của trưởng nhóm và đồng đội"): `finder.js tourStart` thay `startTutorial`; chạy một lần mỗi máy (`localStorage.xv_tour`),
-  nút **🧭 Tour** chạy lại, "Bỏ qua" dừng. Chị Giang (`GIANG()` / `defaultLook('Vu Thi Giang')`, ẩn ở bàn khi đang dẫn) đi trước trên đường của
-  bạn, dừng nói vài câu (`showDialog('giang')`): lễ tân, pantry, máy in (tầng 8, theo `FL.zones`), phòng IT (3A), trưởng nhóm (ghế có nhãn
+  nút **🧭 Tour** chạy lại, "Bỏ qua" dừng. Chị Linh · Nhân sự (`GUIDE` = Ngô Ngọc Khánh Linh: nhân vật ở chỗ ngồi của chị, không có thì dáng nữ mặc định; ẩn ở bàn khi đang dẫn; hộp thoại `showDialog('linh')`, `speaker('linh')`) đi trước trên đường của
+  bạn, dừng nói vài câu : lễ tân, pantry, máy in (tầng 8, theo `FL.zones`), phòng IT (3A), trưởng nhóm (ghế có nhãn
   **Trưởng nhóm** `l` cùng team; admin gắn nhãn trong trình sắp xếp), chỗ của bạn + tối đa 4 đồng đội cùng team gần nhất. Xếp chặng để ít đi
   thang máy. Không có chỗ ngồi → kết thúc ở khu làm việc chung. Test: `test/roster.test.js`.
 - Trả lời chủ repo bằng tiếng Việt, ngắn gọn. `npm test` phải pass trước khi push.
