@@ -337,9 +337,12 @@
   async function adminButton() {
     loginLink();
     if (!KEY()) { if (/[?&]admin\b/.test(location.search)) setTimeout(adminLogin, 600); return; }
+    if (/^u\./.test(KEY())) return;                 // an admin-by-name token: on only while that character is in (adminByName)
     var r = await fetch('/api/me', { headers: { 'x-admin-key': KEY() }, cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return {}; });
-    if (r.admin) adminOn(); else { try { localStorage.removeItem('xv_admin_key'); } catch (e) {} }
+    if (r.admin) adminOn(); else if (r.admin === false) { try { localStorage.removeItem('xv_admin_key'); } catch (e) {} }
   }
+  // whose admin-by-name token is on this device ('' for none)
+  function tokName() { var m = /^u\.([^.]+)\./.exec(KEY()); if (!m) return ''; try { return norm(decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))))); } catch (e) { return ''; } }
   function adminOn() {
     F.admin = true;
     var tools = document.getElementById('tools'); if (!tools || document.getElementById('bSeatAdmin')) return;
@@ -441,16 +444,27 @@
     // already signed in (the page remembers the character, no password typed this time): a 🔐 Admin button in the top bar
     // asks for the character's own password once (owner, 12/2026: "tôi muốn phần chỉnh chỗ của ADMIN trong này luôn")
     F.adminNames = names;
-    setInterval(function () {
+    /* no password for the admin (owner, 12/2026: "tôi ko muốn admin cần mật khẩu cứ là nhân vật của tôi là sửa đc"): the token got at
+       the character's sign-in stays on this device, also after signing out, and is on whenever that character is in. Another
+       character on the same device: admin off (token kept). The password is asked once per device only if there is no token yet. */
+    var checking = false;
+    setInterval(async function () {
+      var n = myName(), tn = tokName();
+      if (F.admin && tn && n && norm(n) !== tn) { F.admin = false; F.picking = null; banner(null); var ob = document.getElementById('bSeatAdmin'); if (ob) ob.remove(); return; }
+      if (!F.admin && tn && n && norm(n) === tn && !checking) {
+        checking = true;
+        var r = await fetch('/api/me', { headers: { 'x-admin-key': KEY() }, cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return {}; });
+        checking = false;
+        if (r.admin) { var ob2 = document.getElementById('bSeatAdmin'); if (ob2) ob2.remove(); adminOn(); return; }
+        if (r.admin === false) { try { localStorage.removeItem('xv_admin_key'); } catch (e) {} }
+      }
       if (F.admin || document.getElementById('bSeatAdmin')) return;
-      var n = myName(); if (!n || names.indexOf(norm(n)) < 0) return;
+      if (!n || names.indexOf(norm(n)) < 0) return;
       var tools = document.getElementById('tools'); if (!tools) return;
       var b = document.createElement('button'); b.className = 'btn'; b.id = 'bSeatAdmin'; b.textContent = t('🔐 Admin', '🔐 Admin');
       b.title = t('Đăng nhập admin để sửa / đổi chỗ ngồi', 'Sign in as admin to edit / move seats');
       b.onclick = adminLogin; tools.appendChild(b);
     }, 1500);
-    var out = document.getElementById('bChar');      // 🚪 sign out of the character → the admin-by-name token goes too
-    if (out) out.addEventListener('click', function () { if (/^u\./.test(KEY())) adminOff(); }, true);
   }
   function adminOff() {
     try { localStorage.removeItem('xv_admin_key'); } catch (e) {}

@@ -52,7 +52,7 @@ Không có file Excel / OneDrive nào để giữ (chủ repo, 12/2026: "tôi ko
 
 Nếu trang đã nhớ sẵn nhân vật (không phải gõ mật khẩu lúc vào), thanh nút trên cùng có **🔐 Admin**: bấm, gõ mật khẩu nhân vật của bạn (hoặc mật khẩu admin) một lần là có ⚙️ Sơ đồ (admin).
 
-Đăng xuất nhân vật là mất quyền admin trên máy đó.
+Không cần mật khẩu admin: máy đã nhận bạn một lần thì lần sau cứ vào đúng nhân vật của bạn là có ⚙️ Sơ đồ (admin), kể cả sau khi đăng xuất. Người khác đăng nhập nhân vật khác trên máy đó thì không có quyền. Muốn bỏ hẳn: ⚙️ Sơ đồ → 🚪 Thoát admin.
 
 ### Sửa chỗ ngồi
 
