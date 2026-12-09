@@ -36,9 +36,9 @@ test('seat finder: admin signs in, saves seats in the app, no file read by itsel
     // nothing saved yet: the map's own seating
     assert.equal(await (await realFetch(base + '/api/roster.js')).text(), 'window.ROSTER=null;');
     // first save from the page
-    const r1 = await (await put({ base: null, rows: [{ floor: 'Tầng 8', num: '01', name: 'Anh A', proj: 'P1', tags: ['n', 'zz'] }, { floor: '8', num: '2', name: 'Binh B' }] })).json();
+    const r1 = await (await put({ base: null, rows: [{ floor: 'Tầng 8', num: '01', name: 'Anh A', proj: 'P1', team: 'M&E', tags: ['n', 'zz'] }, { floor: '8', num: '2', name: 'Binh B' }] })).json();
     assert.equal(r1.changed, true); assert.deepEqual(r1.items, []);
-    assert.deepEqual(r1.roster.rows[0], { floor: '8', num: '1', name: 'Anh A', proj: 'P1', tags: ['n'], note: '' });
+    assert.deepEqual(r1.roster.rows[0], { floor: '8', num: '1', name: 'Anh A', proj: 'P1', team: 'M&E', tags: ['n'], note: '' });   // team: one colour per team on the plan
     assert.match(await (await realFetch(base + '/api/roster.js')).text(), /^window\.ROSTER=\{.*"Anh A".*\};$/);
     const v = r1.roster.v;
     assert.deepEqual(await (await realFetch(base + '/api/roster?v=' + v)).json(), { v });
@@ -70,7 +70,7 @@ test('finder pages are up to date (npm run build) and keep the game hooks', () =
   for (const [src, out, title] of PAGES) {
     const page = fs.readFileSync(new URL('../public/' + out, import.meta.url), 'utf8');
     assert.equal(buildFinder(fs.readFileSync(new URL('../public/' + src, import.meta.url), 'utf8'), title), page, out);
-    assert.ok(page.includes('<script src="/api/roster.js"></script>\n<script src="finder.js"></script>\n<script src="finder-search.js"></script>\n<script src="finder-look.js"></script>'));
+    assert.ok(page.includes('<script src="/api/roster.js"></script>\n<script src="finder-teams.js"></script>\n<script src="finder.js"></script>\n<script src="finder-search.js"></script>\n<script src="finder-look.js"></script>'));
   }
   const fj = fs.readFileSync(new URL('../public/finder.js', import.meta.url), 'utf8');
   new Function(fj);
@@ -78,6 +78,9 @@ test('finder pages are up to date (npm run build) and keep the game hooks', () =
   assert.match(fj, /#bPlan,#searchWrap\{display:none!important\}/); assert.match(fj, /window\.togglePlan = function \(\) \{\}/);
   assert.match(fj, /window\.drawNight = function/);                     // office lights on at night
   assert.match(fj, /F.openEditor = openAdmin/); assert.match(fj, /id="efDel"/); assert.match(fj, /function edMove/);   // ⚙️ opens the seating editor: fill, remove, drag to move
+  assert.match(fj, /var TEAM_LIST = /); assert.match(fj, /function teamKey/); assert.match(fj, /tên có dấu/);   // team colours + key, full names with accents
+  global.window = {}; new Function('window', fs.readFileSync(new URL('../public/finder-teams.js', import.meta.url), 'utf8'))(global.window);
+  assert.ok(global.window.FINDER_TEAMS.length > 100 && global.window.FINDER_TEAMS.every(x => x.length === 2));   // name + team only
   assert.match(fj, /🔐 Admin/); assert.match(fj, /name: me, password: inp.value/);   // already signed in: 🔐 Admin in the top bar asks the own password
   assert.ok(!/bản vẽ gốc|original plan/i.test(fj.replace(/\/\*[\s\S]*?\*\//g, '')));
   new Function(fs.readFileSync(new URL('../public/finder-search.js', import.meta.url), 'utf8'));

@@ -176,7 +176,7 @@ export function makeApp(db, { serveStatic = true } = {}) {
       const k = floor + '/' + num;
       if (seen.has(k)) return res.status(400).json({ error: 'ghế ' + num + ' tầng ' + floor + ' bị trùng' });
       seen.add(k);
-      rows.push({ floor, num, name: txt(r.name, 80), proj: txt(r.proj, 60), tags: [...new Set((Array.isArray(r.tags) ? r.tags : []).filter(t => TAGS.has(t)))], note: txt(r.note, 200) });
+      rows.push({ floor, num, name: txt(r.name, 80), proj: txt(r.proj, 60), team: txt(r.team, 40), tags: [...new Set((Array.isArray(r.tags) ? r.tags : []).filter(t => TAGS.has(t)))], note: txt(r.note, 200) });
     }
     const st = await rosterState(db);
     if ((st.roster ? st.roster.v : null) !== (b.base || null)) return res.status(409).json({ error: 'Người khác vừa lưu sơ đồ, trang đã tải lại bản mới. Hãy sửa lại.', roster: pub(st) });

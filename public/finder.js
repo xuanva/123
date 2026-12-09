@@ -29,7 +29,7 @@
       // two people with the same name: the second one gets the seat number, as in the game
       if (name) { var k = norm(name); if (seen[k]) name += ' (' + s.num + ')'; seen[k] = 1; }
       if (s.name !== name) changed.push(s);
-      s.name = name; s.proj = r ? r.proj || '' : ''; s.tags = r && r.tags ? r.tags.slice() : []; s.note = r ? r.note || '' : '';
+      s.name = name; s.proj = r ? r.proj || '' : ''; s.team = r ? r.team || '' : ''; s.tags = r && r.tags ? r.tags.slice() : []; s.note = r ? r.note || '' : '';
       if (r) used[key] = 1;
     });
     F.unmatched = R.rows.filter(function (r) { return r.name && !used[r.floor + '/' + seatNum(r.num)]; });
@@ -78,13 +78,13 @@
       '#faEd .ed-t{font-size:17px}#faEd .ed-st{font-size:13px;color:#7a6654}#faEd .ed-sp{flex:1}#faEd #edQ{flex:1;min-width:180px;max-width:360px;padding:8px 12px;border-radius:12px;border:2px solid #d8c7b4;font:inherit}' +
       '#faEd .ed-tabs small{opacity:.7;font-weight:500}#faEd .ed-mv{background:#ff9800;color:#fff;font-weight:600;padding:8px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}' +
       '#faEd .ed-body{flex:1;display:flex;min-height:0}#faEd .ed-map{flex:1;overflow:auto;background:#ece3d6;padding:10px}#faEd .ed-map svg{display:block;background:#fbf8f3;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.12);touch-action:none;user-select:none;min-width:100%}' +
-      '#faEd .es{cursor:pointer}#faEd .es:hover circle:last-of-type{stroke:#ffd54f;stroke-width:1.6}#faEd text.n{font:700 3.6px Arial;fill:#fff;text-anchor:middle;pointer-events:none}' +
-      '#faEd text.nm{font:600 3.9px Arial;fill:#111;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:1.1px;pointer-events:none}' +
+      '#faEd .es{cursor:pointer}#faEd .es:hover circle:last-of-type{stroke:#ffd54f;stroke-width:1.6}#faEd text.n{font:700 5.4px Arial;fill:#fff;text-anchor:middle;pointer-events:none}' +
+      '#faEd text.nm{font:700 4px Arial;fill:#111;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:1.6px;stroke-linejoin:round;pointer-events:none}' +
       '#faEd .ed-side{width:340px;max-width:42vw;overflow:auto;background:#fffaf3;border-left:1px solid #e6d8c6;padding:12px 14px}#faEd .ed-h{font-weight:700;margin:4px 0 6px}#faEd .ed-help{font-size:13px;line-height:1.55;color:#6d5b4c;margin-bottom:10px}' +
       '#faEd .ed-row{display:block;width:100%;text-align:left;border:0;background:#fff;border-radius:10px;padding:7px 10px;margin:4px 0;font:inherit;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}#faEd .ed-row small{display:block;color:#8a7764}' +
       '#faEd .fa-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}#faEd .fa-l{display:block;font-size:13px;font-weight:600;color:#6d5b4c;margin:8px 0 0}' +
-      '#faEd .fa-l input{display:block;width:100%;box-sizing:border-box;margin-top:3px;padding:9px 11px;border-radius:10px;border:2px solid #d8c7b4;font:inherit}#faEd .fa-tag{font-size:13px;display:inline-flex;gap:4px;align-items:center;background:#f3ede4;border-radius:9px;padding:4px 8px}' +
-      '#faEd .ed-key{font-size:12px;padding:6px 12px;background:#fffaf3;border-top:1px solid #e6d8c6;color:#6d5b4c}#faEd .ed-key i{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;margin:0 4px 0 10px}' +
+      '#faEd .fa-l select,#faEd .fa-l input{display:block;width:100%;box-sizing:border-box;margin-top:3px;padding:9px 11px;border-radius:10px;border:2px solid #d8c7b4;font:inherit}#faEd .fa-tag{font-size:13px;display:inline-flex;gap:4px;align-items:center;background:#f3ede4;border-radius:9px;padding:4px 8px}' +
+      '#faEd .ed-key{font-size:12.5px;padding:6px 12px;background:#fffaf3;border-top:1px solid #e6d8c6;color:#6d5b4c;line-height:1.7}#faEd .ed-key span{margin-right:14px;white-space:nowrap}#faEd .ed-key i{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-right:4px;box-sizing:border-box}' +
       '.ed-ghost{position:fixed;z-index:99999;pointer-events:none;background:#ff9800;color:#fff;font-weight:700;padding:5px 10px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.3)}' +
       '@media (max-width:760px){#faEd .ed-body{flex-direction:column}#faEd .ed-side{width:auto;max-width:none;border-left:0;border-top:1px solid #e6d8c6;max-height:46vh}#faEd .ed-st{display:none}}';
     document.head.appendChild(css);
@@ -506,7 +506,7 @@
     var by = {};
     SEATS.forEach(function (s) {
       if (!s.num) return;
-      by[key(s)] = { floor: s.floor, num: seatNum(s.num), name: realName(s), proj: realName(s) ? s.proj || '' : '', tags: realName(s) ? (s.tags || []).slice() : [], note: realName(s) ? s.note || '' : '' };
+      by[key(s)] = { floor: s.floor, num: seatNum(s.num), name: realName(s), proj: realName(s) ? s.proj || '' : '', team: realName(s) ? s.team || '' : '', tags: realName(s) ? (s.tags || []).slice() : [], note: realName(s) ? s.note || '' : '' };
     });
     (F.unmatched || []).forEach(function (r) { var k = r.floor + '/' + seatNum(r.num); if (!by[k]) by[k] = r; });
     return by;
@@ -526,7 +526,7 @@
       toast('⚠️ ' + e.message); return false;
     } finally { saving = false; }
   }
-  var blank = function (r) { r.name = ''; r.proj = ''; r.tags = []; r.note = ''; };
+  var blank = function (r) { r.name = ''; r.proj = ''; r.team = ''; r.tags = []; r.note = ''; };
 
   /* ✏️ edit one seat: name, project, tags, note; or empty it */
   F.edit = function (s) {
@@ -588,9 +588,9 @@
     if (!confirm(q)) return;
     F.picking = null; banner(null);
     await save(function (by) {
-      var x = by[key(from)], y = by[key(to)], tmp = { name: x.name, proj: x.proj, tags: x.tags, note: x.note };
-      x.name = y.name; x.proj = y.proj; x.tags = y.tags; x.note = y.note;
-      y.name = tmp.name; y.proj = tmp.proj; y.tags = tmp.tags; y.note = tmp.note;
+      var x = by[key(from)], y = by[key(to)], tmp = { name: x.name, proj: x.proj, team: x.team, tags: x.tags, note: x.note };
+      x.name = y.name; x.proj = y.proj; x.team = y.team; x.tags = y.tags; x.note = y.note;
+      y.name = tmp.name; y.proj = tmp.proj; y.team = tmp.team; y.tags = tmp.tags; y.note = tmp.note;
     }, b ? t('🔀 Đã đổi chỗ ' + a + ' ↔ ' + b, '🔀 Swapped ' + a + ' ↔ ' + b) : t('🔀 ' + a + ' đã chuyển sang ghế ' + to.num, '🔀 ' + a + ' moved to seat ' + to.num));
   };
 
@@ -602,6 +602,56 @@
   var ED = { floor: null, sel: null, zoom: innerWidth < 760 ? 2.4 : 1, q: '', moving: null };
   var floorsWithSeats = function () { return (typeof FLOOR_ORDER !== 'undefined' ? FLOOR_ORDER : Object.keys(FLOORS)).filter(function (f) { return SEATS.some(function (s) { return s.floor === f && s.num; }); }); };
   var shortN = function (n) { var p = n.split(' '); return p.length > 1 ? p.slice(-2).join(' ') : n; };
+  /** one seat on a plan (editor and print, owner 12/2026: "khó đọc quá, to rõ ràng hơn, in a3 đọc đc"): a big numbered dot,
+      the name below on two lines (middle name, given name) in bold with a white halo, so nothing runs into the next seat */
+  // how much room a seat's name has: as wide as the gap to the next seat in its row; below the dot, or above it when the
+  // seat below is too close for the lines
+  var gapX = function (s) { var g = 40; SEATS.forEach(function (o) { if (o !== s && o.num && o.floor === s.floor && Math.abs(o.y - s.y) < 4) g = Math.min(g, Math.abs(o.x - s.x)); }); return g; };
+  var gapDown = function (s) { var g = 99; SEATS.forEach(function (o) { if (o !== s && o.num && o.floor === s.floor && Math.abs(o.x - s.x) < 8 && o.y > s.y) g = Math.min(g, o.y - s.y); }); return g; };
+  var nameLines = function (n, max) {
+    var out = [], cur = '';
+    String(n || '').split(' ').filter(Boolean).forEach(function (w) { if (cur && (cur + ' ' + w).length > max) { out.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w; });
+    if (cur) out.push(cur); return out;
+  };
+  // the full name, with its accents (owner 12/2026: "thống nhất là tên có dấu đầy đủ họ tên"), never running into the next seat
+  function seatMark(s, n, fill, r) {
+    var L = nameLines(n, Math.max(6, Math.floor((gapX(s) - 1.5) / 2.45)));
+    var up = 10.2 + 4.2 * (L.length - 1) + 8 > gapDown(s), y0 = up ? s.y - 7.4 - 4.2 * (L.length - 1) : s.y + 10.2;
+    return '<circle cx="' + s.x + '" cy="' + s.y + '" r="' + r + '" fill="' + fill + '" stroke="#fff" stroke-width="1"/>' +
+      '<text x="' + s.x + '" y="' + (s.y + 1.9) + '" class="n">' + esc(s.num) + '</text>' +
+      L.map(function (l, i) { return '<text x="' + s.x + '" y="' + (y0 + 4.2 * i) + '" class="nm">' + esc(l) + '</text>'; }).join('');
+  }
+  // a name typed without its accents (only Latin letters, no ă â đ ê ô ơ ư or tone marks): to fix in the editor
+  var noAccent = function (n) { return !!n && /[a-z]/i.test(n) && n.normalize('NFD') === n && !/[đĐ]/.test(n); };
+  /* 🎨 one colour per team, with a key (owner, 12/2026: "đây là thông tin về team, tôi muốn mỗi team 1 màu và có chú thích").
+     A seat's team: its own (set in the editor) or, if none, the YEP 2026 list by name (finder-teams.js). */
+  var TEAM_LIST = [['Archi', t('Archi · Kiến trúc', 'Archi · Architecture'), '#1976d2'], ['C&S', t('C&S · Kết cấu', 'C&S · Structure'), '#2e7d32'],
+    ['M&E', t('M&E · Cơ điện', 'M&E · MEP'), '#ef6c00'], ['Prefab', 'Prefab', '#8e24aa'], ['BIM Developer', 'BIM Developer', '#00897b'],
+    ['Web Developer', 'Web Developer', '#795548'], ['Support', t('Support · HR, Tài chính, Helpdesk', 'Support · HR, Finance, Helpdesk'), '#d81b60']];
+  var TEAM_OTHER = '#607d8b', SEAT_EMPTY = '#bdbdbd';
+  var YEP = null;
+  var yepOf = function (n) {
+    if (!YEP) { YEP = {}; (window.FINDER_TEAMS || []).forEach(function (x) { var k = norm(x[0]), o = YEP[k];
+      if (!o) YEP[k] = { name: x[0], team: x[1] }; else { if (o.name !== x[0]) o.name = ''; if (o.team !== x[1]) o.team = ''; } }); }   // same name twice: keep only what agrees
+    return n ? YEP[norm(n)] || null : null;
+  };
+  var teamOf = function (s) { var n = realName(s); if (!n) return ''; if (s.team) return s.team; var y = yepOf(n); return y ? y.team : ''; };
+  var teamColor = function (tm) { var x = TEAM_LIST.find(function (x) { return x[0] === tm; }); return x ? x[2] : TEAM_OTHER; };
+  var seatColor = function (s) { return realName(s) ? teamColor(teamOf(s)) : SEAT_EMPTY; };
+  // the key: each team with how many people (on these seats), then other / empty
+  function teamKey(seats, tag) {
+    var c = {}, other = 0, empty = 0;
+    seats.forEach(function (s) { if (!realName(s)) return empty++; var tm = teamOf(s); if (TEAM_LIST.some(function (x) { return x[0] === tm; })) c[tm] = (c[tm] || 0) + 1; else other++; });
+    return TEAM_LIST.filter(function (x) { return c[x[0]]; }).map(function (x) { return '<' + tag + '><i style="background:' + x[2] + '"></i>' + esc(x[1]) + ' <b>' + c[x[0]] + '</b></' + tag + '>'; }).join('') +
+      (other ? '<' + tag + '><i style="background:' + TEAM_OTHER + '"></i>' + t('Khác / chưa có team', 'Other / no team') + ' <b>' + other + '</b></' + tag + '>' : '') +
+      (empty ? '<' + tag + '><i style="background:' + SEAT_EMPTY + '"></i>' + t('Ghế trống', 'Empty seat') + ' <b>' + empty + '</b></' + tag + '>' : '');
+  }
+  // seats whose name (accents) or team differs from the YEP list: what 📥 would change
+  var yepTodo = function () {
+    var out = []; SEATS.forEach(function (s) { var n = realName(s); if (!s.num || !n) return; var y = yepOf(n); if (!y) return;
+      var name = y.name || n, team = s.team || y.team; if (name !== n || team !== (s.team || '')) out.push({ s: s, name: name, team: team }); });
+    return out;
+  };
   var seatOf = function (k) { return SEATS.find(function (s) { return s.num && key(s) === k; }); };
   async function openAdmin() {
     var st = {}; try { st = await api('GET', '/api/admin/roster'); } catch (e) { if (e.status === 403) { adminOff(); adminLogin(); return; } }
@@ -628,36 +678,45 @@
     var bw = Math.min(F0.x0 + F0.w, Math.max.apply(0, xs) + 24) - bx, bh = Math.min(F0.y0 + F0.h, Math.max.apply(0, ys) + 24) - by;
     var marks = seats.map(function (s) {
       var n = realName(s), k = key(s), sel = ED.sel === k, h = hit(s), mv = ED.moving === k;
-      var c = mv ? '#ff9800' : sel ? '#e53935' : n ? '#1565c0' : '#b0b0b0';
-      return '<g class="es" data-k="' + esc(k) + '">' + (h ? '<circle cx="' + s.x + '" cy="' + s.y + '" r="9.5" fill="#ffd54f" opacity=".85"/>' : '') +
-        '<circle cx="' + s.x + '" cy="' + s.y + '" r="' + (sel || mv ? 6.4 : 5.2) + '" fill="' + c + '" stroke="#fff" stroke-width=".9"/>' +
-        '<text x="' + s.x + '" y="' + (s.y + 1.5) + '" class="n">' + esc(s.num) + '</text>' +
-        (n ? '<text x="' + s.x + '" y="' + (s.y + 10.2) + '" class="nm">' + esc(shortN(n)) + '</text>' : '') + '</g>';
+      return '<g class="es" data-k="' + esc(k) + '">' + (h ? '<circle cx="' + s.x + '" cy="' + s.y + '" r="10" fill="#ffd54f" opacity=".85"/>' : '') +
+        (sel || mv ? '<circle cx="' + s.x + '" cy="' + s.y + '" r="8.6" fill="none" stroke="' + (mv ? '#ff9800' : '#e53935') + '" stroke-width="2.2"/>' : '') +
+        seatMark(s, n, seatColor(s), 5.8) + '</g>';
     }).join('');
     var tabs = fl.map(function (f) {
       var c = SEATS.filter(function (s) { return s.floor === f && s.num; }), p = c.filter(function (s) { return realName(s); }).length;
       return '<button class="btn' + (f === ED.floor ? ' primary' : '') + '" data-f="' + esc(f) + '">' + esc(FLOORS[f].name) + ' <small>' + p + '/' + c.length + '</small></button>';
     }).join('');
-    var found = q ? all.filter(hit).slice(0, 30) : [];
+    var bare = all.filter(function (s) { return noAccent(realName(s)); });
+    var found = ED.bare ? bare : q ? all.filter(hit).slice(0, 30) : [];
     o.innerHTML =
       '<div class="ed-top"><b class="ed-t">⚙️ ' + t('Sắp xếp chỗ ngồi', 'Arrange the seating') + '</b>' +
         '<span class="ed-st">👥 ' + people + ' · 🪑 ' + (all.length - people) + ' ' + t('trống', 'empty') + ' · ' + t('lưu', 'saved') + ': ' + esc(when(ED.changedAt)) + '</span>' +
         '<input id="edQ" type="search" placeholder="🔎 ' + t('Tìm tên, dự án, số ghế…', 'Find a name, project, seat…') + '" value="' + esc(ED.q) + '">' +
+        (yepTodo().length ? '<button class="btn primary" id="edYep">📥 ' + t('Tên có dấu + team cho ' + yepTodo().length + ' người', 'Accents + team for ' + yepTodo().length + ' people') + '</button>' : '') +
+        (bare.length || ED.bare ? '<button class="btn' + (ED.bare ? ' primary' : '') + '" id="edBare" title="' + t('Sơ đồ ghi đầy đủ họ tên có dấu', 'The plan uses full names with accents') + '">⚠️ ' + bare.length + ' ' + t('tên chưa có dấu', 'names without accents') + '</button>' : '') +
         '<span class="ed-sp"></span><button class="btn" id="edPrint">🖨 ' + t('In sơ đồ', 'Print') + '</button>' +
         '<button class="btn" id="edOut">🚪 ' + t('Thoát admin', 'Sign out of admin') + '</button><button class="btn primary" id="edClose">✕ ' + t('Đóng', 'Close') + '</button></div>' +
       '<div class="ed-tabs">' + tabs + '<span class="ed-sp"></span><button class="btn" id="edZo">−</button><button class="btn" id="edZi">+</button></div>' +
       (ED.moving ? '<div class="ed-mv">🔀 ' + t('Bấm ghế mới cho <b>' + esc(realName(seatOf(ED.moving)) || '') + '</b> (có thể đổi tầng). Ghế có người → hai người đổi chỗ.', 'Click the new seat for <b>' + esc(realName(seatOf(ED.moving)) || '') + '</b> (other floors too). A taken seat → the two swap.') + ' <button class="btn" id="edMvNo">' + t('Huỷ', 'Cancel') + '</button></div>' : '') +
       '<div class="ed-body"><div class="ed-map" id="edMap"><svg id="edSvg" viewBox="' + bx + ' ' + by + ' ' + bw + ' ' + bh + '" style="width:' + (100 * ED.zoom) + '%" xmlns="http://www.w3.org/2000/svg">' +
-        (img ? '<image href="' + img + '" x="' + F0.x0 + '" y="' + F0.y0 + '" width="' + F0.w + '" height="' + F0.h + '" opacity=".5"/>' : '') + marks + '</svg></div>' +
+        (img ? '<image href="' + img + '" x="' + F0.x0 + '" y="' + F0.y0 + '" width="' + F0.w + '" height="' + F0.h + '" opacity=".38"/>' : '') + marks + '</svg></div>' +
       '<div class="ed-side" id="edSide">' + edSide(found) + '</div></div>' +
-      '<div class="ed-key"><i style="background:#1565c0"></i>' + t('Có người', 'Taken') + '<i style="background:#b0b0b0"></i>' + t('Trống', 'Empty') + '<i style="background:#e53935"></i>' + t('Đang chọn', 'Selected') +
-        ' · ' + t('Bấm ghế để điền / sửa / xoá · kéo một người sang ghế khác để đổi chỗ', 'Click a seat to fill / edit / remove · drag a person onto another seat to move') + '</div>';
+      '<div class="ed-key">' + teamKey(seats, 'span') + '<span><i style="background:#fff;border:2px solid #e53935"></i>' + t('Đang chọn', 'Selected') + '</span>' +
+        '<br>' + t('Bấm ghế để điền / sửa / xoá · kéo một người sang ghế khác để đổi chỗ', 'Click a seat to fill / edit / remove · drag a person onto another seat to move') + '</div>';
     var $ = function (s) { return o.querySelector(s); };
     $('#edClose').onclick = closeEd; $('#edOut').onclick = function () { closeEd(); adminOff(); };
     $('#edPrint').onclick = printPlan;
     $('#edZi').onclick = function () { ED.zoom = Math.min(4, ED.zoom * 1.4); edDraw(); };
     $('#edZo').onclick = function () { ED.zoom = Math.max(1, ED.zoom / 1.4); edDraw(); };
     o.querySelectorAll('.ed-tabs [data-f]').forEach(function (b) { b.onclick = function () { ED.floor = b.dataset.f; edDraw(); }; });
+    var yb = $('#edYep'); if (yb) yb.onclick = async function () {
+      var list = yepTodo(); if (!list.length) return;
+      if (!confirm(t('Cập nhật ' + list.length + ' người theo danh sách team (YEP 2026): đầy đủ họ tên có dấu + team?\nVí dụ: ', 'Update ' + list.length + ' people from the team list (YEP 2026): full names with accents + team?\nFor example: ') +
+        list.slice(0, 4).map(function (x) { return realName(x.s) + ' → ' + x.name + ' (' + x.team + ')'; }).join(', '))) return;
+      if (await save(function (by) { list.forEach(function (x) { var r = by[key(x.s)]; if (!r) return; r.name = x.name; if (x.team) r.team = x.team; }); },
+        t('✅ Đã cập nhật ' + list.length + ' người: tên có dấu + team', '✅ ' + list.length + ' people updated: names with accents + team'))) edAfter();
+    };
+    var bb = $('#edBare'); if (bb) bb.onclick = function () { ED.bare = !ED.bare; edDraw(); };
     var mvNo = $('#edMvNo'); if (mvNo) mvNo.onclick = function () { ED.moving = null; edDraw(); };
     var qi = $('#edQ'); qi.oninput = function () { ED.q = qi.value; var p = qi.selectionStart; edDraw(); var n = document.getElementById('edQ'); n.focus(); try { n.setSelectionRange(p, p); } catch (e) {} };
     o.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { var s = seatOf(b.dataset.go); if (!s) return; ED.floor = s.floor; ED.sel = b.dataset.go; edDraw(); }; });
@@ -666,7 +725,7 @@
     edDrag(o);
   }
   function edSide(found) {
-    if (found.length) return (ED.sel ? edForm() + '<hr>' : '') + '<div class="ed-h">' + t('Kết quả tìm', 'Found') + ' (' + found.length + ')</div>' + found.map(function (s) {
+    if (found.length) return (ED.sel ? edForm() + '<hr>' : '') + '<div class="ed-h">' + (ED.bare ? t('Tên chưa có dấu: bấm để sửa thành đầy đủ họ tên có dấu', 'Names without accents: click to fix') : t('Kết quả tìm', 'Found')) + ' (' + found.length + ')</div>' + found.map(function (s) {
       var n = realName(s); return '<button class="ed-row" data-go="' + esc(key(s)) + '"><b>' + esc(s.num) + '</b> ' + (n ? esc(n) : '<i>' + t('trống', 'empty') + '</i>') + '<small>' + esc(flName(s.floor)) + (s.proj && n ? ' · ' + esc(s.proj) : '') + '</small></button>';
     }).join('');
     if (ED.sel) return edForm();
@@ -681,10 +740,14 @@
   function edForm() {
     var s = seatOf(ED.sel); if (!s) { ED.sel = null; return ''; }
     var n = realName(s), tg = n ? s.tags || [] : [];
-    var names = {}; SEATS.forEach(function (x) { var m = realName(x); if (m) names[m] = 1; }); (F.unmatched || []).forEach(function (r) { if (r.name) names[r.name] = 1; });
+    var names = {}; SEATS.forEach(function (x) { var m = realName(x); if (m) names[m] = 1; }); (F.unmatched || []).forEach(function (r) { if (r.name) names[r.name] = 1; }); (window.FINDER_TEAMS || []).forEach(function (x) { names[x[0]] = 1; });
     return '<div class="ed-h">' + t('Ghế', 'Seat') + ' <b style="font-size:20px">' + esc(s.num) + '</b> · ' + esc(flName(s.floor)) + (n ? '' : ' · <i>' + t('trống', 'empty') + '</i>') + '</div>' +
-      '<label class="fa-l">' + t('Họ và tên', 'Full name') + '<input type="text" id="efName" list="efNames" maxlength="80" value="' + esc(n) + '" placeholder="' + t('Gõ tên để điền người vào ghế', 'Type a name to fill the seat') + '"></label>' +
+      '<label class="fa-l">' + t('Họ và tên', 'Full name') + '<input type="text" id="efName" list="efNames" maxlength="80" value="' + esc(n) + '" placeholder="' + t('Đầy đủ họ tên có dấu, vd. Nguyễn Văn An', 'Full name with accents') + '"></label>' +
+      (noAccent(n) ? '<div style="font-size:12px;color:#b26a00;margin-top:3px">⚠️ ' + t('Tên chưa có dấu: sửa thành đầy đủ họ tên có dấu rồi 💾 Lưu.', 'No accents yet: type the full name with accents, then 💾 Save.') + '</div>' : '') +
       '<datalist id="efNames">' + Object.keys(names).sort().map(function (m) { return '<option value="' + esc(m) + '">'; }).join('') + '</datalist>' +
+      '<label class="fa-l">Team<select id="efTeam">' + (function () { var cur = n ? teamOf(s) : '';
+        return '<option value="">' + t('— chưa có team —', '— no team —') + '</option>' + TEAM_LIST.map(function (x) { return '<option value="' + esc(x[0]) + '"' + (x[0] === cur ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') +
+          (cur && !TEAM_LIST.some(function (x) { return x[0] === cur; }) ? '<option selected value="' + esc(cur) + '">' + esc(cur) + '</option>' : ''); })() + '</select></label>' +
       '<label class="fa-l">' + t('Dự án / vai trò', 'Project / role') + '<input type="text" id="efProj" maxlength="60" value="' + esc(n ? s.proj || '' : '') + '"></label>' +
       '<label class="fa-l">' + t('Ghi chú', 'Note') + '<input type="text" id="efNote" maxlength="200" value="' + esc(n ? s.note || '' : '') + '"></label>' +
       '<div class="fa-row">' + TAGS.map(function (x) { return '<label class="fa-tag"><input type="checkbox" value="' + x[0] + '"' + (tg.indexOf(x[0]) >= 0 ? ' checked' : '') + '> ' + x[1] + '</label>'; }).join('') + '</div>' +
@@ -712,15 +775,17 @@
         if (confirm(t(name + ' đang ngồi ghế ' + other.num + ' · ' + flName(other.floor) + '.\nOK = chuyển sang ghế này (ghế cũ để trống). Huỷ = không lưu.', name + ' sits at seat ' + other.num + ' · ' + flName(other.floor) + '.\nOK = move here (the old seat becomes empty). Cancel = do not save.'))) mvOther = true; else return;
       }
       var tags = [].slice.call(o.querySelectorAll('.fa-tag input:checked')).map(function (c) { return c.value; });
-      var proj = $('#efProj').value.trim(), note = $('#efNote').value.trim();
+      var proj = $('#efProj').value.trim(), note = $('#efNote').value.trim(), team = $('#efTeam').value;
       var done = await save(function (by) {
         var r = by[key(s)]; if (!name) return blank(r);
-        if (mvOther) { var q = by[key(other)]; if (!proj) proj = q.proj; if (!note) note = q.note; if (!tags.length) tags = (q.tags || []).slice(); blank(q); }
-        r.name = name; r.proj = proj; r.tags = tags; r.note = note;
+        if (mvOther) { var q = by[key(other)]; if (!proj) proj = q.proj; if (!note) note = q.note; if (!team) team = q.team; if (!tags.length) tags = (q.tags || []).slice(); blank(q); }
+        if (!team) { var y = yepOf(name); if (y) team = y.team; }
+        r.name = name; r.proj = proj; r.team = team; r.tags = tags; r.note = note;
       }, t('💾 Đã lưu ghế ' + s.num, '💾 Seat ' + s.num + ' saved'));
       if (done) edAfter();
     };
     $('#efOk').onclick = ok;
+    nm.addEventListener('change', function () { var y = yepOf(nm.value.trim()); var sel = $('#efTeam'); if (y && y.team && !sel.value) sel.value = y.team; });
     o.querySelectorAll('#edSide input[type=text]').forEach(function (i) { i.onkeydown = function (e) { if (e.key === 'Enter') ok(); }; });
     if (!n && innerWidth >= 760) setTimeout(function () { nm.focus({ preventScroll: true }); }, 30);
   }
@@ -731,9 +796,9 @@
     if (b && !confirm(t('Đổi chỗ ' + a + ' (ghế ' + from.num + ') ↔ ' + b + ' (ghế ' + to.num + ')?', 'Swap ' + a + ' (seat ' + from.num + ') ↔ ' + b + ' (seat ' + to.num + ')?'))) return;
     ED.moving = null;
     var ok = await save(function (by) {
-      var x = by[key(from)], y = by[key(to)], tmp = { name: x.name, proj: x.proj, tags: x.tags, note: x.note };
-      x.name = y.name; x.proj = y.proj; x.tags = y.tags; x.note = y.note;
-      y.name = tmp.name; y.proj = tmp.proj; y.tags = tmp.tags; y.note = tmp.note;
+      var x = by[key(from)], y = by[key(to)], tmp = { name: x.name, proj: x.proj, team: x.team, tags: x.tags, note: x.note };
+      x.name = y.name; x.proj = y.proj; x.team = y.team; x.tags = y.tags; x.note = y.note;
+      y.name = tmp.name; y.proj = tmp.proj; y.team = tmp.team; y.tags = tmp.tags; y.note = tmp.note;
     }, b ? t('🔀 Đã đổi chỗ ' + a + ' ↔ ' + b, '🔀 Swapped ' + a + ' ↔ ' + b) : t('🔀 ' + a + ' → ghế ' + to.num, '🔀 ' + a + ' → seat ' + to.num));
     ED.sel = toK; if (ok) edAfter(); else edDraw();
   }
@@ -774,10 +839,7 @@
         .sort(function (a, b) { return (+a.num || 1e9) - (+b.num || 1e9) || String(a.num).localeCompare(String(b.num)); });
       var img = ''; try { img = F0.map.toDataURL('image/jpeg', 0.85); } catch (e) {}
       var marks = seats.map(function (s) {
-        var n = realName(s), c = n ? '#1565c0' : '#9e9e9e';
-        return '<g><circle cx="' + s.x + '" cy="' + s.y + '" r="4.2" fill="' + c + '" stroke="#fff" stroke-width=".8"/>' +
-          '<text x="' + s.x + '" y="' + (s.y + 1.3) + '" class="n">' + esc(s.num) + '</text>' +
-          (n ? '<text x="' + s.x + '" y="' + (s.y + 8.6) + '" class="nm">' + esc(given(n)) + '</text>' : '') + '</g>';
+        return '<g>' + seatMark(s, realName(s), seatColor(s), 5.8) + '</g>';
       }).join('');
       var n1 = seats.filter(function (s) { return realName(s); }).length;
       // only the part of the floor with seats (bigger on paper), a little room around
@@ -785,26 +847,26 @@
       var bx = Math.max(F0.x0, Math.min.apply(0, xs) - 24), by = Math.max(F0.y0, Math.min.apply(0, ys) - 24);
       var vb = bx + ' ' + by + ' ' + (Math.min(F0.x0 + F0.w, Math.max.apply(0, xs) + 24) - bx) + ' ' + (Math.min(F0.y0 + F0.h, Math.max.apply(0, ys) + 24) - by);
       var third = Math.ceil(seats.length / 3), cols = [seats.slice(0, third), seats.slice(third, 2 * third), seats.slice(2 * third)];
-      return '<section><h2>' + esc(F0.name) + ' <small>· ' + n1 + t(' người · ', ' people · ') + (seats.length - n1) + t(' ghế trống', ' empty') + '</small></h2>' +
+      return '<section><h2>' + esc(F0.name) + ' <small>· ' + n1 + t(' người · ', ' people · ') + (seats.length - n1) + t(' ghế trống', ' empty') + '</small></h2>' + '<div class="key">' + teamKey(seats, 'span') + '</div>' +
         '<div class="map"><svg viewBox="' + vb + '" xmlns="http://www.w3.org/2000/svg">' +
-        (img ? '<image href="' + img + '" x="' + F0.x0 + '" y="' + F0.y0 + '" width="' + F0.w + '" height="' + F0.h + '" opacity=".55"/>' : '') + marks + '</svg></div>' +
+        (img ? '<image href="' + img + '" x="' + F0.x0 + '" y="' + F0.y0 + '" width="' + F0.w + '" height="' + F0.h + '" opacity=".35"/>' : '') + marks + '</svg></div>' +
         '<div class="cols">' + cols.map(function (c) {
-          return '<table><thead><tr><th>' + t('Ghế', 'Seat') + '</th><th>' + t('Họ và tên', 'Name') + '</th><th>' + t('Dự án', 'Project') + '</th></tr></thead><tbody>' +
-            c.map(function (s) { var n = realName(s); return '<tr' + (n ? '' : ' class="e"') + '><td>' + esc(s.num) + '</td><td>' + (n ? esc(n) : t('— trống —', '— empty —')) + '</td><td>' + esc(n ? s.proj : '') + '</td></tr>'; }).join('') +
+          return '<table><thead><tr><th>' + t('Ghế', 'Seat') + '</th><th>' + t('Họ và tên', 'Name') + '</th><th>Team</th><th>' + t('Dự án', 'Project') + '</th></tr></thead><tbody>' +
+            c.map(function (s) { var n = realName(s); return '<tr' + (n ? '' : ' class="e"') + '><td>' + esc(s.num) + '</td><td>' + (n ? esc(n) : t('— trống —', '— empty —')) + '</td><td>' + (n ? '<i style="background:' + seatColor(s) + '"></i>' + esc(teamOf(s)) : '') + '</td><td>' + esc(n ? s.proj : '') + '</td></tr>'; }).join('') +
             '</tbody></table>';
         }).join('') + '</div></section>';
     }).join('');
     w.document.write('<!DOCTYPE html><html lang="' + (VI ? 'vi' : 'en') + '"><head><meta charset="utf-8"><title>' + t('Sơ đồ chỗ ngồi', 'Seating plan') + ' · WHVN Smap · ' + day + '</title><style>' +
       'body{font-family:"Be Vietnam Pro",Arial,sans-serif;margin:18px;color:#222}h1{font-size:20px;margin:0 0 2px}h1 b{color:#e53935}.sub{color:#666;font-size:12px;margin-bottom:10px}' +
       'section{page-break-after:always;margin-bottom:24px}section:last-child{page-break-after:auto}h2{font-size:17px;margin:6px 0}h2 small{font-weight:400;color:#666;font-size:12px}' +
-      '.map{border:1px solid #ccc;border-radius:6px;overflow:hidden}.map svg{width:100%;height:auto;display:block;background:#f4f1ec}' +
-      'text.n{font:700 3.6px Arial;fill:#fff;text-anchor:middle}text.nm{font:600 3.3px Arial;fill:#111;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:1.1px}' +
-      '.cols{display:flex;gap:10px;align-items:flex-start;margin-top:10px;break-before:page}table{border-collapse:collapse;flex:1;font-size:10.5px}th,td{border:1px solid #ddd;padding:2px 5px;text-align:left}td:first-child{font-weight:700;width:28px}th{background:#f3ede4}tr.e td{color:#999}' +
-      '.key{font-size:12px;margin:6px 0}.key i{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;margin:0 4px 0 10px}' +
-      '.bar{margin-bottom:10px}.bar button{font:inherit;padding:8px 14px;border-radius:10px;border:0;background:#1565c0;color:#fff;cursor:pointer}@page{size:A4 landscape;margin:8mm}@media print{.bar{display:none}body{margin:0}}' +
-      '</style></head><body><div class="bar"><button onclick="print()">🖨 ' + t('In / Lưu PDF', 'Print / Save as PDF') + '</button></div>' +
+      '.map{border:1px solid #ccc;border-radius:6px;overflow:hidden}.map svg{width:100%;height:auto;max-height:252mm;display:block;background:#fbf8f3}' +
+      'text.n{font:700 5.4px Arial;fill:#fff;text-anchor:middle}text.nm{font:700 4px Arial;fill:#000;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:1.6px;stroke-linejoin:round}' +
+      '.cols{display:flex;gap:12px;align-items:flex-start;margin-top:10px;break-before:page}table{border-collapse:collapse;flex:1;font-size:13px}th,td{border:1px solid #ddd;padding:2px 5px;text-align:left}td:first-child{font-weight:700;width:28px}th{background:#f3ede4}tr.e td{color:#999}' +
+      '.key{font-size:14px;margin:4px 0 8px;display:flex;flex-wrap:wrap;gap:6px 18px}.key i{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:-1px;margin-right:5px}td i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}' +
+      '.bar{margin-bottom:10px}.bar button{font:inherit;padding:8px 14px;border-radius:10px;border:0;background:#1565c0;color:#fff;cursor:pointer}@page{size:A3 landscape;margin:8mm}section .map{break-after:page}@media print{.bar{display:none}body{margin:0}}' +
+      '</style></head><body><div class="bar"><button onclick="print()">🖨 ' + t('In (A3 ngang) / Lưu PDF', 'Print (A3 landscape) / Save as PDF') + '</button></div>' +
       '<h1>WHVN <b>S</b>map · ' + t('Sơ đồ chỗ ngồi', 'Seating plan') + '</h1><div class="sub">' + t('Toà nhà HAREC, 4A Láng Hạ · cập nhật ', 'HAREC Building, 4A Lang Ha · as of ') + day + '</div>' +
-      '<div class="key"><i style="background:#1565c0"></i>' + t('Có người (số ghế + tên)', 'Taken (seat number + name)') + '<i style="background:#9e9e9e"></i>' + t('Ghế trống', 'Empty seat') + '</div>' +
+
       body + '</body></html>');
     w.document.close();
     setTimeout(function () { try { w.focus(); w.print(); } catch (e) {} }, 700);

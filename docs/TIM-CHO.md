@@ -45,7 +45,10 @@ Không có file Excel / OneDrive nào để giữ (chủ repo, 12/2026: "tôi ko
 
 1. Đặt biến `ADMIN_KEY` trên Vercel (một lần, xem `docs/DEPLOY.md`). Đây là **mật khẩu admin**.
 2. Mở app → ở màn hình đăng nhập bấm **🔐 Đăng nhập admin** (dưới nút "Tham quan") → gõ mật khẩu admin.
-3. Vào bản đồ: hàng nút trên cùng có thêm **⚙️ Sơ đồ (admin)**. Bấm vào là mở **trình sắp xếp chỗ**: mặt bằng từng tầng với mọi ghế đánh số (xanh = có người, xám = trống). Bấm một ghế để điền người, sửa tên / dự án / ghi chú / nhãn, 🗑 xoá người, 🔀 chuyển chỗ; hoặc kéo một người thả sang ghế khác (ghế có người thì hai người đổi chỗ). Ô tìm ở trên tìm theo tên, dự án, số ghế. Máy đó nhớ quyền admin; muốn bỏ: **⚙️ Sơ đồ → 🚪 Thoát admin**.
+3. Vào bản đồ: hàng nút trên cùng có thêm **⚙️ Sơ đồ (admin)**. Bấm vào là mở **trình sắp xếp chỗ**: mặt bằng từng tầng với mọi ghế đánh số (xanh = có người, xám = trống). Bấm một ghế để điền người, sửa tên / dự án / ghi chú / nhãn, 🗑 xoá người, 🔀 chuyển chỗ; hoặc kéo một người thả sang ghế khác (ghế có người thì hai người đổi chỗ). Ô tìm ở trên tìm theo tên, dự án, số ghế.
+   - **Mỗi team một màu** (Archi, C&S, M&E, Prefab, BIM Developer, Web Developer, Support), chú thích ở dưới có số người mỗi team. Team lấy từ danh sách YEP 2026; sửa được trong form (ô Team).
+   - Nút **📥 Tên có dấu + team cho N người**: bấm một lần để chép đầy đủ họ tên có dấu và team từ danh sách vào sơ đồ. Nút **⚠️ tên chưa có dấu** liệt kê những tên còn lại cần gõ lại.
+   - **🖨 In sơ đồ**: khổ A3 ngang, mỗi tầng một trang mặt bằng (số ghế to, họ tên đầy đủ, màu team, chú thích) rồi trang danh sách (ghế, họ tên, team, dự án). Máy đó nhớ quyền admin; muốn bỏ: **⚙️ Sơ đồ → 🚪 Thoát admin**.
 
 **Admin theo tên:** **Pham Xuan Va** là admin sẵn: chỉ cần đăng nhập nhân vật của mình bằng mật khẩu của mình là có
 **⚙️ Sơ đồ (admin)**, không cần mật khẩu admin. Thêm người: biến `ADMIN_NAMES` trên Vercel (ví dụ `Nguyen Van A, Tran Thi B`), Redeploy.
