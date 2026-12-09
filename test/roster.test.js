@@ -81,6 +81,7 @@ test('finder pages are up to date (npm run build) and keep the game hooks', () =
   assert.match(fj, /var TEAM_LIST = /); assert.match(fj, /function teamKey/); assert.match(fj, /tên có dấu/);   // team colours + key, full names with accents
   global.window = {}; new Function('window', fs.readFileSync(new URL('../public/finder-teams.js', import.meta.url), 'utf8'))(global.window);
   assert.ok(global.window.FINDER_TEAMS.length > 100 && global.window.FINDER_TEAMS.every(x => x.length === 2));   // name + team only
+  assert.match(fj, /function exportXlsx/); assert.match(fj, /function zipStore/);   // 📊 export to Excel
   assert.match(fj, /xv_remember/); assert.match(fj, /id="lgRem"/);   // remember me on this device
   assert.match(fj, /🔐 Admin/); assert.match(fj, /name: me, password: inp.value/);   // already signed in: 🔐 Admin in the top bar asks the own password
   assert.ok(!/bản vẽ gốc|original plan/i.test(fj.replace(/\/\*[\s\S]*?\*\//g, '')));

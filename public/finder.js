@@ -677,10 +677,10 @@
   var noAccent = function (n) { return !!n && /[a-z]/i.test(n) && n.normalize('NFD') === n && !/[đĐ]/.test(n); };
   /* 🎨 one colour per team, with a key (owner, 12/2026: "đây là thông tin về team, tôi muốn mỗi team 1 màu và có chú thích").
      A seat's team: its own (set in the editor) or, if none, the YEP 2026 list by name (finder-teams.js). */
-  var TEAM_LIST = [['Archi', t('Archi · Kiến trúc', 'Archi · Architecture'), '#1976d2'], ['C&S', t('C&S · Kết cấu', 'C&S · Structure'), '#2e7d32'],
-    ['M&E', t('M&E · Cơ điện', 'M&E · MEP'), '#ef6c00'], ['Prefab', 'Prefab', '#8e24aa'], ['BIM Developer', 'BIM Developer', '#00897b'],
+  var TEAM_LIST = [['Archi', t('Archi · Kiến trúc', 'Archi · Architecture'), '#ef6c00'], ['C&S', t('C&S · Kết cấu', 'C&S · Structure'), '#424242'],
+    ['M&E', t('M&E · Cơ điện', 'M&E · MEP'), '#1976d2'], ['Prefab', 'Prefab', '#8e24aa'], ['BIM Developer', 'BIM Developer', '#00897b'],
     ['Web Developer', 'Web Developer', '#795548'], ['Support', t('Support · HR, Tài chính, Helpdesk', 'Support · HR, Finance, Helpdesk'), '#d81b60']];
-  var TEAM_OTHER = '#607d8b', SEAT_EMPTY = '#bdbdbd';
+  var TEAM_OTHER = '#7cb342', SEAT_EMPTY = '#bdbdbd';
   var YEP = null;
   var yepOf = function (n) {
     if (!YEP) { YEP = {}; (window.FINDER_TEAMS || []).forEach(function (x) { var k = norm(x[0]), o = YEP[k];
@@ -770,6 +770,7 @@
         (yepTodo().length ? '<button class="btn primary" id="edYep">📥 ' + t('Tên có dấu + team cho ' + yepTodo().length + ' người', 'Accents + team for ' + yepTodo().length + ' people') + '</button>' : '') +
         (bare.length || ED.bare ? '<button class="btn' + (ED.bare ? ' primary' : '') + '" id="edBare" title="' + t('Sơ đồ ghi đầy đủ họ tên có dấu', 'The plan uses full names with accents') + '">⚠️ ' + bare.length + ' ' + t('tên chưa có dấu', 'names without accents') + '</button>' : '') +
         '<span class="ed-sp"></span><button class="btn" id="edPrint">🖨 ' + t('In sơ đồ', 'Print') + '</button>' +
+        '<button class="btn" id="edXls">📊 ' + t('Xuất Excel', 'Export Excel') + '</button>' +
         '<button class="btn" id="edPw">🔑 ' + t('Mật khẩu admin', 'Admin password') + '</button>' +
         '<button class="btn" id="edOut">🚪 ' + t('Thoát admin', 'Sign out of admin') + '</button><button class="btn primary" id="edClose">✕ ' + t('Đóng', 'Close') + '</button></div>' +
       '<div class="ed-tabs">' + tabs + '<span class="ed-sp"></span><button class="btn" id="edZo">−</button><button class="btn" id="edZi">+</button></div>' +
@@ -782,6 +783,7 @@
     var $ = function (s) { return o.querySelector(s); };
     $('#edClose').onclick = closeEd; $('#edOut').onclick = function () { closeEd(); adminOff(); };
     $('#edPrint').onclick = printPlan;
+    $('#edXls').onclick = exportXlsx;
     $('#edPw').onclick = changePw;
     $('#edZi').onclick = function () { ED.zoom = Math.min(4, ED.zoom * 1.4); edDraw(); };
     $('#edZo').onclick = function () { ED.zoom = Math.max(1, ED.zoom / 1.4); edDraw(); };
@@ -810,7 +812,7 @@
       return '<div><b>' + esc(g.date) + '</b>: ' + g.items.slice(0, 5).map(function (i) { return esc(i.name) + ' ' + (i.t === 'new' ? '(+' + esc(i.num) + ')' : i.t === 'move' ? '→ ' + esc(i.num) : '(−)'); }).join(', ') + '</div>';
     }).join('');
     return '<div class="ed-h">' + t('Cách dùng', 'How to') + '</div><div class="ed-help">' +
-      t('• Bấm <b>ghế trống</b> (xám) → gõ tên, dự án → 💾 Lưu.<br>• Bấm <b>ghế có người</b> (xanh) → sửa thông tin, 🗑 Xoá người, hoặc 🔀 Chuyển chỗ.<br>• <b>Kéo</b> một người thả vào ghế khác: chuyển (ghế có người thì đổi chỗ).<br>• Mỗi thay đổi lưu ngay; mọi người thấy sau tối đa 30 giây.',
+      t('• Bấm <b>ghế trống</b> (xám nhạt) → gõ tên, dự án → 💾 Lưu.<br>• Bấm <b>ghế có người</b> (màu theo team) → sửa thông tin, 🗑 Xoá người, hoặc 🔀 Chuyển chỗ.<br>• <b>Kéo</b> một người thả vào ghế khác: chuyển (ghế có người thì đổi chỗ).<br>• Mỗi thay đổi lưu ngay; mọi người thấy sau tối đa 30 giây.',
         '• Click an <b>empty seat</b> (grey) → type the name, project → 💾 Save.<br>• Click a <b>taken seat</b> (blue) → edit, 🗑 Remove, or 🔀 Move.<br>• <b>Drag</b> a person onto another seat: move (a taken seat swaps).<br>• Every change is saved at once; everyone sees it within 30 s.') + '</div>' +
       (news ? '<div class="ed-h">' + t('Thay đổi gần đây', 'Recent changes') + '</div><div class="ed-help">' + news + '</div>' : '');
   }
@@ -903,6 +905,74 @@
       if (ED.moving) { if (d.k !== ED.moving) edMove(ED.moving, d.k); return; }
       ED.sel = d.k; edDraw();
     };
+  }
+
+
+  /* 📊 export the seating to Excel (owner, 12/2026: "thêm cho tôi lựa chọn xuất excel"): a real .xlsx made in the page (no library,
+     no server, nothing read back: the app stays the only source). Sheet 1: every numbered seat (floor, seat, full name, team,
+     project, note, tags), header frozen with a filter; sheet 2: people per team and floor. */
+  function exportXlsx() {
+    var X = function (v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ''); };
+    var col = function (i) { var s = ''; i++; while (i) { var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = (i - m - 1) / 26; } return s; };
+    var sheet = function (rows, widths) {
+      var xml = rows.map(function (r, ri) {
+        return '<row r="' + (ri + 1) + '">' + r.map(function (v, ci) {
+          var ref = col(ci) + (ri + 1), st = ri === 0 ? ' s="1"' : '';
+          return typeof v === 'number' ? '<c r="' + ref + '"' + st + '><v>' + v + '</v></c>' : '<c r="' + ref + '" t="inlineStr"' + st + '><is><t xml:space="preserve">' + X(v) + '</t></is></c>';
+        }).join('') + '</row>';
+      }).join('');
+      return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+        '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+        '<cols>' + widths.map(function (w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join('') + '</cols>' +
+        '<sheetData>' + xml + '</sheetData><autoFilter ref="A1:' + col(widths.length - 1) + rows.length + '"/></worksheet>';
+    };
+    var tagName = {}; TAGS.forEach(function (x) { tagName[x[0]] = x[1]; });
+    var order = floorsWithSeats();
+    var seats = SEATS.filter(function (s) { return s.num; }).sort(function (a, b) {
+      return order.indexOf(a.floor) - order.indexOf(b.floor) || (+a.num || 1e9) - (+b.num || 1e9) || String(a.num).localeCompare(String(b.num)); });
+    var r1 = [[t('Tầng', 'Floor'), t('Ghế', 'Seat'), t('Họ và tên', 'Full name'), 'Team', t('Dự án / vai trò', 'Project / role'), t('Ghi chú', 'Note'), t('Nhãn', 'Tags'), t('Trạng thái', 'Status')]];
+    seats.forEach(function (s) {
+      var n = realName(s);
+      r1.push([flName(s.floor), /^\d+$/.test(String(s.num)) ? +s.num : String(s.num), n, n ? teamOf(s) : '', n ? s.proj || '' : '', n ? s.note || '' : '',
+        n ? (s.tags || []).map(function (k) { return tagName[k] || k; }).join(', ') : '', n ? t('Có người', 'Taken') : t('Trống', 'Empty')]);
+    });
+    var r2 = [['Team'].concat(order.map(flName)).concat([t('Tổng', 'Total')])];
+    TEAM_LIST.concat([['', t('Khác / chưa có team', 'Other / no team')], ['#empty', t('Ghế trống', 'Empty seats')]]).forEach(function (x) {
+      var per = order.map(function (f) { return seats.filter(function (s) { if (s.floor !== f) return false; var n = realName(s);
+        if (x[0] === '#empty') return !n; if (!n) return false; var tm = teamOf(s); return x[0] ? tm === x[0] : !TEAM_LIST.some(function (y) { return y[0] === tm; }); }).length; });
+      var tot = per.reduce(function (a, b) { return a + b; }, 0); if (tot) r2.push([x[1]].concat(per).concat([tot]));
+    });
+    var day = new Date(), stamp = day.getFullYear() + '-' + String(day.getMonth() + 1).padStart(2, '0') + '-' + String(day.getDate()).padStart(2, '0');
+    var files = {
+      '[Content_Types].xml': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
+      '_rels/.rels': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+      'xl/workbook.xml': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="' + X(t('Sơ đồ chỗ ngồi', 'Seating')) + '" sheetId="1" r:id="rId1"/><sheet name="' + X(t('Theo team', 'By team')) + '" sheetId="2" r:id="rId2"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">\'' + X(t('Sơ đồ chỗ ngồi', 'Seating')) + '\'!$A$1:$H$' + r1.length + '</definedName></definedNames></workbook>',
+      'xl/_rels/workbook.xml.rels': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
+      'xl/styles.xml': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF8B5E34"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
+      'xl/worksheets/sheet1.xml': sheet(r1, [10, 7, 30, 16, 26, 30, 22, 11]),
+      'xl/worksheets/sheet2.xml': sheet(r2, [34].concat(order.map(function () { return 12; })).concat([10]))
+    };
+    var blob = new Blob([zipStore(files)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'so-do-cho-ngoi-' + stamp + '.xlsx';
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    toast(t('📊 Đã xuất Excel: ' + (r1.length - 1) + ' ghế', '📊 Excel exported: ' + (r1.length - 1) + ' seats'));
+  }
+  // a .zip with the files stored as they are (no compression): what an .xlsx is
+  function zipStore(files) {
+    var enc = new TextEncoder(), crcT = [];
+    for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; crcT[n] = c >>> 0; }
+    var crc = function (b) { var c = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) c = crcT[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+    var parts = [], central = [], off = 0;
+    var u16 = function (v) { return [v & 255, (v >>> 8) & 255]; }, u32 = function (v) { return [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]; };
+    Object.keys(files).forEach(function (name) {
+      var nm = enc.encode(name), data = enc.encode(files[name]), c = crc(data);
+      var head = [].concat(u32(0x04034b50), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(c), u32(data.length), u32(data.length), u16(nm.length), u16(0));
+      parts.push(new Uint8Array(head), nm, data);
+      central.push(new Uint8Array([].concat(u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(c), u32(data.length), u32(data.length), u16(nm.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(off))), nm);
+      off += head.length + nm.length + data.length;
+    });
+    var csize = central.reduce(function (a, b) { return a + b.length; }, 0);
+    return new Blob(parts.concat(central).concat([new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(Object.keys(files).length), u16(Object.keys(files).length), u32(csize), u32(off), u16(0)))]));
   }
 
   /* 🖨 a plan anyone can read on paper: per floor, the floor map with every seat numbered and the short name, then the list */
