@@ -55,6 +55,11 @@
 - **🩺 `/api/health`** (chủ repo, 12/2026: "check database"): xem database có kết nối được không, chạy cả khi app không khởi động
   được (`api/index.js` gọi trước `getApp`; `server/health.js`). Ghi địa chỉ database, token chỉ "đã đặt (n ký tự)", không bao giờ in token.
   Turso 404 = database không tồn tại; 401 = token sai. Test: `test/health.test.js`.
+- **🔑 Mật khẩu admin đặt trong app** (chủ repo, 12/2026: "ko ở trong game ấy, hiện tại ai cũng có thể mở"):
+  ⚙️ Sơ đồ → 🔑 Mật khẩu admin; server chỉ giữ hash (`settings.admin_pw`, PBKDF2, có số phiên bản `v`). Đã đặt thì `ADMIN_KEY` không
+  mở admin nữa (chỉ dùng để ký token); đăng nhập trả token `p.<v>.<chữ ký>`, đổi mật khẩu thì mọi token cũ hết hiệu lực. Sai 5 lần → chờ
+  1 phút. Link "🔐 Đăng nhập admin" ở màn hình đăng nhập chỉ hiện khi có `?admin` trên địa chỉ. **Không ghi mật khẩu thật vào repo**
+  (kể cả test). Test: `test/roster.test.js` ("admin password set in the app").
 - **Mỗi người một nhân vật online** (chủ repo, 12/2026: "ở đâu ra mấy ông này vậy", 3 nhân vật Xuan Va): một người mở nhiều tab / máy
   thì `POST /api/room` chỉ trả máy gửi tin gần nhất (theo tên chỗ ngồi `presence.s`, không dấu); trang hỏi không thấy các máy khác
   của chính mình. Khách (không có chỗ) không gộp. Test: `test/api.test.js` ("one character per person").

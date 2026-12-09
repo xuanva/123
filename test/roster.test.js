@@ -122,3 +122,29 @@ test('admin by name: Pham Xuan Va signs in with their own account password and g
     assert.equal((await (await fetch(base + '/api/me', { headers: { 'x-admin-key': forged } })).json()).admin, false);
   } finally { srv.close(); }
 });
+
+test('admin password set in the app: ADMIN_KEY stops opening the admin, a new password ends old sign-ins, 5 wrong = wait', async () => {
+  process.env.ADMIN_KEY = 'adm'; process.env.DB_FILE = ':memory:';
+  const db = await openDb(), srv = makeApp(db).listen(0), base = `http://127.0.0.1:${srv.address().port}`;
+  const J = { 'Content-Type': 'application/json' };
+  const login = key => fetch(base + '/api/admin/login', { method: 'POST', headers: J, body: JSON.stringify({ key }) });
+  const me = async k => (await (await fetch(base + '/api/me', { headers: { 'x-admin-key': k } })).json()).admin;
+  const setPw = (k, password) => fetch(base + '/api/admin/password', { method: 'POST', headers: { ...J, 'x-admin-key': k }, body: JSON.stringify({ password }) });
+  try {
+    assert.equal(await me('adm'), true);                                   // before: ADMIN_KEY is the password
+    assert.equal((await setPw('nope', 'test-pass-123')).status, 403);
+    assert.equal((await setPw('adm', '123')).status, 400);                 // too short
+    const t1 = (await (await setPw('adm', 'test-pass-123')).json()).token;
+    assert.equal(await me('adm'), false);                                  // ADMIN_KEY no longer opens the admin
+    assert.equal((await login('adm')).status, 401);
+    assert.equal(await me(t1), true);
+    const t2 = (await (await login('test-pass-123')).json()).token;
+    assert.equal(await me(t2), true);
+    const row = await db.get("SELECT v FROM settings WHERE k='admin_pw'");
+    assert.ok(!row.v.includes('test-pass'));                                    // only a hash is kept
+    await setPw(t2, 'another pw');
+    assert.equal(await me(t2), false);                                     // the old sign-in is over
+    for (let i = 0; i < 5; i++) await login('wrong');
+    assert.equal((await login('another pw')).status, 429);                 // 5 wrong: wait a minute
+  } finally { srv.close(); }
+});

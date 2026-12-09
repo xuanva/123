@@ -366,6 +366,8 @@
   }
   // "🔐 Admin" under the sign-in form (the game redraws the form, so watch for it)
   function loginLink() {
+    // not on everyone's sign-in screen (owner, 12/2026: "hiện tại ai cũng có thể mở"): only with ?admin in the address
+    if (!/[?&]admin\b/.test(location.search)) return;
     var add = function () {
       document.querySelectorAll('.lgfoot').forEach(function (ft) {
         if (ft.querySelector('.lgAdmIn')) return;
@@ -415,7 +417,7 @@
           r = await post({ name: me, password: inp.value }); j = await r.json().catch(function () { return {}; });
           if (r.ok && j.token) keep = j.token;
         }
-        if (!r || !r.ok || !j.token) { r = await post({ key: inp.value }); j = await r.json().catch(function () { return {}; }); keep = inp.value; }
+        if (!r || !r.ok || !j.token) { r = await post({ key: inp.value }); j = await r.json().catch(function () { return {}; }); keep = j.token || inp.value; }
         if (!r.ok) { m.textContent = '⚠️ ' + (r.status === 503 ? (j.error || 'ADMIN_KEY') : r.status >= 500 ? t('Máy chủ chưa kết nối được database, chưa đăng nhập admin được. Mở /api/health để xem lỗi.', 'The server cannot reach its database yet. Open /api/health to see why.') + (j.error ? ' (' + j.error + ')' : '') : (j.error || ('HTTP ' + r.status))); return; }
         try { localStorage.setItem('xv_admin_key', keep); } catch (e) {}
         var ob = document.getElementById('bSeatAdmin'); if (ob && !F.admin) ob.remove();
@@ -663,6 +665,29 @@
     edDraw();
   }
   F.openEditor = openAdmin;
+  // 🔑 the admin password lives in the app (settings.admin_pw), not on Vercel; a new one signs out everyone who used the old one
+  function changePw() {
+    var o = overlay('<h2>🔑 ' + t('Đổi mật khẩu admin', 'Change the admin password') + '</h2><div class="fa-help">' +
+      t('Mật khẩu dùng ở nút 🔐 Admin. Đổi xong, mọi máy đang dùng mật khẩu cũ mất quyền admin. Người là admin theo tên (Pham Xuan Va…) không bị ảnh hưởng.', 'Used by 🔐 Admin. Every device signed in with the old password loses admin. Admins by name are not affected.') + '</div>' +
+      '<label class="fa-l">' + t('Mật khẩu mới', 'New password') + '<input type="password" id="pw1" maxlength="100" autocomplete="new-password"></label>' +
+      '<label class="fa-l">' + t('Nhập lại', 'Again') + '<input type="password" id="pw2" maxlength="100" autocomplete="new-password"></label>' +
+      '<label class="fa-tag" style="margin-top:8px"><input type="checkbox" id="pwShow"> ' + t('Hiện mật khẩu', 'Show') + '</label>' +
+      '<div id="pwMsg" class="fa-err" style="min-height:18px"></div>' +
+      '<div class="fa-row" style="justify-content:flex-end"><button class="btn" id="pwNo">' + t('Huỷ', 'Cancel') + '</button><button class="btn primary" id="pwOk">💾 ' + t('Lưu', 'Save') + '</button></div>');
+    o.style.zIndex = 100001;
+    var a = o.querySelector('#pw1'), b = o.querySelector('#pw2'), m = o.querySelector('#pwMsg'); setTimeout(function () { a.focus(); }, 50);
+    o.querySelector('#pwShow').onchange = function (e) { a.type = b.type = e.target.checked ? 'text' : 'password'; };
+    o.querySelector('#pwNo').onclick = function () { o.remove(); };
+    o.querySelector('#pwOk').onclick = async function () {
+      if (a.value.length < 6) { m.textContent = t('Ít nhất 6 ký tự', 'At least 6 characters'); return; }
+      if (a.value !== b.value) { m.textContent = t('Hai lần nhập không giống nhau', 'The two do not match'); return; }
+      try {
+        var j = await api('POST', '/api/admin/password', { password: a.value });
+        if (j.token && !/^u\./.test(KEY())) { try { localStorage.setItem('xv_admin_key', j.token); } catch (e) {} }
+        o.remove(); toast(t('🔑 Đã đổi mật khẩu admin', '🔑 Admin password changed'));
+      } catch (e) { m.textContent = '⚠️ ' + e.message; }
+    };
+  }
   function closeEd() { var o = document.getElementById('faEd'); if (o) o.remove(); ED.moving = null; }
   function edDraw() {
     var o = document.getElementById('faEd'); if (!o) return;
@@ -695,6 +720,7 @@
         (yepTodo().length ? '<button class="btn primary" id="edYep">📥 ' + t('Tên có dấu + team cho ' + yepTodo().length + ' người', 'Accents + team for ' + yepTodo().length + ' people') + '</button>' : '') +
         (bare.length || ED.bare ? '<button class="btn' + (ED.bare ? ' primary' : '') + '" id="edBare" title="' + t('Sơ đồ ghi đầy đủ họ tên có dấu', 'The plan uses full names with accents') + '">⚠️ ' + bare.length + ' ' + t('tên chưa có dấu', 'names without accents') + '</button>' : '') +
         '<span class="ed-sp"></span><button class="btn" id="edPrint">🖨 ' + t('In sơ đồ', 'Print') + '</button>' +
+        '<button class="btn" id="edPw">🔑 ' + t('Mật khẩu admin', 'Admin password') + '</button>' +
         '<button class="btn" id="edOut">🚪 ' + t('Thoát admin', 'Sign out of admin') + '</button><button class="btn primary" id="edClose">✕ ' + t('Đóng', 'Close') + '</button></div>' +
       '<div class="ed-tabs">' + tabs + '<span class="ed-sp"></span><button class="btn" id="edZo">−</button><button class="btn" id="edZi">+</button></div>' +
       (ED.moving ? '<div class="ed-mv">🔀 ' + t('Bấm ghế mới cho <b>' + esc(realName(seatOf(ED.moving)) || '') + '</b> (có thể đổi tầng). Ghế có người → hai người đổi chỗ.', 'Click the new seat for <b>' + esc(realName(seatOf(ED.moving)) || '') + '</b> (other floors too). A taken seat → the two swap.') + ' <button class="btn" id="edMvNo">' + t('Huỷ', 'Cancel') + '</button></div>' : '') +
@@ -706,6 +732,7 @@
     var $ = function (s) { return o.querySelector(s); };
     $('#edClose').onclick = closeEd; $('#edOut').onclick = function () { closeEd(); adminOff(); };
     $('#edPrint').onclick = printPlan;
+    $('#edPw').onclick = changePw;
     $('#edZi').onclick = function () { ED.zoom = Math.min(4, ED.zoom * 1.4); edDraw(); };
     $('#edZo').onclick = function () { ED.zoom = Math.max(1, ED.zoom / 1.4); edDraw(); };
     o.querySelectorAll('.ed-tabs [data-f]').forEach(function (b) { b.onclick = function () { ED.floor = b.dataset.f; edDraw(); }; });

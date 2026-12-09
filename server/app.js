@@ -42,10 +42,7 @@ export function makeApp(db, { serveStatic = true } = {}) {
   app.get('/api/health', async (req, res) => res.set('Cache-Control', 'no-store').json(await dbHealth()));
 
   // admin = whoever knows ADMIN_KEY (the page keeps it after opening the game once with ?admin=KEY)
-  app.get('/api/me', (req, res) => {
-    const key = process.env.ADMIN_KEY;
-    res.json({ admin: !!key && isAdmin(req) });
-  });
+  app.get('/api/me', async (req, res) => res.json({ admin: await isAdminP(req) }));
 
   app.get('/api/doc/:coll/:id', async (req, res) => {
     const a = docArgs(req, res); if (!a) return;
@@ -127,8 +124,23 @@ export function makeApp(db, { serveStatic = true } = {}) {
     const a = Buffer.from(sign(n)), b = Buffer.from(m[2]);
     return isAdminName(n) && a.length === b.length && crypto.timingSafeEqual(a, b);
   };
-  const isAdmin = req => !!process.env.ADMIN_KEY && (req.get('x-admin-key') === process.env.ADMIN_KEY || tokenOk(req.get('x-admin-key')));
-  const adminOnly = (req, res, next) => isAdmin(req) ? next() : res.status(403).json({ code: 'permission_denied', error: 'admin only' });
+  /* the admin password is set in the app (owner, 12/2026: "để mật khẩu admin là … ko ở trong game ấy, hiện tại ai cũng có thể mở"):
+     settings.admin_pw = { h, s, v } (PBKDF2, never the password itself). Once it is set, ADMIN_KEY no longer opens the admin (it
+     only signs tokens); signing in gives "p.<v>.<signature>", and a new password (v + 1) ends every such sign-in. Before it is set,
+     ADMIN_KEY is the password, as before. 5 wrong passwords → that page waits a minute. */
+  let pwCache = null, pwAt = 0;
+  const adminPw = async () => { if (Date.now() - pwAt > 5000) { const r = await db.get('SELECT v FROM settings WHERE k=?', ['admin_pw']); pwCache = r ? JSON.parse(r.v) : null; pwAt = Date.now(); } return pwCache; };
+  const pwToken = v => 'p.' + v + '.' + crypto.createHmac('sha256', process.env.ADMIN_KEY).update('pw:' + v).digest('base64url');
+  const pwTokenOk = (t, pw) => { if (!pw || !/^p\.\d+\./.test(String(t || ''))) return false; const a = Buffer.from(pwToken(pw.v)), b = Buffer.from(String(t)); return a.length === b.length && crypto.timingSafeEqual(a, b); };
+  const fails = new Map();   // who → { n, until }
+  const isAdminP = async req => {
+    if (!process.env.ADMIN_KEY) return false;
+    const k = req.get('x-admin-key'); if (!k) return false;
+    if (tokenOk(k)) return true;
+    const pw = await adminPw();
+    return pw ? pwTokenOk(k, pw) : k === process.env.ADMIN_KEY;
+  };
+  const adminOnly = (req, res, next) => isAdminP(req).then(ok => ok ? next() : res.status(403).json({ code: 'permission_denied', error: 'admin only' }), next);
   const pub = st => st.roster ? { v: st.roster.v, at: st.roster.changedAt || st.roster.at, rows: st.roster.rows, news: st.news } : null;
 
   // loaded by the page before the game script (a normal <script src>): window.ROSTER = { v, rows, news } | null (null = the map's own seating)
@@ -159,9 +171,25 @@ export function makeApp(db, { serveStatic = true } = {}) {
       await new Promise(r => setTimeout(r, 400));
       return res.status(401).json({ error: 'Không phải tài khoản admin' });
     }
-    if (String(b.key || '') === key) return res.json({ ok: true });
+    const who = req.ip || 'x', f = fails.get(who);
+    if (f && f.until > Date.now()) return res.status(429).json({ error: 'Sai quá nhiều lần, thử lại sau ' + Math.ceil((f.until - Date.now()) / 1000) + ' giây' });
+    const pw = await adminPw(), typed = String(b.key || '');
+    if (pw ? crypto.pbkdf2Sync(typed, pw.s, 120000, 32, 'sha256').toString('hex') === pw.h : typed === key) {
+      fails.delete(who); return res.json(pw ? { ok: true, token: pwToken(pw.v) } : { ok: true });
+    }
+    const n = (f ? f.n : 0) + 1; fails.set(who, { n: n >= 5 ? 0 : n, until: n >= 5 ? Date.now() + 60000 : 0 });
     await new Promise(r => setTimeout(r, 400));
     res.status(401).json({ error: 'Sai mật khẩu admin' });
+  });
+  // 🔑 change the admin password from the app (an admin only); everyone signed in with the old password is signed out
+  app.post('/api/admin/password', adminOnly, async (req, res) => {
+    const p = String((req.body || {}).password || '');
+    if (p.length < 6 || p.length > 100) return res.status(400).json({ error: 'Mật khẩu từ 6 đến 100 ký tự' });
+    const old = await adminPw(), s = crypto.randomBytes(16).toString('hex');
+    const nw = { h: crypto.pbkdf2Sync(p, s, 120000, 32, 'sha256').toString('hex'), s, v: (old ? old.v : 0) + 1, at: Date.now() };
+    await db.run('INSERT INTO settings(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v', ['admin_pw', JSON.stringify(nw)]);
+    pwCache = nw; pwAt = Date.now();
+    res.json({ ok: true, token: pwToken(nw.v) });
   });
 
   app.get('/api/admin/roster', adminOnly, async (req, res) => {
