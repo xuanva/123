@@ -544,7 +544,7 @@ const F={
 [[495,707,40,9],[602,707,70,9],[700,707,40,9],[862,707,40,9],[1010,707,40,9]].forEach(r=>solid(...r));
 const PANTRY_TABLES=[];[252,288,324].forEach(y=>[474,512,550].forEach(x=>PANTRY_TABLES.push([x,y])));
 PANTRY_TABLES.forEach(([x,y])=>solid(x-6,y-6,12,12));
-const LOUNGE_TABLES=[[624,484],[687,484],[787,484],[845,484]];
+const LOUNGE_TABLES=[];   // owner, 12/2026: "xóa mấy cái ghế này đi" (the 4 round tables + chairs in the sofa · printer area, floor 8)
 LOUNGE_TABLES.forEach(([x,y])=>solid(x-5,y-5,10,10));
 F8.walls.forEach(w=>solid(w[0],w[1],w[2],w[3]));
 
