@@ -49,7 +49,7 @@ Không có file Excel / OneDrive nào để giữ (chủ repo, 12/2026: "tôi ko
    - **Mỗi team một màu** (Archi, C&S, M&E, Prefab, BIM Developer, Web Developer, Support), chú thích ở dưới có số người mỗi team. Team lấy từ danh sách YEP 2026; sửa được trong form (ô Team).
    - Nút **📥 Tên có dấu + team cho N người**: bấm một lần để chép đầy đủ họ tên có dấu và team từ danh sách vào sơ đồ. Nút **⚠️ tên chưa có dấu** liệt kê những tên còn lại cần gõ lại.
    - **🖨 In sơ đồ**: khổ A3 ngang, mỗi tầng một trang mặt bằng (số ghế to, họ tên đầy đủ, màu team, chú thích) rồi trang danh sách (ghế, họ tên, team, dự án). Máy đó nhớ quyền admin; muốn bỏ: **⚙️ Sơ đồ → 🚪 Thoát admin**.
-   - **📊 Xuất Excel**: tải file `.xlsx` gồm 2 sheet: "Sơ đồ chỗ ngồi" (tầng, ghế, họ tên, team, dự án, ghi chú, nhãn, trống / có người; có lọc) và "Theo team" (số người mỗi team theo tầng).
+   - **📊 Xuất Excel**: tải file `.xlsx` gồm 2 sheet: "Sơ đồ chỗ ngồi" (tầng, ghế, họ tên, team, dự án, ghi chú, nhãn, trống / có người; có lọc) và "Theo team" (số người mỗi team theo tầng), rồi mỗi tầng một sheet "Bản đồ Tầng …" có ảnh mặt bằng (số ghế, họ tên, màu team) và chú thích màu.
 
 **Admin theo tên:** **Pham Xuan Va** là admin sẵn: chỉ cần đăng nhập nhân vật của mình bằng mật khẩu của mình là có
 **⚙️ Sơ đồ (admin)**, không cần mật khẩu admin. Thêm người: biến `ADMIN_NAMES` trên Vercel (ví dụ `Nguyen Van A, Tran Thi B`), Redeploy.
