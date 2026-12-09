@@ -1084,7 +1084,7 @@
       t('Pantry · phòng nghỉ: có nước, cà phê, tủ lạnh, lò vi sóng. Trưa mọi người hay ăn ở đây.', 'The pantry: water, coffee, fridge, microwave. Many of us eat lunch here.'),
       t('Dùng xong nhớ rửa cốc và lau bàn giúp chị nhé ☕', 'Please wash your cup and wipe the table when you\'re done ☕')]);
     place('8', /printer|máy in/i, t('Máy in', 'Printer'), [
-      t('Khu sofa · máy in. In bản vẽ A3, A1 thì gửi lệnh in rồi ra đây lấy.', 'Sofa area · printer. Send A3 / A1 drawings to print, then pick them up here.'),
+      t('Đây là máy in. In bản vẽ A3, A1 thì gửi lệnh in rồi ra đây lấy.', 'This is the printer. Send A3 / A1 drawings to print, then pick them up here.'),
       t('Hết giấy hay kẹt giấy thì báo IT ở tầng 3A, lát nữa chị dẫn em xuống đó.', 'Out of paper or jammed? Tell IT on floor 3A, I\'ll take you there next.')]);
     if (!me || me.floor !== '8') it();
     if (me && team) {
