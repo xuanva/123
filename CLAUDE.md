@@ -39,7 +39,7 @@
 - **Nhân vật đẹp hơn, tuỳ biến nhiều hơn** (chủ repo, 12/2026: "nhân vật chi tiết và đẹp hơn, lúc đăng nhập thêm nhiều tùy biến"):
   `public/finder-look.js` (chỉ trang tìm chỗ) bọc `drawHair` / `drawTop` / `drawFace` của game (đổ bóng đầu, tóc bóng, mắt có tròng màu,
   mũi, áo có khối, thẻ nhân viên), mở lại tab Quần áo / Phụ kiện (miễn phí) và thêm: màu mắt, mi, son, tàn nhang / nốt ruồi, tóc bóng,
-  khuyên tai, dây thẻ, 4 kiểu tóc. Khoá mới phải đăng ký vào `LOOK_KEYS` / `LOOK_OPTS`, nếu không `cleanLook` xoá khi lưu.
+  khuyên tai, dây thẻ, 4 kiểu tóc. **Đồng phục mặc định** (chủ repo, 12/2026: "phần khởi động nhân vật hãy mặc định áo đồng phục nhé, chỉ thay đổi mặt tóc, màu sắc quần giày"): tab chỉ còn Cơ thể · Khuôn mặt · Tóc · Quần · giày; `uniform()` ép áo polo WHVN (`LOOK_DEFAULT` top / shirt / tie), không phụ kiện, khuyên tai, dây thẻ, cả khi mở lại 🧑 Ngoại hình và khi 🎲 Ngẫu nhiên. Khoá mới phải đăng ký vào `LOOK_KEYS` / `LOOK_OPTS`, nếu không `cleanLook` xoá khi lưu.
   Lỗi vẽ thì quay về hàm gốc (không làm đứng bản đồ). Test: `test/roster.test.js`.
 - **Trang chính = Tìm chỗ ngồi** (chủ repo, 12/2026: "bỏ task và mọi thứ", ảnh gạch nhiệm vụ, xu, Shop, Bag, Outfits): `/` chuyển
   (302) sang `/finder`; game gốc vẫn ở `/game` (và `/vi.html`). Vercel: `redirects` + rewrite `/game`; Express: cùng hai route.

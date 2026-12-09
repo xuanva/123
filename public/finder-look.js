@@ -143,20 +143,24 @@
     }
   }
 
-  /* ---------------- the character creator: everything, free ---------------- */
+  /* the company uniform: polo, its colours, no accessory, no earrings / lanyard */
+  function uniform(L) {
+    var U = typeof LOOK_DEFAULT !== 'undefined' ? LOOK_DEFAULT : { top: 'whpolo', shirt: 2, tie: 6 };
+    return Object.assign(L, { top: U.top, shirt: U.shirt, tie: U.tie, acc: 'none', ear: 'none', badge: 'none' });
+  }
+
+  /* ---------------- the character creator: face, hair, colours, trousers, shoes ---------------- */
   function creator() {
     // saved looks pass through the game's cleanLook: register the new keys so they survive saving / syncing
     LOOK_KEYS.eyeC = EYEC.length;
     Object.assign(LOOK_OPTS, { lash: O.lash, lip: O.lip, marks: O.marks, hairHi: O.hairHi, ear: O.ear, badge: O.badge });
     HAIRS.push(['quiff', t('Vuốt ngược', 'Quiff')], ['manbun', t('Búi nam', 'Man bun')], ['sidebang', t('Mái lệch dài', 'Long side fringe')], ['wavy', t('Bob xoăn sóng', 'Wavy bob')]);
     var tab = function (k) { return CTABS[k] && CTABS[k][1]; };
-    // the game hides Clothes / Accessory (they are sold in its shop): here they are free
+    // everyone wears the company uniform (owner, 12/2026): only face, hair, colours, trousers and shoes are chosen
     if (CTABS.length < 4) {
-      CTABS.push([t('Quần áo', 'Clothes'), [[t('Kiểu áo', 'Top style'), 'ch', TOPS, 'top'], [t('Màu áo', 'Top colour'), 'sw', SHIRT, 'shirt'], [t('Màu cà vạt · áo khoác', 'Tie · jacket colour'), 'sw', SHIRT, 'tie'],
-        [t('Kiểu quần / váy', 'Bottom style'), 'ch', BOTTOMS, 'bottom'], [t('Màu quần · váy', 'Trousers · skirt colour'), 'sw', PANTS, 'pants'], [t('Giày', 'Shoes'), 'sw', SHOES, 'shoes']]]);
-      CTABS.push([t('Phụ kiện', 'Accessories'), [[t('Phụ kiện', 'Accessory'), 'ch', ACCS, 'acc']]]);
+      CTABS.push([t('Quần · giày', 'Trousers · shoes'), [[t('Kiểu quần / váy', 'Bottom style'), 'ch', BOTTOMS, 'bottom'], [t('Màu quần · váy', 'Trousers · skirt colour'), 'sw', PANTS, 'pants'], [t('Giày', 'Shoes'), 'sw', SHOES, 'shoes']]]);
     }
-    var face = tab(1), hair = tab(2), acc = tab(4);
+    var face = tab(1), hair = tab(2), acc = null;
     if (face) face.splice(1, 0, [t('Màu mắt', 'Eye colour'), 'sw', EYEC, 'eyeC']);
     if (face) face.push([t('Mi mắt', 'Eyelashes'), 'ch', O.lash, 'lash'], [t('Son môi', 'Lips'), 'ch', O.lip, 'lip'], [t('Điểm nhấn', 'Details'), 'ch', O.marks, 'marks']);
     if (hair) hair.push([t('Tóc bóng', 'Hair shine'), 'ch', O.hairHi, 'hairHi']);
@@ -166,15 +170,17 @@
     if (rb) rb.onclick = function () {
       var r = Math.random, p = function (a) { return a[Math.floor(r() * a.length)]; }, cur = fullLook(draft.look);
       CTABS.forEach(function (tb) { tb[1].forEach(function (o) { var k = o[3]; if (k === 'blush') cur.blush = r() < 0.5; else cur[k] = o[1] === 'sw' ? Math.floor(r() * o[2].length) : p(o[2])[0]; }); });
-      if (r() < 0.75) cur.beard = 'none'; if (r() < 0.6) cur.acc = 'none';
-      draft.look = cur; draft.custom = true; refreshCreator();
+      if (r() < 0.75) cur.beard = 'none';
+      draft.look = uniform(cur); draft.custom = true; refreshCreator();
     };
     // opening the creator again starts from your current look, clothes included (the game resets the clothes to the uniform)
     var lc = lgCreator;
     window.lgCreator = function (s) {
       var mine = s && SEATS[s.id] && SEATS[s.id].look ? Object.assign({}, SEATS[s.id].look) : null;
       lc.apply(this, arguments);
-      if (mine) { draft.look = fullLook(mine); refreshCreator(); }
+      draft.look = uniform(fullLook(mine || draft.look)); refreshCreator();
+      var sub = document.querySelector('#start .sub');
+      if (sub && s) sub.innerHTML = t('Xin chào <b>', 'Hello <b>') + String(s.name).replace(/[<>&"]/g, '') + t('</b>! Mọi người mặc đồng phục WHVN; bạn chọn màu da, khuôn mặt, tóc, quần và giày.', '</b>! Everyone wears the WHVN uniform: choose your skin colour, face, hair, trousers and shoes.');
     };
     try { cTab = 0; refreshCreator(); } catch (e) {}
     var st = document.createElement('style');
