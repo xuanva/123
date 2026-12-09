@@ -398,7 +398,7 @@
           if (r.ok && j.token) keep = j.token;
         }
         if (!r || !r.ok || !j.token) { r = await post({ key: inp.value }); j = await r.json().catch(function () { return {}; }); keep = inp.value; }
-        if (!r.ok) { m.textContent = '⚠️ ' + (j.error || ('HTTP ' + r.status)); return; }
+        if (!r.ok) { m.textContent = '⚠️ ' + (r.status >= 500 ? t('Máy chủ chưa kết nối được database, chưa đăng nhập admin được. Mở /api/health để xem lỗi.', 'The server cannot reach its database yet. Open /api/health to see why.') : (j.error || ('HTTP ' + r.status))); return; }
         try { localStorage.setItem('xv_admin_key', keep); } catch (e) {}
         var ob = document.getElementById('bSeatAdmin'); if (ob && !F.admin) ob.remove();
         o.remove(); adminOn();
@@ -414,8 +414,9 @@
      and returns an admin token (kept like the admin password). Signing out of the character drops that token. */
   async function adminByName() {
     var names = [];
-    try { names = ((await (await fetch('/api/config', { cache: 'no-store' })).json()).adminNames || []).map(norm); } catch (e) { return; }
-    if (!names.length) return;
+    // the server may be down (e.g. database not reachable): Pham Xuan Va is an admin anyway, so the 🔐 Admin button still shows
+    try { names = ((await (await fetch('/api/config', { cache: 'no-store' })).json()).adminNames || []).map(norm); } catch (e) {}
+    if (names.indexOf(norm('Pham Xuan Va')) < 0) names.push(norm('Pham Xuan Va'));
     var pw = '';
     var grab = function () { var i = document.getElementById('lgPw'); if (i) pw = i.value; };
     document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('#lgGo')) grab(); }, true);
