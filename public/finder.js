@@ -1050,7 +1050,7 @@
     });
   }
 
-  /* ---------- 🧭 first tour with chị Linh (owner, 12/2026: "lúc mới vào hãy để chị Giang dẫn đi Tour lần đầu: nhân vật dẫn đi lễ tân,
+  /* ---------- 🧭 first tour with Linh (owner, 12/2026: "lúc mới vào hãy để chị Giang dẫn đi Tour lần đầu: nhân vật dẫn đi lễ tân,
      pantry, máy in, phòng IT, chỗ của trưởng nhóm và đồng đội"; then "Giang sửa thành ms. Linh") ----------
      Ms. Linh (HR, Ngô Ngọc Khánh Linh) walks a step ahead of you on your path and stops at each place with a few words: reception, pantry, printer (floor 8),
      the IT room (floor 3A), then your team leader (seat tagged "Trưởng nhóm") and your own seat with the teammates around it.
@@ -1084,16 +1084,16 @@
     var place = function (f, re, title, lines) { S.push({ f: f, re: re, title: title, lines: lines }); };
     var it = function () { place('3A', /\bIT\b/, t('Phòng IT', 'IT room'), [
       t('Đây là phòng IT · Nhân sự ở tầng 3A. Máy tính, tài khoản, mạng, máy in không chạy… cứ qua đây nhé.', 'This is the IT · HR room on floor 3A. Computer, accounts, network, a printer that won\'t print… come here.'),
-      t('Ghi lại số ghế của em khi nhờ IT, các bạn ấy tìm em trên bản đồ này cho nhanh 😉', 'Give IT your seat number when you ask for help, they find you on this map in no time 😉')]); };
+      t('Khi nhờ IT, bạn nhớ báo số ghế, các bạn ấy tìm bạn trên bản đồ này cho nhanh 😉', 'Give IT your seat number when you ask for help, they find you on this map in no time 😉')]); };
     if (me && me.floor === '8') it();
     place('8', /recep|lễ tân/i, t('Lễ tân', 'Reception'), [
       t('Đây là quầy lễ tân tầng 8. Khách tới, nhận thư, nhận hàng, gửi đồ… đều qua đây.', 'This is the reception on floor 8. Visitors, mail, parcels… all come through here.')]);
     place('8', /pantry/i, 'Pantry', [
       t('Pantry · phòng nghỉ: có nước, cà phê, tủ lạnh, lò vi sóng. Trưa mọi người hay ăn ở đây.', 'The pantry: water, coffee, fridge, microwave. Many of us eat lunch here.'),
-      t('Dùng xong nhớ rửa cốc và lau bàn giúp chị nhé ☕', 'Please wash your cup and wipe the table when you\'re done ☕')]);
+      t('Dùng xong nhớ rửa cốc và lau bàn giúp mình nhé ☕', 'Please wash your cup and wipe the table when you\'re done ☕')]);
     place('8', /printer|máy in/i, t('Máy in', 'Printer'), [
       t('Đây là máy in. In bản vẽ A3, A1 thì gửi lệnh in rồi ra đây lấy.', 'This is the printer. Send A3 / A1 drawings to print, then pick them up here.'),
-      t('Hết giấy hay kẹt giấy thì báo IT ở tầng 3A, lát nữa chị dẫn em xuống đó.', 'Out of paper or jammed? Tell IT on floor 3A, I\'ll take you there next.')]);
+      t('Hết giấy hay kẹt giấy thì báo IT ở tầng 3A, lát nữa mình dẫn bạn xuống đó.', 'Out of paper or jammed? Tell IT on floor 3A, I\'ll take you there next.')]);
     if (!me || me.floor !== '8') it();
     if (me && team) {
       var lead = SEATS.filter(function (x) { return x !== me && realName(x) && (x.tags || []).indexOf('l') >= 0 && teamOf(x) === team; })
@@ -1101,21 +1101,21 @@
       // right after the other stops on the leader's floor: no extra lift ride
       var at = -1; S.forEach(function (x, i) { if (x.f === (lead || {}).floor) at = i; });
       if (lead) S.splice(at >= 0 ? at + 1 : S.length, 0, { f: lead.floor, seat: lead, title: t('Trưởng nhóm', 'Team leader'), lines: [
-        t('Đây là chỗ của ' + realName(lead) + ', trưởng nhóm ' + team + ' của em.', 'This is ' + realName(lead) + '\'s seat, your ' + team + ' team leader.'),
-        t('Việc gì chưa rõ, cần duyệt bản vẽ hay xin nghỉ… em hỏi anh/chị ấy trước nhé.', 'Anything unclear, drawings to approve, a day off… ask your leader first.')] });
+        t('Đây là chỗ của ' + realName(lead) + ', trưởng nhóm ' + team + ' của bạn.', 'This is ' + realName(lead) + '\'s seat, your ' + team + ' team leader.'),
+        t('Việc gì chưa rõ, cần duyệt bản vẽ hay xin nghỉ… bạn hỏi trưởng nhóm trước nhé.', 'Anything unclear, drawings to approve, a day off… ask your leader first.')] });
     }
     if (me) {
       var mates = SEATS.filter(function (x) { return x !== me && x.floor === me.floor && realName(x) && team && teamOf(x) === team; })
         .sort(function (a, b) { return Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y); }).slice(0, 4);
-      S.push({ f: me.floor, seat: me, mine: true, mates: mates, title: t('Chỗ của em', 'Your seat'), lines: [
-        t('Và đây là chỗ của em: ' + FLOORS[me.floor].name + ', ghế ' + me.num + (team ? ', team ' + team : '') + ' 🎉', 'And this is your seat: ' + FLOORS[me.floor].name + ', seat ' + me.num + (team ? ', team ' + team : '') + ' 🎉'),
-        mates.length ? t('Ngồi quanh em là đồng đội: ' + mates.map(function (x) { return realName(x) + ' (ghế ' + x.num + ')'; }).join(', ') + '. Chào mọi người một tiếng nhé!',
+      S.push({ f: me.floor, seat: me, mine: true, mates: mates, title: t('Chỗ của bạn', 'Your seat'), lines: [
+        t('Và đây là chỗ của bạn: ' + FLOORS[me.floor].name + ', ghế ' + me.num + (team ? ', team ' + team : '') + ' 🎉', 'And this is your seat: ' + FLOORS[me.floor].name + ', seat ' + me.num + (team ? ', team ' + team : '') + ' 🎉'),
+        mates.length ? t('Ngồi quanh bạn là đồng đội: ' + mates.map(function (x) { return realName(x) + ' (ghế ' + x.num + ')'; }).join(', ') + '. Chào mọi người một tiếng nhé!',
           'Around you are your teammates: ' + mates.map(function (x) { return realName(x) + ' (seat ' + x.num + ')'; }).join(', ') + '. Say hi!')
-          : t('Đồng đội của em sẽ hiện ở đây khi admin xếp chỗ xong.', 'Your teammates show up here once the admin has placed them.'),
-        t('Cần tìm ai thì bấm 🔎 hoặc phím /, gõ tên, số ghế hay dự án. Chúc em ngày đầu vui vẻ! Muốn đi lại thì bấm 🧭 Tour.', 'To find anyone press 🔎 or /, type a name, seat number or project. Have a great first day! Press 🧭 Tour to do this again.')] });
+          : t('Đồng đội của bạn sẽ hiện ở đây khi admin xếp chỗ xong.', 'Your teammates show up here once the admin has placed them.'),
+        t('Cần tìm ai thì bấm 🔎 hoặc phím /, gõ tên, số ghế hay dự án. Chúc bạn ngày đầu vui vẻ! Muốn đi lại thì bấm 🧭 Tour.', 'To find anyone press 🔎 or /, type a name, seat number or project. Have a great first day! Press 🧭 Tour to do this again.')] });
     } else S.push({ f: '8', re: /open-plan|làm việc mở/i, title: t('Khu làm việc', 'Work area'), lines: [
-      t('Đây là khu làm việc chung. Khi admin xếp chỗ cho em, chỗ ngồi và đồng đội sẽ hiện trên bản đồ.', 'This is the open-plan work area. Once the admin gives you a seat, it shows on the map with your teammates.'),
-      t('Cần tìm ai thì bấm 🔎 hoặc phím /. Chúc em ngày đầu vui vẻ! Muốn đi lại thì bấm 🧭 Tour.', 'To find anyone press 🔎 or /. Have a great first day! Press 🧭 Tour to do this again.')] });
+      t('Đây là khu làm việc chung. Khi admin xếp chỗ cho bạn, chỗ ngồi và đồng đội sẽ hiện trên bản đồ.', 'This is the open-plan work area. Once the admin gives you a seat, it shows on the map with your teammates.'),
+      t('Cần tìm ai thì bấm 🔎 hoặc phím /. Chúc bạn ngày đầu vui vẻ! Muốn đi lại thì bấm 🧭 Tour.', 'To find anyone press 🔎 or /. Have a great first day! Press 🧭 Tour to do this again.')] });
     return S;
   }
   function tourBar() {
@@ -1123,7 +1123,7 @@
     if (!TOUR) { if (b) b.remove(); return; }
     if (!b) { b = document.createElement('div'); b.id = 'tourBar'; document.body.appendChild(b); }
     var st = TOUR.stops[TOUR.i];
-    b.innerHTML = '🧭 <b>' + t('Tour cùng chị Linh', 'Tour with Ms. Linh') + '</b> · ' + (st ? (TOUR.i + 1) + '/' + TOUR.stops.length + ' · ' + esc(st.title) : t('bắt đầu', 'starting')) +
+    b.innerHTML = '🧭 <b>' + t('Tour cùng Linh', 'Tour with Linh') + '</b> · ' + (st ? (TOUR.i + 1) + '/' + TOUR.stops.length + ' · ' + esc(st.title) : t('bắt đầu', 'starting')) +
       ' <button class="btn" id="tourSkip">' + t('Bỏ qua', 'Skip') + '</button>';
     document.getElementById('tourSkip').onclick = function () { tourEnd(); };
   }
@@ -1144,8 +1144,8 @@
     tourBar();
     var names = TOUR.stops.map(function (x) { return x.title.toLowerCase(); });
     showDialog('linh', [
-      t('Chào {name}! Chị là Linh bên Nhân sự 👋 Chào mừng em tới WHVN, tầng 8 và 3A toà HAREC, 4A Láng Hạ.', 'Hi {name}! I\'m Linh from HR 👋 Welcome to WHVN, floors 8 and 3A of the HAREC building, 4A Lang Ha.'),
-      t('Chị dẫn em đi một vòng nhé: ' + names.join(', ') + '. Em cứ đi theo chị, tới mỗi chỗ chị nói vài câu. Muốn dừng thì bấm "Bỏ qua" ở dưới.',
+      t('Chào {name}! Mình là Linh bên Nhân sự 👋 Chào mừng bạn tới WHVN, tầng 8 và 3A toà HAREC, 4A Láng Hạ.', 'Hi {name}! I\'m Linh from HR 👋 Welcome to WHVN, floors 8 and 3A of the HAREC building, 4A Lang Ha.'),
+      t('Mình dẫn bạn đi một vòng nhé: ' + names.join(', ') + '. Bạn cứ đi theo mình, tới mỗi chỗ mình nói vài câu. Muốn dừng thì bấm "Bỏ qua" ở dưới.',
         'Let me show you around: ' + names.join(', ') + '. Just follow me, I\'ll say a few words at each place. Press "Skip" below to stop.')
     ], function () { if (TOUR) setTimeout(tourNext, 200); });
   }
@@ -1156,7 +1156,7 @@
     var go = function () {
       var pt = st.seat ? standPt(st.seat) : tourSpot(st.re);
       if (!pt) return talk();
-      TOUR.g.say = t('Đi theo chị nhé! 👉 ', 'Follow me! 👉 ') + st.title; TOUR.g.sayUntil = T + 4;
+      TOUR.g.say = t('Đi theo mình nhé! 👉 ', 'Follow me! 👉 ') + st.title; TOUR.g.sayUntil = T + 4;
       try { if (st.seat) highlight = { s: st.seat, until: T + 30 }; } catch (e) {}
       if (!goTo(pt[0], pt[1])) return talk();
       cam.follow = true;
@@ -1196,7 +1196,7 @@
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.font = '700 12.5px "Be Vietnam Pro"'; ctx.textAlign = 'center';
     var sx = (g.x - cam.x) * cam.z + VW / 2, sy = (g.y - 25 - cam.y) * cam.z + VH / 2;
-    nameTag('🧭 ' + t('Chị Linh · Nhân sự', 'Ms. Linh · HR'), sx, sy, 'task');
+    nameTag('🧭 ' + t('Linh · Nhân sự', 'Linh · HR'), sx, sy, 'task');
     if (g.say && g.sayUntil > T && !DLG) bubble(g.say, sx, sy - 24);
   }
   function tourSetup() {
@@ -1208,7 +1208,7 @@
     window.startTutorial = function () { setTimeout(tourStart, 600); };
     var sp0 = window.speaker;
     window.speaker = function (who) {
-      if (who === 'linh') return { name: t('Chị Linh · Nhân sự', 'Ms. Linh · HR'), look: TOUR ? TOUR.look : guideLook(guideSeat()), col: '#c2185b' };
+      if (who === 'linh') return { name: t('Linh · Nhân sự', 'Linh · HR'), look: TOUR ? TOUR.look : guideLook(guideSeat()), col: '#c2185b' };
       return sp0.apply(this, arguments);
     };
     var r0 = window.render;
@@ -1216,7 +1216,7 @@
     var tools = document.getElementById('tools'), bc = document.getElementById('bChar');
     if (tools && !document.getElementById('bTour')) {
       var b = document.createElement('button'); b.className = 'btn'; b.id = 'bTour'; b.textContent = t('🧭 Tour', '🧭 Tour');
-      b.title = t('Chị Linh dẫn đi một vòng văn phòng', 'Ms. Linh shows you around the office');
+      b.title = t('Linh dẫn bạn đi một vòng văn phòng', 'Linh shows you around the office');
       b.onclick = function () { if (TOUR) tourEnd(); tourStart(); };
       tools.insertBefore(b, bc || null);
     }
