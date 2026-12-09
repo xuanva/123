@@ -14,6 +14,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 export const COLLS = ['players', 'saves', 'claims'];   // the only collections the game uses
 export const LISTABLE = ['players'];                   // claims hold password hashes: read one by one, never listed
 export const MAX_DOC = 256 * 1024;                      // bytes of JSON per document
+const normName = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
 export const ROOM_TTL = 20_000;                         // a peer that has not been heard from for 20 s has left
 export const SYNC_OVERLAP = 5_000;                     // a client asks again for the last 5 s of changes (clock skew between servers)
 const ID_RE = /^[A-Za-z0-9_.:-]{1,120}$/;
@@ -91,8 +92,14 @@ export function makeApp(db, { serveStatic = true } = {}) {
       await db.run('INSERT INTO presence(peer,data,updated_at) VALUES(?,?,?) ON CONFLICT(peer) DO UPDATE SET data=excluded.data, updated_at=excluded.updated_at', [peer, json, now]);
     } else await db.run('UPDATE presence SET updated_at=? WHERE peer=?', [now, peer]);
     if (Math.random() < 0.05) await db.run('DELETE FROM presence WHERE updated_at<?', [now - ROOM_TTL * 3]);
-    const rows = await db.all('SELECT peer, data FROM presence WHERE updated_at>=?', [now - ROOM_TTL]);
-    const out = { peers: rows.map(r => ({ peer: r.peer, presence: JSON.parse(r.data) })) };
+    const rows = await db.all('SELECT peer, data FROM presence WHERE updated_at>=? ORDER BY updated_at DESC', [now - ROOM_TTL]);
+    /* one character per person (owner, 12/2026: "ở đâu ra mấy ông này vậy", three of the same person on the map): the same person
+       with several tabs / devices open shows once, the device heard from last; the asking page never sees its own person's other
+       devices. A person = the seat name they sign in with (presence.s); guests (no seat) are not merged. */
+    const who = d => d && typeof d.s === 'string' && d.s ? normName(d.s) : '';
+    const all = rows.map(r => ({ peer: r.peer, presence: JSON.parse(r.data) }));
+    const me = who((all.find(p => p.peer === peer) || {}).presence), seen = new Set();
+    const out = { peers: all.filter(p => { const k = who(p.presence); if (!k || p.peer === peer) return true; if (k === me || seen.has(k)) return false; seen.add(k); return true; }) };
     // real-time documents ride on this same request (no extra call): watch = { players: <since ms> }
     const watch = req.body && req.body.watch;
     if (watch && typeof watch === 'object') {

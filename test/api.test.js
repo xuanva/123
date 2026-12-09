@@ -46,6 +46,16 @@ test('room: presence of every open game, leaving removes it', async () => {
   assert.ok(ROOM_TTL >= 10_000);
 });
 
+test('room: one character per person, however many tabs / devices they have open', async () => {
+  const post = (peer, s) => j('/api/room', { method: 'POST', body: JSON.stringify({ peer, presence: { f: '8', x: 1, s } }) });
+  await post('va1', 'Pham Xuan Va'); await post('va2', 'Phạm Xuân Va');
+  const other = (await post('an1', 'Nguyen Van An')).b.peers.map(p => p.peer);
+  assert.ok(other.includes('an1') && other.filter(p => /^va/.test(p)).length === 1);   // someone else sees Va once
+  const mine = (await post('va3', 'Pham Xuan Va')).b.peers.map(p => p.peer);
+  assert.ok(mine.includes('va3') && !mine.includes('va1') && !mine.includes('va2'));     // Va's own other devices are not shown to Va
+  for (const p of ['va1', 'va2', 'va3', 'an1']) await j('/api/room', { method: 'POST', body: JSON.stringify({ peer: p, presence: null }) });
+});
+
 test('admin only with ADMIN_KEY; AI off without a key', async () => {
   assert.equal((await j('/api/me')).b.admin, false);
   assert.equal((await j('/api/me', { headers: { 'x-admin-key': 'secret' } })).b.admin, true);
