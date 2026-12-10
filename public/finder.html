@@ -1429,8 +1429,8 @@ function paint8(c){
   lab('LIFT',715,282,4.2,'rgba(255,255,255,.75)');lab('STAIRS',881,236,4,'rgba(60,55,50,.6)');lab('KHO',1000,212,5,'rgba(60,55,50,.6)');
   lab('LIFT LOBBY',715,330,5,'rgba(90,80,70,.55)');lab('SIDE LOBBY',926,300,4.5,'rgba(90,80,70,.55)');
   // Vietnamese flags strung across the reception and hanging down in front of the meeting rooms; Christmas tree by RECEPTION (owner 12/2026: "treo những lá cờ việt nam nhỏ ở đây và cây thông giáng sinh ở đây")
-  [[352,364],[377,392],[402,400],[420,425]].forEach(([a,b])=>vnBunting(c,585,a,670,b,10,6));vnBunting(c,588,451,692,444,12,5);
-  [705,735,760,799,834,860].forEach(x=>vnBunting(c,x,452,x+(x%2?2:-1),490,5,0));
+  [362,382,402,422].forEach(y=>vnBunting(c,585,y,670,y,10,5));vnBunting(c,585,450,690,450,12,4);
+  [715,742,768,795,822,848,875].forEach(x=>vnBunting(c,x,452,x,494,6,0));
   xmasTree(c,612,444,2.9);
   lab('RECEPTION',650,446,5);lab('MEETING ROOM 1',740,444,3.6,'rgba(255,255,255,.55)');lab('MEETING ROOM 2',846,444,3.6,'rgba(255,255,255,.55)');lab('GENERAL DIRECTOR',995,447,4.2);
   lab('HR ROOM',1030,340,3.6);lab('PRINTER',814,497,3.4);lab('OPEN-PLAN WORK AREA',500,546,4.6,'rgba(255,255,255,.7)');
