@@ -1147,7 +1147,7 @@ F1.walls=[
  [383,332,13,1.5,'i'],[396,332,1.5,20,'i'],
  // walls the owner marked (12/2026: "thêm tường như tôi đánh dấu"): over the lifts' lobby and beside the goods lift (door into the back strip); under the lifts
  // (so the walkway runs from the lift lobby round the foot of the lifts) and down the left of the reception
- [415.5,278.5,9.5,1.5,'i'],[433,278.5,3.6,1.5,'i'],[418.4,269.6,1.5,9.6,'i'],[395.6,315,19.4,1.5,'i'],[397.8,316.5,1.5,17,'i'],
+ [415.5,278.5,9.5,1.5,'i'],[433,278.5,3.6,1.5,'i'],[418.4,269.6,1.5,9.6,'i'],[395.6,315,19.4,1.5,'i'],[396,316.5,1.5,15.5,'i'],
  [396,352,2,4,'g'],[414,352,22.6,4,'g'],[436.6,352,7,4,'g'],[455.6,352,10.4,4,'g'],[466,352,3,4,'g'],[478,352,2,4,'g'],
 ].map(g);
 SHOPS.forEach(s=>{F1.walls.push(g([s.x,300,s.w,3,'i']),g([s.x,300,2,62,'i']),g([s.x+s.w-2,300,2,62,'i']));});
@@ -1158,7 +1158,7 @@ const B1L=[
  [120,407,335,33],[478,407,362,33],[120,440,335,15],[478,440,362,15],[120,455,335,30],[478,455,362,30],
  [120,505,142,135],[262,508,88,132],[350,508,102,132],[476,520,66,120],[542,508,80,132],[622,505,218,135],
  // HAREC interior
- [388,266.5,11,11],[404.7,273.8,12.1,9.5],[401,284.6,15,24],[402,321,12,3.5],[385.5,321.5,5,5],
+ [388,266.5,11,11],[404.7,273.8,12.1,9.5],[401,284.6,15,24],[402,321,12,3.5],[425.5,341,5,5],
  // Agribank / VIB counters, ATM
  [440,290,22,5],[468,290,10,5],[460,338,3.5,8],
  // black SUV left of the steps, motorbikes parked on the forecourt
@@ -1648,7 +1648,7 @@ function paint1(c){
   c.fillStyle='#e8e2d6';c.fillRect(414.5,343,3,3);c.fillStyle='#3a2f27';c.font='800 2.4px "Be Vietnam Pro"';c.fillText('4',416,345.4);
   // lobby as in the photo: yellow-green wall with tenant boards on the right, gold name behind the reception
   c.fillStyle='#c6d43a';c.fillRect(435,321,1.6,26);c.fillStyle='#9aa3a8';[323,331,339].forEach(y=>c.fillRect(434.2,y,1.2,6));
-  c.fillStyle='#b08a3a';c.font='800 1.8px "Be Vietnam Pro"';c.fillText('HAREC OFFICE BUILDING',408,317.6);
+  c.fillStyle='#b08a3a';c.font='800 1.8px "Be Vietnam Pro"';c.fillText('HAREC OFFICE BUILDING',410.5,317.6);
   // red-brown granite columns + the white tensile canopy over the banks
   c.fillStyle='#8e3b2f';[396,435,464.5,479].forEach(x=>c.fillRect(x,350,3.5,6.5));
   c.fillStyle='rgba(255,255,255,.82)';c.fillRect(437,353,45,6);c.strokeStyle='#c9c4ba';c.lineWidth=.3;for(let x=440;x<482;x+=6.5){c.beginPath();c.moveTo(x,353);c.lineTo(x+3,359);c.stroke();}
@@ -1663,7 +1663,7 @@ function paint1(c){
   c.save();c.fillStyle='rgba(60,50,40,.6)';c.font='800 2.2px "Be Vietnam Pro"';c.textAlign='center';c.fillStyle='#fff';c.fillText('STAIRS',393.5,272.6);c.fillStyle='rgba(60,50,40,.6)';c.fillText('WC',388.5,296);c.restore();
   // reception at the back of the lobby, Christmas tree on its left
   c.fillStyle='#8a5629';rr(c,402,321,12,3.5,1);c.fill();c.fillStyle='#f4f1ea';c.fillRect(402,321,12,1.2);
-  {const X=388,Y=324;c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.arc(X+.5,Y+.6,3.2,0,7);c.fill();[[3.2,'#2e7d32'],[2.3,'#388e3c'],[1.4,'#43a047']].forEach(([r,col])=>{c.fillStyle=col;c.beginPath();for(let k=0;k<16;k++){const a=k*Math.PI/8,rr2=k%2?r*.7:r;c.lineTo(X+rr2*Math.cos(a),Y+rr2*Math.sin(a));}c.fill();});
+  {const X=428,Y=343.5;c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.arc(X+.5,Y+.6,3.2,0,7);c.fill();[[3.2,'#2e7d32'],[2.3,'#388e3c'],[1.4,'#43a047']].forEach(([r,col])=>{c.fillStyle=col;c.beginPath();for(let k=0;k<16;k++){const a=k*Math.PI/8,rr2=k%2?r*.7:r;c.lineTo(X+rr2*Math.cos(a),Y+rr2*Math.sin(a));}c.fill();});
    ['#e53935','#1e88e5','#fdd835','#e53935','#ffffff','#1e88e5'].forEach((col,k)=>{const a=k*1.05;c.fillStyle=col;c.beginPath();c.arc(X+2*Math.cos(a),Y+2*Math.sin(a),.35,0,7);c.fill();});c.fillStyle='#ffd54f';c.beginPath();c.arc(X,Y,.6,0,7);c.fill();}
   c.save();c.fillStyle='rgba(60,50,40,.45)';c.font='700 2px "Be Vietnam Pro"';c.textAlign='center';c.fillText('RECEPTION · SECURITY',408,331);c.restore();
   // the short ramp to B1 at the front left
