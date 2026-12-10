@@ -1136,20 +1136,21 @@ F1.walls=[
  // (Agribank · VIB), 95 m² front left = the lobby, with the short ramp to B1 at its left.
  [380,236,103,3,'e'],[380,236,3,120,'e'],[480,236,3,120,'e'],
  [383,263,35,1.5,'i'],[418,239,1.5,13,'i'],[418,258,1.5,6.5,'i'],
- [383,279,16,1.2,'i'],[399,284.6,1.5,30.4,'i'],[383,297,16,1.2,'i'],[383,315,3,1.5,'i'],[392,315,8.5,1.5,'i'],
+ // walkway (owner's mark-up, 12/2026: "đây là lối đi"): from the lift corridor round the foot of the lifts, up between the WC and the lifts to the stairs
+ [383,279,11,1.2,'i'],[394,279,1.5,6,'i'],[394,291,1.5,12,'i'],[394,309,1.5,7.5,'i'],[383,297,11,1.2,'i'],[383,315,12.5,1.5,'i'],
  [436.6,239,1.5,29,'i'],[436.6,275,1.5,77,'i'],[438,283.5,42,1.5,'i'],[466,285,1.5,67,'i'],
  [383,332,13,1.5,'i'],[396,332,1.5,20,'i'],
  [396,352,2,4,'g'],[414,352,22.6,4,'g'],[436.6,352,7,4,'g'],[455.6,352,10.4,4,'g'],[466,352,3,4,'g'],[478,352,2,4,'g'],
 ].map(g);
 SHOPS.forEach(s=>{F1.walls.push(g([s.x,300,s.w,3,'i']),g([s.x,300,2,62,'i']),g([s.x+s.w-2,300,2,62,'i']));});
-F1.doors=[[398,352,16,4],[443.6,352,12,4],[469,352,9,4],[418,252,1.5,6],[436.6,268,1.5,7],[399,279.2,1.5,5.4],[386,315,6,1.5]].map(g);
+F1.doors=[[398,352,16,4],[443.6,352,12,4],[469,352,9,4],[418,252,1.5,6],[436.6,268,1.5,7],[394,285,1.5,6],[394,303,1.5,6]].map(g);
 // blocks (buildings, road, trees...) — not walkable
 const B1L=[
  [120,262,260,38],[483,262,357,38],[120,300,5,62],[305,266,75,94],[483,266,142,96],[625,266,40,96],
  [120,407,335,33],[478,407,362,33],[120,440,335,15],[478,440,362,15],[120,455,335,30],[478,455,362,30],
  [120,505,142,135],[262,508,88,132],[350,508,102,132],[476,520,66,120],[542,508,80,132],[622,505,218,135],
  // HAREC interior
- [388,266.5,11,11],[406,267.5,10,10.5],[400.5,284.6,15.5,24],[402,321,12,3.5],[397,320.5,5,5],
+ [388,266.5,11,11],[406,267.5,10,10.5],[401,284.6,15,24],[402,321,12,3.5],[385.5,321.5,5,5],
  // Agribank / VIB counters, ATM
  [440,290,22,5],[468,290,10,5],[460,338,3.5,8],
  // black SUV left of the steps, motorbikes parked on the forecourt
@@ -1647,14 +1648,14 @@ function paint1(c){
   // core: stairs, goods lift, WC (gents with urinals / ladies), 3 lifts facing the lift corridor
   c.fillStyle='#8d8a84';c.fillRect(388,266.5,11,11);c.strokeStyle='#5f5b55';c.lineWidth=.3;for(let x=389.3;x<399;x+=1.3){c.beginPath();c.moveTo(x,266.5);c.lineTo(x,277.5);c.stroke();}
   c.fillStyle='#5d6168';c.fillRect(406,267.5,10,10.5);c.fillStyle='#8a8f98';c.fillRect(407,268.5,8,7.5);c.fillStyle='#c9ccd1';c.fillRect(407,276,8,2);
-  c.fillStyle='#dfe9ee';c.fillRect(383,280.2,16,16.8);c.fillRect(383,298.2,16,16.8);
-  c.fillStyle='#fff';[386,390,394].forEach(x=>{rr(c,x,281,2.4,2.4,.8);c.fill();});[[384,300],[384,306]].forEach(([x,y])=>{rr(c,x,y,3,4,1.2);c.fill();c.strokeStyle='#9aa';c.lineWidth=.2;c.stroke();});
-  [[384,288],[384,292.5]].forEach(([x,y])=>{rr(c,x,y,3,3.5,1.2);c.fill();});c.fillStyle='#cfd8dc';c.fillRect(395,309,3.5,5);
-  for(let i=0;i<3;i++){const y=284.6+i*8;c.fillStyle='#5d6168';c.fillRect(400.5,y,15.5,7.8);c.fillStyle='#8a8f98';c.fillRect(401.5,y+.8,12,6.2);c.fillStyle='#c9ccd1';c.fillRect(414,y+.9,2,6);c.fillStyle='#222';c.fillRect(414,y+3.75,2,0.3);}
-  c.save();c.fillStyle='rgba(60,50,40,.6)';c.font='800 2.2px "Be Vietnam Pro"';c.textAlign='center';c.fillStyle='#fff';c.fillText('THANG BỘ',393.5,272.6);c.fillStyle='rgba(60,50,40,.6)';c.fillText('WC',391,296);c.restore();
+  c.fillStyle='#dfe9ee';c.fillRect(383,280.2,11,16.8);c.fillRect(383,298.2,11,16.8);
+  c.fillStyle='#fff';[385.5,389].forEach(x=>{rr(c,x,281,2.4,2.4,.8);c.fill();});[[384,300],[384,306]].forEach(([x,y])=>{rr(c,x,y,3,4,1.2);c.fill();c.strokeStyle='#9aa';c.lineWidth=.2;c.stroke();});
+  [[384,288],[384,292.5]].forEach(([x,y])=>{rr(c,x,y,3,3.5,1.2);c.fill();});c.fillStyle='#cfd8dc';c.fillRect(389.5,309,3.5,5);
+  for(let i=0;i<3;i++){const y=284.6+i*8;c.fillStyle='#5d6168';c.fillRect(401,y,15,7.8);c.fillStyle='#8a8f98';c.fillRect(402,y+.8,11.5,6.2);c.fillStyle='#c9ccd1';c.fillRect(414,y+.9,2,6);c.fillStyle='#222';c.fillRect(414,y+3.75,2,0.3);}
+  c.save();c.fillStyle='rgba(60,50,40,.6)';c.font='800 2.2px "Be Vietnam Pro"';c.textAlign='center';c.fillStyle='#fff';c.fillText('THANG BỘ',393.5,272.6);c.fillStyle='rgba(60,50,40,.6)';c.fillText('WC',388.5,296);c.restore();
   // reception at the back of the lobby, Christmas tree on its left
   c.fillStyle='#8a5629';rr(c,402,321,12,3.5,1);c.fill();c.fillStyle='#f4f1ea';c.fillRect(402,321,12,1.2);
-  {const X=399.5,Y=323;c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.arc(X+.5,Y+.6,3.2,0,7);c.fill();[[3.2,'#2e7d32'],[2.3,'#388e3c'],[1.4,'#43a047']].forEach(([r,col])=>{c.fillStyle=col;c.beginPath();for(let k=0;k<16;k++){const a=k*Math.PI/8,rr2=k%2?r*.7:r;c.lineTo(X+rr2*Math.cos(a),Y+rr2*Math.sin(a));}c.fill();});
+  {const X=388,Y=324;c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.arc(X+.5,Y+.6,3.2,0,7);c.fill();[[3.2,'#2e7d32'],[2.3,'#388e3c'],[1.4,'#43a047']].forEach(([r,col])=>{c.fillStyle=col;c.beginPath();for(let k=0;k<16;k++){const a=k*Math.PI/8,rr2=k%2?r*.7:r;c.lineTo(X+rr2*Math.cos(a),Y+rr2*Math.sin(a));}c.fill();});
    ['#e53935','#1e88e5','#fdd835','#e53935','#ffffff','#1e88e5'].forEach((col,k)=>{const a=k*1.05;c.fillStyle=col;c.beginPath();c.arc(X+2*Math.cos(a),Y+2*Math.sin(a),.35,0,7);c.fill();});c.fillStyle='#ffd54f';c.beginPath();c.arc(X,Y,.6,0,7);c.fill();}
   c.save();c.fillStyle='rgba(60,50,40,.45)';c.font='700 2px "Be Vietnam Pro"';c.textAlign='center';c.fillText('LỄ TÂN · BẢO VỆ',408,331);c.restore();
   // the short ramp to B1 at the front left
