@@ -73,4 +73,5 @@
   bạn, dừng nói vài câu : lễ tân, pantry, máy in (tầng 8, theo `FL.zones`), phòng IT (3A), trưởng nhóm (ghế có nhãn
   **Trưởng nhóm** `l` cùng team; admin gắn nhãn trong trình sắp xếp), chỗ của bạn + tối đa 4 đồng đội cùng team gần nhất. Xếp chặng để ít đi
   thang máy. Không có chỗ ngồi → kết thúc ở khu làm việc chung. Test: `test/roster.test.js`.
+- **🏢 Tầng 1 giống đời thật** (chủ repo, 12/2026: "tôi muốn xây dựng lại giống đời thật, đây là toàn nhà, mũi tên chỉ vào lối vào", 2 ảnh phố): mặt tiền HAREC từ trái qua: **lối vào sảnh ở góc trái** · Agribank · VIB, bậc thềm, xe máy đỗ trước, CẤM ĐỖ. Sảnh thang máy đi qua hành lang phía sau hai ngân hàng (khối nhà phố `B1L` tách ra để chừa HAREC). Đổi bố trí thì thử `findPath` từ `start` tới thang máy và xuống B1.
 - Trả lời chủ repo bằng tiếng Việt, ngắn gọn. `npm test` phải pass trước khi push.
