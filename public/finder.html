@@ -1152,7 +1152,7 @@ const B1L=[
  [120,407,335,33],[478,407,362,33],[120,440,335,15],[478,440,362,15],[120,455,335,30],[478,455,362,30],
  [120,505,142,135],[262,508,88,132],[350,508,102,132],[476,520,66,120],[542,508,80,132],[622,505,218,135],
  // HAREC interior
- [383,271,15,8],[400,271,10,46],[407,322,2.5,11],[407,322,9,2.5],[403,331,4,2],
+ [383,271,15,8],[400,271,10,46],[401,336,5,5],[407,322,2.5,11],[407,322,9,2.5],[403,331,4,2],
  // Agribank / VIB counters, ATM
  [430,290,24,5],[461,290,16,5],[452,338,4,9],
  // black SUV left of the steps, motorbikes parked on the forecourt
@@ -1573,9 +1573,15 @@ function paint1(c){
   // ground + simple building blocks (no satellite imagery)
   c.fillStyle='#b9b3a7';c.fillRect(110,250,740,400);
   houses(c,120,262,720,38,'n');houses(c,120,505,142,135,'s1');
-  block(c,[305,266,75,94],'#e6dccb','#b9a98f',{ac:5,tank:2,canopy:[322,356,40]});
+  block(c,[305,266,75,94],'#f4f1ea','#c9c2b4',{ac:5,tank:2});
+  // white neighbour with tall arched windows (Chic-Land shop on the ground floor) and a roof garden
+  c.fillStyle='#5f8f45';c.fillRect(308,330,70,20);c.fillStyle='rgba(30,70,25,.5)';for(let i=0;i<14;i++){c.beginPath();c.arc(311+i*5,333+(i%3)*6,2.2,0,7);c.fill();}
+  for(let x=309;x<378;x+=14){c.fillStyle='#3d4a52';c.beginPath();c.moveTo(x,360);c.lineTo(x,354);c.arc(x+5,354,5,Math.PI,0);c.lineTo(x+10,360);c.fill();c.fillStyle='rgba(255,220,150,.35)';c.fillRect(x+1,354,8,6);}
+  c.fillStyle='#3a2f27';c.fillRect(326,357,16,3);c.fillStyle='#e0c27a';c.font='800 1.8px "Be Vietnam Pro"';c.textAlign='center';c.fillText('CHIC-LAND',334,359.3);
   block(c,[483,266,142,94],'#ecebe6','#bdbab0',{ac:8,tank:2,canopy:[500,358,110]});
-  block(c,[483,300,30,62],'#e8e0d0','#b9ab95',{});
+  block(c,[483,300,30,62],'#7f9c8a','#5d7a68',{});c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=.3;for(let x=485;x<512;x+=3){c.beginPath();c.moveTo(x,301);c.lineTo(x,361);c.stroke();}
+  // Agribank tower next door: red sign on its low podium front
+  c.fillStyle='#ad1f24';c.fillRect(545,357,40,4);c.fillStyle='#fff';c.font='800 3px "Be Vietnam Pro"';c.textAlign='center';c.fillText('AGRIBANK',565,360.2);
   block(c,[625,266,95,94],'#e4ddd2','#b5aa98',{ac:4,tank:1});
   block(c,[262,508,88,132],'#9cbf86','#6f9a5c',{lawn:true});
   block(c,[350,508,102,132],'#ddd6cb','#b0a594',{ac:6,tank:2});
@@ -1607,18 +1613,26 @@ function paint1(c){
   // red rope + NO PARKING stands in front of the banks
   c.strokeStyle='#d32f2f';c.lineWidth=.35;c.beginPath();c.moveTo(426,364.5);c.lineTo(482,364.5);c.stroke();
   [[434,382],[452,382],[470,382]].forEach(([x,y])=>{c.fillStyle='#777';c.beginPath();c.arc(x,y,1.1,0,7);c.fill();c.fillStyle='#1e5fb4';c.fillRect(x-4,y-4,8,3);c.fillStyle='#fff';c.font='800 1.5px "Be Vietnam Pro"';c.textAlign='center';c.fillText('NO PARKING',x,y-2);});
-  // planters by the lobby door
-  c.fillStyle='#6d4c41';c.fillRect(383,350,14,5);c.fillStyle='#4f8a3a';c.fillRect(383.6,350.4,12.8,3.2);
+  // planters stepping down beside the lobby steps, between the ramp and the steps
+  [[398.5,356],[398.5,359.5],[398.5,363],[478,356],[478,359.5],[478,363]].forEach(([x,y])=>{c.fillStyle='#8e3b2f';c.fillRect(x,y,4.5,3.2);c.fillStyle='#4f8a3a';c.beginPath();c.arc(x+2.25,y+1.4,2,0,7);c.fill();});
+  // over the ramp: small Agribank band + blue P sign
+  // umbrellas, parked motorbikes and a NO ENTRY sign in front of the neighbour
+  [[322,368,'#2b3a55'],[350,370,'#d8c7a3']].forEach(([x,y,col])=>{c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.arc(x+1,y+1,7,0,7);c.fill();c.fillStyle=col;c.beginPath();c.arc(x,y,7,0,7);c.fill();c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=.2;for(let a=0;a<6.28;a+=.785){c.beginPath();c.moveTo(x,y);c.lineTo(x+7*Math.cos(a),y+7*Math.sin(a));c.stroke();}});
+  c.fillStyle='#fff';c.beginPath();c.arc(343,384,3.4,0,7);c.fill();c.strokeStyle='#d32f2f';c.lineWidth=.6;c.stroke();c.fillStyle='#d32f2f';c.font='800 1.05px "Be Vietnam Pro"';c.fillText('NO ENTRY',343,384.5);
   // HAREC lobby
-  c.fillStyle='#e9e5dd';c.fillRect(400,271,80,82);
-  c.strokeStyle='rgba(150,140,125,.3)';c.lineWidth=.15;for(let x=400;x<480;x+=6){c.beginPath();c.moveTo(x,271);c.lineTo(x,352);c.stroke();}for(let y=271;y<352;y+=6){c.beginPath();c.moveTo(400,y);c.lineTo(480,y);c.stroke();}
+  // as in the lobby photo (owner, 12/2026): white walls, large light-grey polished tiles, yellow-green wall panels with tenant directory boards
+  c.fillStyle='#f0efec';c.fillRect(400,271,80,82);
+  c.strokeStyle='rgba(150,145,135,.28)';c.lineWidth=.15;for(let x=400;x<480;x+=8){c.beginPath();c.moveTo(x,271);c.lineTo(x,352);c.stroke();}for(let y=271;y<352;y+=8){c.beginPath();c.moveTo(400,y);c.lineTo(480,y);c.stroke();}
+  c.fillStyle='#c6d43a';c.fillRect(423,300,2,44);c.fillStyle='#9aa3a8';[304,316,328].forEach(y=>{c.fillRect(422.2,y,1.4,8);});
+  c.fillStyle='#b08a3a';c.font='800 1.6px "Be Vietnam Pro"';c.save();c.translate(424.4,322);c.rotate(Math.PI/2);c.textAlign='center';c.fillText('HAREC OFFICE BUILDING',0,0.5);c.restore();
   // the two banks: own floor, counter, sign over the glass front
   c.fillStyle='#f1ede6';c.fillRect(427,271,30,81);c.fillRect(459,271,21,81);
   c.fillStyle='#8a5629';c.fillRect(430,290,24,5);c.fillStyle='#b97d45';c.fillRect(430,290,24,2);c.fillRect(461,290,16,2);c.fillStyle='#1e5fb4';c.fillRect(461,292,16,3);
   c.fillStyle='#455a64';c.fillRect(452,338,4,9);c.fillStyle='#4fc3f7';c.fillRect(452.6,339,2.8,3);
   c.fillStyle='#ad1f24';c.fillRect(427,345,30,6);c.fillStyle='#fff';c.font='800 3.4px "Be Vietnam Pro"';c.textAlign='center';c.fillText('AGRIBANK',442,349.4);
   c.fillStyle='#1e5fb4';c.fillRect(459,345,21,6);c.fillStyle='#f57c00';c.fillRect(474,345,6,6);c.fillStyle='#fff';c.fillText('VIB',466,349.4);
-  c.fillStyle='#3a2f27';c.font='800 2.4px "Be Vietnam Pro"';c.fillText('HAREC BUILDING',412,349);
+  c.fillStyle='#3a2f27';c.fillRect(404,346,16,4.5);c.fillStyle='#e0c27a';c.font='800 2.6px "Be Vietnam Pro"';c.fillText('OFFICES',412,349.2);
+  c.fillStyle='#e8e2d6';c.fillRect(421.5,343,3,3);c.fillStyle='#3a2f27';c.font='800 2.4px "Be Vietnam Pro"';c.fillText('4',423,345.4);
   // red-brown granite columns + the white tensile canopy over the banks
   c.fillStyle='#8e3b2f';[399,423.5,456,479].forEach(x=>c.fillRect(x,350,3.5,6.5));
   c.fillStyle='rgba(255,255,255,.82)';c.fillRect(425,353,57,6);c.strokeStyle='#c9c4ba';c.lineWidth=.3;for(let x=428;x<482;x+=6.5){c.beginPath();c.moveTo(x,353);c.lineTo(x+3,359);c.stroke();}
@@ -1628,6 +1642,9 @@ function paint1(c){
   // reception desk + sofa
   c.fillStyle='#8a5629';rr(c,407,322,2.5,11,1);c.fill();rr(c,407,322,9,2.5,1);c.fill();rr(c,403,331,6,2,1);c.fill();
   c.fillStyle='#b97d45';c.fillRect(407.4,322.4,8.2,1.1);c.fillRect(407.4,322.4,1.1,10.2);
+  {const X=403.5,Y=338.5;c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.arc(X+.5,Y+.6,3.2,0,7);c.fill();[[3.2,'#2e7d32'],[2.3,'#388e3c'],[1.4,'#43a047']].forEach(([r,col])=>{c.fillStyle=col;c.beginPath();for(let k=0;k<16;k++){const a=k*Math.PI/8,rr2=k%2?r*.7:r;c.lineTo(X+rr2*Math.cos(a),Y+rr2*Math.sin(a));}c.fill();});
+   ['#e53935','#1e88e5','#fdd835','#e53935','#ffffff','#1e88e5'].forEach((col,k)=>{const a=k*1.05;c.fillStyle=col;c.beginPath();c.arc(X+2*Math.cos(a),Y+2*Math.sin(a),.35,0,7);c.fill();});c.fillStyle='#ffd54f';c.beginPath();c.arc(X,Y,.6,0,7);c.fill();
+   [['#c62828',X+2.4,Y+2.4],['#c9a227',X-2.8,Y+2.2]].forEach(([col,x,y])=>{c.fillStyle=col;c.fillRect(x-.8,y-.8,1.6,1.6);});}
   c.save();c.translate(414,320);c.fillStyle='rgba(60,50,40,.45)';c.font='700 2px "Be Vietnam Pro"';c.textAlign='center';c.fillText('RECEPTION · SECURITY',0,0);c.restore();
   // left strip: stairs · WC · corridor, then the short ramp to B1 at the front
   c.fillStyle='#e9e5dd';c.fillRect(383,271,15,60);
@@ -1640,6 +1657,8 @@ function paint1(c){
   c.fillStyle='rgba(255,210,0,.85)';for(let y=337;y<356;y+=6){c.beginPath();c.moveTo(383,y);c.lineTo(398,y-3);c.lineTo(398,y-1.4);c.lineTo(383,y+1.6);c.fill();}
   c.fillStyle='rgba(0,0,0,.35)';c.fillRect(383,333,15,6);
   c.fillStyle='#fff';c.font='800 2.4px "Be Vietnam Pro"';c.textAlign='center';c.fillText('DOWN TO B1',390.5,346);
+  c.fillStyle='#ad1f24';c.fillRect(383,353,15,3);c.fillStyle='#fff';c.font='800 1.7px "Be Vietnam Pro"';c.textAlign='center';c.fillText('AGRIBANK',390.5,355);
+  c.fillStyle='#1e5fb4';c.fillRect(394.5,349,3,3);c.fillStyle='#fff';c.font='800 2.4px "Be Vietnam Pro"';c.fillText('P',396,351.4);
   // shops
   [...SHOPS].forEach(s=>{
     c.fillStyle='#e8e2d6';c.fillRect(s.x+2,303,s.w-4,59);
@@ -1660,7 +1679,7 @@ function paint1(c){
   // labels
   const lab=(t,x,y,s,col)=>{s*=1.2;c.font=`800 ${s}px "Be Vietnam Pro"`;c.textAlign='center';c.lineJoin='round';c.lineWidth=s*0.35;c.strokeStyle='rgba(0,0,0,.8)';c.strokeText(t,x,y);c.fillStyle=col||'#fff';c.fillText(t,x,y);};
   lab('LANG HA STREET',300,432,6);lab('LANG HA STREET',700,479,6);
-  lab('The Pearl Hotel',342,316,4);lab('Agribank Headquarters',555,316,4);
+  lab('Chic-Land',342,316,4);lab('Agribank Headquarters',555,316,4);
   lab('US Embassy',306,560,4.2);lab('Lane 5 Lang Ha',464,600,3.2);lab('HAREC Building · 4A Lang Ha',441,266,4.2,'#ffe7a8');
   lab('↑ residential area',230,285,3.4,'rgba(255,255,255,.8)');lab('PEDESTRIAN CROSSING',466,404,2.4);
   c.restore();
@@ -1670,6 +1689,7 @@ function paint1(c){
   F1.seats.filter(s=>s.stool).forEach(s=>{c.fillStyle=['#2e86c1','#c0392b','#2e86c1','#16a085'][s.id%4];c.beginPath();c.arc(s.x,s.y,3.6,0,7);c.fill();c.strokeStyle='rgba(0,0,0,.3)';c.lineWidth=.4;c.stroke();});
   chair(c,412.5*G1,328*G1,'L','#2b2b2b',4.4);
   drawCar(c,370.5*G1,372*G1,[0,-1],'#1b1d22',false,46,21);
+  [308,312,316,330,334,338,354,358].forEach((x,i)=>drawMoto(c,x*G1,(x<345?378:382)*G1,[0,1],['#1a1a1a','#c0392b','#ecf0f1','#2c3e50'][i%4],null,1.25));
   [430,434,438,442,446,454,458,462,466,470,474,478].forEach((x,i)=>drawMoto(c,x*G1,369.5*G1,[0,1],['#1a1a1a','#ecf0f1','#2c3e50','#c0392b','#7f8c8d','#ecf0f1'][i%6],null,1.25));
   for(let x=150;x<840;x+=80){[[x,404],[x+40,488]].forEach(([lx,ly])=>{const X=lx*G1,Y=ly*G1;c.fillStyle='#3a3d42';c.beginPath();c.arc(X,Y,2.6,0,7);c.fill();c.fillStyle='#fff3c4';c.beginPath();c.arc(X,Y,1.3,0,7);c.fill();});}
   TREES1.forEach(([x,y])=>{plant(c,x,y,13);c.fillStyle='rgba(40,80,30,.35)';c.beginPath();c.arc(x,y,13,0,7);c.fill();plant(c,x+2,y-2,9);});

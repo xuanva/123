@@ -89,6 +89,10 @@ Mỗi người đăng nhập bằng **tên + mật khẩu** (lần đầu tự t
 lần đăng nhập sau (kể cả trên máy khác) vào thẳng văn phòng. Tài khoản gắn với **tên**, nên chuyển chỗ không mất tài khoản. Khách
 ("Tham quan") được lưu trên máy đó.
 
+### 🧧 Đếm ngược Tết
+
+Trong sảnh tầng 1 có bảng LED đỏ đếm số ngày còn lại tới mùng 1 Tết (theo giờ Việt Nam); đứng trong sảnh hoặc sân trước thì hiện thêm dòng "Còn N ngày nữa là Tết …" ở dưới màn hình.
+
 ### 🧭 Tour lần đầu với Linh
 
 Lần đầu vào app (mỗi máy một lần), Linh (Nhân sự) đi trước dẫn bạn: lễ tân → pantry → máy in (tầng 8) → phòng IT (tầng 3A) → chỗ

@@ -95,6 +95,7 @@
     try { keepProfile(); } catch (e) { console.error('finder profile', e); }
     try { rememberMe(); } catch (e) { console.error('finder remember', e); }
     try { tourSetup(); } catch (e) { console.error('finder tour', e); }
+    try { tetSetup(); } catch (e) { console.error('finder tet', e); }
   });
 
   /* ---------- your character follows you to the next sign-in, on any device ----------
@@ -1229,6 +1230,50 @@
       if (!seen && !TOUR && !DLG) setTimeout(tourStart, 1500);
     }, 500);
     F.tour = tourStart;
+  }
+
+  /* ---------- 🧧 countdown to the Lunar New Year holiday, in the HAREC lobby (owner, 12/2026: "tại sảnh hãy để thêm dòng
+     đếm ngược số ngày còn lại cho đến nghỉ tết âm lịch"). Counts Vietnam days to mùng 1 Tết. ---------- */
+  var TET = [['2027-02-06', 'Đinh Mùi'], ['2028-01-26', 'Mậu Thân'], ['2029-02-13', 'Kỷ Dậu'], ['2030-02-03', 'Canh Tuất'], ['2031-01-23', 'Tân Hợi']];
+  function tetInfo(now) {
+    var vn = Math.floor(((now || Date.now()) + 7 * 3600e3) / 864e5);           // today's date number, Vietnam time
+    for (var i = 0; i < TET.length; i++) {
+      var d = Math.floor(Date.parse(TET[i][0] + 'T00:00:00Z') / 864e5), left = d - vn;
+      if (left > -7) return { left: left, year: TET[i][1], y: TET[i][0].slice(0, 4), date: TET[i][0].split('-').reverse().join('/') };
+    }
+    return null;
+  }
+  function tetText(short) {
+    var k = tetInfo(); if (!k) return '';
+    if (k.left <= 0) return t('🧧 Chúc mừng năm mới ' + k.year + ' ' + k.y + '!', '🧧 Happy Lunar New Year ' + k.y + '!');
+    if (short) return t('TẾT ' + k.year.toUpperCase() + ' · CÒN ' + k.left + ' NGÀY', 'LUNAR NEW YEAR · ' + k.left + ' DAYS');
+    return t('🧧 Còn <b>' + k.left + ' ngày</b> nữa là Tết ' + k.year + ' (mùng 1: ' + k.date + ')', '🧧 <b>' + k.left + ' days</b> to the Lunar New Year (' + k.date + ')');
+  }
+  function tetDraw() {
+    if (typeof FL === 'undefined' || FL.id !== '1') { var c0 = document.getElementById('tetChip'); if (c0) c0.style.display = 'none'; return; }
+    var G = 2.6, x0 = 404 * G, y0 = 340.5 * G, w = 17 * G, h = 5 * G;
+    ctx.setTransform(DPR * cam.z, 0, 0, DPR * cam.z, DPR * (VW / 2 - cam.x * cam.z), DPR * (VH / 2 - cam.y * cam.z));
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x0 + 1, y0 + 1.5, w, h);
+    ctx.fillStyle = '#b71c1c'; ctx.fillRect(x0, y0, w, h); ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 0.8; ctx.strokeRect(x0 + 0.6, y0 + 0.6, w - 1.2, h - 1.2);
+    ctx.fillStyle = '#ffe082'; ctx.textAlign = 'center'; ctx.font = '800 ' + (h * 0.42) + 'px "Be Vietnam Pro"';
+    var tx = tetText(true).replace(/^🧧 /, ''); while (ctx.measureText(tx).width > w - 3 && parseFloat(ctx.font.split(' ')[1]) > 2) ctx.font = '800 ' + (parseFloat(ctx.font.split(' ')[1]) - 0.3) + 'px "Be Vietnam Pro"';
+    ctx.fillText(tx, x0 + w / 2, y0 + h * 0.66);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    // the line on screen while you stand in the lobby or on the forecourt
+    var z = zoneAt(player.x, player.y), here = /HAREC Building lobby|Sảnh toà nhà HAREC|Building forecourt|Sân trước toà nhà/.test(z);
+    var chip = document.getElementById('tetChip');
+    if (!chip) { chip = document.createElement('div'); chip.id = 'tetChip'; document.body.appendChild(chip); }
+    var html = tetText(false); if (chip.innerHTML !== html) chip.innerHTML = html;
+    chip.style.display = here && html && !DLG ? 'block' : 'none';
+  }
+  function tetSetup() {
+    var css = document.createElement('style');
+    css.textContent = '#tetChip{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:8990;background:#b71c1c;color:#ffe9a8;border:2px solid #ffd54f;' +
+      'border-radius:999px;padding:7px 16px;font:600 14px "Be Vietnam Pro",sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);white-space:nowrap;display:none;pointer-events:none}#tetChip b{color:#fff}';
+    document.head.appendChild(css);
+    var r1 = window.render;
+    window.render = function () { r1.apply(this, arguments); try { tetDraw(); } catch (e) {} };
+    F.tet = tetInfo;
   }
 
   /* 🖨 a plan anyone can read on paper: per floor, the floor map with every seat numbered and the short name, then the list */
