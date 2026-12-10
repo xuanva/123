@@ -546,7 +546,9 @@ const LOUNGE_TABLES=[];   // owner, 12/2026: "xóa mấy cái ghế này đi" (t
 LOUNGE_TABLES.forEach(([x,y])=>solid(x-5,y-5,10,10));
 F8.walls.forEach(w=>solid(w[0],w[1],w[2],w[3]));
 
-F8.plants=[[612,444,5],[937,381,0],[1058,262,3.5],[431,343,4],[431,512,4],[1076,530,4],[1122,676,4],[560,341,4],[690,465,3.5],[912,465,3.5],[862,514,0],[1056,453,3.5]].filter(p=>p[2]>0);
+// Christmas tree in the reception lobby, right end (owner 12/2026)
+solid(902,457,20,20);
+F8.plants=[[612,444,5],[937,381,0],[1058,262,3.5],[431,343,4],[431,512,4],[1076,530,4],[1122,676,4],[560,341,4],[690,465,3.5],[912,465,0],[862,514,0],[1056,453,3.5]].filter(p=>p[2]>0);
 
 // zones (first match wins)
 F8.zones=[
@@ -1275,6 +1277,16 @@ SEATS.forEach(s=>{s.dir=s.face==='L'?[-1,0]:s.face==='R'?[1,0]:s.face==='U'?[0,-
 const PEOPLE=SEATS.filter(s=>s.name);
 function zoneAt(x,y,f){f=f||FL;for(const [n,rs] of f.zones) for(const r of rs) if(x>=r[0]&&x<=r[0]+r[2]&&y>=r[1]&&y<=r[1]+r[3]) return n; return '';}
 
+// a small Christmas tree seen from above (star on top, baubles)
+function xmasTree(c,X,Y,s){c.save();c.translate(X,Y);c.scale(s,s);c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.arc(.5,.6,3.2,0,7);c.fill();
+  [[3.2,'#2e7d32'],[2.3,'#388e3c'],[1.4,'#43a047']].forEach(([r,col])=>{c.fillStyle=col;c.beginPath();for(let k=0;k<16;k++){const a=k*Math.PI/8,rr2=k%2?r*.7:r;c.lineTo(rr2*Math.cos(a),rr2*Math.sin(a));}c.fill();});
+  ['#e53935','#1e88e5','#fdd835','#e53935','#ffffff','#1e88e5'].forEach((col,k)=>{const a=k*1.05;c.fillStyle=col;c.beginPath();c.arc(2*Math.cos(a),2*Math.sin(a),.35,0,7);c.fill();});
+  c.fillStyle='#ffd54f';c.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?.3:.75;c.lineTo(r*Math.cos(a),r*Math.sin(a));}c.fill();c.restore();}
+// a string of small Vietnamese flags (red, yellow star) hung between two points, sagging a little
+function vnBunting(c,x1,y1,x2,y2,n,sag){const pt=t=>[x1+(x2-x1)*t,y1+(y2-y1)*t+Math.sin(Math.PI*t)*sag];
+  c.strokeStyle='rgba(80,60,40,.7)';c.lineWidth=.35;c.beginPath();for(let i=0;i<=40;i++){const [x,y]=pt(i/40);i?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();
+  for(let i=1;i<n;i++){const [x,y]=pt(i/n);c.fillStyle='rgba(0,0,0,.15)';c.fillRect(x-1.7,y+.6,3.6,2.6);c.fillStyle='#da251d';c.fillRect(x-1.8,y+.2,3.6,2.5);
+    c.fillStyle='#ffde00';c.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?.38:.95;c.lineTo(x+r*Math.cos(a),y+1.45+r*Math.sin(a));}c.fill();}}
 function paint8(c){
   // street
   c.fillStyle='#34383f';c.fillRect(355,120,40,620);
@@ -1411,6 +1423,9 @@ function paint8(c){
   lab('PANTRY',508,338,5.4);lab('PHÒNG NGHỈ',505,240,4);lab('WC',630,195,5,'rgba(60,80,90,.6)');lab('WC',760,186,5,'rgba(60,80,90,.6)');
   lab('THANG MÁY',715,282,4.2,'rgba(255,255,255,.75)');lab('THANG BỘ',881,236,4,'rgba(60,55,50,.6)');lab('KHO',1000,212,5,'rgba(60,55,50,.6)');
   lab('SẢNH THANG MÁY',715,330,5,'rgba(90,80,70,.55)');lab('SẢNH PHỤ',926,300,4.5,'rgba(90,80,70,.55)');
+  // Vietnamese flags hung over the reception lobby and a Christmas tree at its right end (owner 12/2026: "treo những lá cờ việt nam nhỏ ở đây và cây thông giáng sinh ở đây")
+  vnBunting(c,585,458,898,458,36,5);vnBunting(c,585,480,898,480,36,5);vnBunting(c,682,357,682,447,10,0);
+  xmasTree(c,912,467,2.9);
   lab('LỄ TÂN',650,446,5);lab('PHÒNG HỌP 1',740,444,3.6,'rgba(255,255,255,.55)');lab('PHÒNG HỌP 2',846,444,3.6,'rgba(255,255,255,.55)');lab('TỔNG GIÁM ĐỐC',995,447,4.2);
   lab('PHÒNG NHÂN SỰ',1030,340,3.6);lab('MÁY IN',814,497,3.4);lab('KHU LÀM VIỆC MỞ',500,546,4.6,'rgba(255,255,255,.7)');
   lab('GÓC CỬA SỔ',1102,610,3.8);lab('HÀNH LANG',559,440,3.6,'rgba(255,255,255,.65)');lab('CIVIL · MEP',476,370,3.4);
