@@ -1158,7 +1158,7 @@ const B1L=[
  [120,407,335,33],[478,407,362,33],[120,440,335,15],[478,440,362,15],[120,455,335,30],[478,455,362,30],
  [120,505,142,135],[262,508,88,132],[350,508,102,132],[476,520,66,120],[542,508,80,132],[622,505,218,135],
  // HAREC interior
- [388,266.5,11,11],[406,272.5,9.5,12.1],[401,284.6,15,24],[402,321,12,3.5],[385.5,321.5,5,5],
+ [388,266.5,11,11],[404.7,273.8,12.1,9.5],[401,284.6,15,24],[402,321,12,3.5],[385.5,321.5,5,5],
  // Agribank / VIB counters, ATM
  [440,290,22,5],[468,290,10,5],[460,338,3.5,8],
  // black SUV left of the steps, motorbikes parked on the forecourt
@@ -1655,7 +1655,7 @@ function paint1(c){
   c.fillStyle='#5b4a3b';c.fillRect(399,356,14,1.4);
   // core: stairs, goods lift, WC (gents with urinals / ladies), 3 lifts with doors to the walkway by the WC
   c.fillStyle='#8d8a84';c.fillRect(388,266.5,11,11);c.strokeStyle='#5f5b55';c.lineWidth=.3;for(let x=389.3;x<399;x+=1.3){c.beginPath();c.moveTo(x,266.5);c.lineTo(x,277.5);c.stroke();}
-  c.fillStyle='#5d6168';c.fillRect(406,272.5,9.5,12.1);c.fillStyle='#8a8f98';c.fillRect(408,273.5,6.5,10.1);c.fillStyle='#c9ccd1';c.fillRect(406.3,274.5,1.7,8);
+  c.fillStyle='#5d6168';c.fillRect(404.7,273.8,12.1,9.5);c.fillStyle='#8a8f98';c.fillRect(405.7,275.8,10.1,6.5);c.fillStyle='#c9ccd1';c.fillRect(406.7,274.1,8,1.7);
   c.fillStyle='#dfe9ee';c.fillRect(383,280.2,11,16.8);c.fillRect(383,298.2,11,16.8);
   c.fillStyle='#fff';[385.5,389].forEach(x=>{rr(c,x,281,2.4,2.4,.8);c.fill();});[[384,300],[384,306]].forEach(([x,y])=>{rr(c,x,y,3,4,1.2);c.fill();c.strokeStyle='#9aa';c.lineWidth=.2;c.stroke();});
   [[384,288],[384,292.5]].forEach(([x,y])=>{rr(c,x,y,3,3.5,1.2);c.fill();});c.fillStyle='#cfd8dc';c.fillRect(389.5,309,3.5,5);
