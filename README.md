@@ -44,7 +44,7 @@ tiến độ, biết ai đang online và hỏi AI. Ra ngoài claude.ai thì khô
 Không có server (mở file trực tiếp) thì game vẫn chơi được một mình, như trên claude.ai khi chưa đăng nhập.
 
 Thay đổi so với file thiết kế gốc (chỉ những dòng này):
-- Tầng 8: treo dây cờ Việt Nam nhỏ theo phác thảo của chủ repo (5 dây võng từ vách kính tới vách gỗ lễ tân, 6 dây thả xuống trước 2 phòng họp) và đặt cây thông Giáng sinh cạnh chữ Lễ tân (thay chậu cây).
+- Tầng 8: treo dây cờ Việt Nam nhỏ theo phác thảo của chủ repo (các dây võng từ vách kính tới vách gỗ lễ tân; trước 2 phòng họp không treo cờ) và đặt cây thông Giáng sinh cạnh chữ Lễ tân (thay chậu cây).
 - Tầng 1: bỏ chữ diện tích "S = … m²"; thêm tường theo đánh dấu của chủ repo (hành lang thang máy có cửa vào dải sau, dưới WC, cạnh cây thông); thang hàng dời xuống sát dãy 3 thang khách, cửa quay sang lối đi; dãy 3 thang khách cửa quay sang phải ra hành lang thang máy; tường trên hành lang thang máy đóng kín; 2 bãi xe máy dọc hai bên toà nhà; Agribank và VIB đóng cửa (mặt kính liền); thang hàng xoay 90° sang phải, cửa quay lên; vách cạnh dốc B1 chỉ đúng đoạn đánh dấu, thẳng hàng vách dốc, cây thông ra sảnh cạnh cửa vào.
 - thêm `<script src="claude-shim.js">` và `<script src="lang.js">` (nút 🌐 VI / EN) trước `</head>`;
 - link mời bạn (`GAME_URL`) = địa chỉ của app thay cho link claude.ai; 4 câu chữ nhắc "claude.ai" đổi cho đúng;
