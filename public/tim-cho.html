@@ -536,7 +536,7 @@ BT.desks.filter(d=>d.ws).forEach(d=>solid(d.x-1,d.y+d.h,d.w+2,d.ws&&d.y===555?14
 const F={
  kitchen:solid(583,150,14,52), counterTop:solid(457,141,124,11), fridge:solid(562,141,19,21), bins:solid(568,298,12,38), sofa:solid(458,174,10,57),
  bench:solid(429,258,10,72), bar:solid(443,341,93,14),
- recDesk:solid(601,373,14,57), display:solid(668,352,18,88), lowCab:solid(602,502,116,22), printer:solid(752,502,76,22), woodWall1:solid(579,498.5,139,3.5), woodWall2:solid(752,498.5,101,3.5), woodWall3:solid(749,553,3.5,125), bigPlant:solid(852,503,16,22),
+ recDesk:solid(601,373,14,57), sofa:solid(667,378,19,39), sideTable:solid(667,420,19,17), lowCab:solid(602,502,116,22), printer:solid(752,502,76,22), woodWall1:solid(579,498.5,139,3.5), woodWall2:solid(752,498.5,101,3.5), woodWall3:solid(749,553,3.5,125), bigPlant:solid(852,503,16,22),
  meetTable:solid(707,390,66,23), meetTable2:solid(813,390,66,23), screen:solid(890,385,6,37), screen2:solid(690,385,5,37),
  sofaD:solid(945,370,51,14), coffee:solid(963,388,11,11), dirDesk:solid(1014,398,48,15), dirSide:solid(1050,370,12,28),
  rwsCab:solid(932,461,20,64), rwsCab2:solid(1050,461,13,60),
@@ -1355,9 +1355,15 @@ function paint8(c){
   c.fillStyle='#b97d45';rr(c,601,373,14,57,6);c.fill();c.fillStyle='#d79a5b';rr(c,604,375,10,53,4);c.fill();
   c.fillStyle='rgba(255,180,90,.55)';c.fillRect(614,376,2,51);
   c.fillStyle='#222';c.fillRect(603,395,2,10);
-  // curved display wall
-  c.fillStyle='#8a5629';rr(c,668,352,18,88,8);c.fill();c.fillStyle='#d6a24a';rr(c,671,358,4,76,2);c.fill();
-  c.fillStyle='#efe9df';c.beginPath();c.arc(678,400,4,0,7);c.fill();
+  // sofa against the meeting-room wall, facing reception, and a low table below it (owner 12/2026: "sofa và cái bàn")
+  c.fillStyle='rgba(0,0,0,.15)';rr(c,668,379.5,19,39,3);c.fill();
+  c.fillStyle='#4f6470';rr(c,667,378,19,39,3);c.fill();
+  c.fillStyle='#3e505b';rr(c,680,378,6,39,2);c.fill();c.fillRect(667,378,19,4);c.fillRect(667,413,19,4);
+  c.fillStyle='#6a8290';[382.5,394.5,406].forEach(y=>{rr(c,668.5,y,11,10.5,2);c.fill();});
+  c.fillStyle='#e8d9b5';rr(c,681,385,4,6,1.5);c.fill();rr(c,681,404,4,6,1.5);c.fill();
+  c.fillStyle='rgba(0,0,0,.15)';rr(c,668,421.5,19,17,6);c.fill();
+  c.fillStyle='#8a5629';rr(c,667,420,19,17,6);c.fill();c.fillStyle='#a8703b';rr(c,668.5,421.5,16,14,5);c.fill();
+  c.fillStyle='#efe9df';c.beginPath();c.arc(676.5,428.5,2.6,0,7);c.fill();plant(c,676.5,428.5,2);
   // brand wall
   c.fillStyle='#8a5629';c.fillRect(584,362,4,80);
   c.save();c.translate(586.2,402);c.rotate(Math.PI/2);c.fillStyle='#f3cf86';c.font='800 4px "Be Vietnam Pro"';c.textAlign='center';c.fillText('4A LANG HA',0,1.4);c.restore();
