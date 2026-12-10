@@ -1116,7 +1116,7 @@ function outfitGlam(c,lv,side,fx,back,t,seated,walk){
    coordinates written in rotated-satellite pixels ("rot"), world = rot × 2.6 */
 const G1=2.6; const g=a=>a.map(n=>typeof n==='number'?n*G1:n);
 const F1=newFloor('1',{name:'Floor 1',x0:312,y0:690,w:1872,h:975,plan:null,
-  spawn:g([444,293]),liftZone:g([416,284,56,10]),liftFront:g([444,290]),mini:[312,690,2184,1665],outdoor:true,
+  spawn:g([416,296]),liftZone:g([410,274,8,42]),liftFront:g([415,296]),mini:[312,690,2184,1665],outdoor:true,
   start:g([412,376]),
   portals:[{zone:g([383,292,14,16]),to:'B1',spawn:[66,205],text:'Car going down to B1'}]});
 F1.poly=[[120,266],[840,266],[840,640],[120,640]].map(g);
@@ -1134,7 +1134,7 @@ F1.walls=[
  [380,268,102,3,'e'],[480,268,3,88,'e'],[380,268,3,88,'e'],[398,271,2,85,'i'],
  // ground floor as on Lang Ha (owner's street view, 12/2026): building lobby on the left · Agribank · VIB
  [400,352,3,4,'g'],[421,352,4,4,'g'],
- [425,298,55,2,'i'],[425,300,2,52,'i'],[457,300,2,52,'i'],
+ [425,271,2,81,'i'],[457,271,2,81,'i'],
  [427,352,10,4,'g'],[449,352,8,4,'g'],[459,352,6,4,'g'],[475,352,5,4,'g'],
 ].map(g);
 SHOPS.forEach(s=>{F1.walls.push(g([s.x,300,s.w,3,'i']),g([s.x,300,2,62,'i']),g([s.x+s.w-2,300,2,62,'i']));});
@@ -1145,9 +1145,9 @@ const B1L=[
  [120,407,335,33],[478,407,362,33],[120,440,335,15],[478,440,362,15],[120,455,335,30],[478,455,362,30],
  [120,505,142,135],[262,508,88,132],[350,508,102,132],[476,520,66,120],[542,508,80,132],[622,505,218,135],
  // HAREC interior
- [416,271,56,12],[470,271,10,28],[401,316,5,16],
+ [400,271,10,46],[407,322,2.5,11],[407,322,9,2.5],[403,331,4,2],
  // Agribank / VIB counters, ATM
- [430,304,24,5],[461,304,16,5],[452,338,4,9],
+ [430,290,24,5],[461,290,16,5],[452,338,4,9],
  // black SUV left of the steps, motorbikes parked on the forecourt
  [366,363,9,18],[428,366,20,7],[452,366,28,7],
 ];
@@ -1187,8 +1187,8 @@ const BANHMI={name:'Banh mi · sticky rice at the alley',kind:'Pate banh mi, xoi
 [[492,512],[515,512]].forEach(([x,y])=>foodTable(x*G1,y*G1,BANHMI,0.5));
 F1.crowd.push({x:463*G1,y:510*G1,dir:[1,0],seated:false,look:defaultLook('banhmi'),keeper:true});
 // building staff
-addSeat('|||',410*G1,324*G1,'L','','lobby',{label:'Reception · building security',nopick:true});
-F1.crowd.push({x:414*G1,y:340*G1,dir:[0,1],seated:false,look:{skin:1,hair:'short',hairC:0,shirt:2,pants:0,acc:'cap'},keeper:true,label:'Security'});
+addSeat('|||',412.5*G1,328*G1,'L','','lobby',{label:'Reception · building security',nopick:true});
+F1.crowd.push({x:419*G1,y:340*G1,dir:[0,1],seated:false,look:{skin:1,hair:'short',hairC:0,shirt:2,pants:0,acc:'cap'},keeper:true,label:'Security'});
 // pedestrians
 F1.peds=[];
 for(let i=0;i<14;i++){const r=rng(500+i);const north=i<9;F1.peds.push({x:(130+r()*700)*G1,y:(north?(r()<.5?368:392):494)*G1,sp:(18+r()*14)*(r()<.5?-1:1),look:defaultLook('ped'+i)});}
@@ -1205,8 +1205,8 @@ F1.places['Agribank Lang Ha']={title:'Agribank · HAREC Building',desc:'Agribank
 F1.places['VIB Lang Ha']={title:'VIB · HAREC Building',desc:'VIB (Vietnam International Bank) branch on the ground floor, right of Agribank.'};
 F1.places['Way down to basement B1']={title:'Way down to basement B1',desc:'Ramp down to the parking basement (illustrative). Keep walking in to go down.'};
 F1.zones=[
- ['Agribank Lang Ha',[[425,300,32,52]]],
- ['VIB Lang Ha',[[457,300,23,52]]],
+ ['Agribank Lang Ha',[[425,271,32,81]]],
+ ['VIB Lang Ha',[[457,271,23,81]]],
  ['HAREC Building lobby',[[400,270,82,86]]],
  ['Way down to basement B1',[[380,270,20,90]]],
  ['Building forecourt',[[380,356,102,32]]],
@@ -1604,8 +1604,8 @@ function paint1(c){
   c.fillStyle='#e9e5dd';c.fillRect(400,271,80,82);
   c.strokeStyle='rgba(150,140,125,.3)';c.lineWidth=.15;for(let x=400;x<480;x+=6){c.beginPath();c.moveTo(x,271);c.lineTo(x,352);c.stroke();}for(let y=271;y<352;y+=6){c.beginPath();c.moveTo(400,y);c.lineTo(480,y);c.stroke();}
   // the two banks: own floor, counter, sign over the glass front
-  c.fillStyle='#f1ede6';c.fillRect(427,300,30,52);c.fillRect(459,300,21,52);
-  c.fillStyle='#8a5629';c.fillRect(430,304,24,5);c.fillStyle='#b97d45';c.fillRect(430,304,24,2);c.fillRect(461,304,16,2);c.fillStyle='#1e5fb4';c.fillRect(461,306,16,3);
+  c.fillStyle='#f1ede6';c.fillRect(427,271,30,81);c.fillRect(459,271,21,81);
+  c.fillStyle='#8a5629';c.fillRect(430,290,24,5);c.fillStyle='#b97d45';c.fillRect(430,290,24,2);c.fillRect(461,290,16,2);c.fillStyle='#1e5fb4';c.fillRect(461,292,16,3);
   c.fillStyle='#455a64';c.fillRect(452,338,4,9);c.fillStyle='#4fc3f7';c.fillRect(452.6,339,2.8,3);
   c.fillStyle='#ad1f24';c.fillRect(427,345,30,6);c.fillStyle='#fff';c.font='800 3.4px "Be Vietnam Pro"';c.textAlign='center';c.fillText('AGRIBANK',442,349.4);
   c.fillStyle='#1e5fb4';c.fillRect(459,345,21,6);c.fillStyle='#f57c00';c.fillRect(474,345,6,6);c.fillStyle='#fff';c.fillText('VIB',466,349.4);
@@ -1614,12 +1614,12 @@ function paint1(c){
   c.fillStyle='#8e3b2f';[399,423.5,456,479].forEach(x=>c.fillRect(x,350,3.5,6.5));
   c.fillStyle='rgba(255,255,255,.82)';c.fillRect(425,353,57,6);c.strokeStyle='#c9c4ba';c.lineWidth=.3;for(let x=428;x<482;x+=6.5){c.beginPath();c.moveTo(x,353);c.lineTo(x+3,359);c.stroke();}
   c.fillStyle='#5b4a3b';c.fillRect(405,356,14,1.4);
-  // lifts
-  for(let i=0;i<3;i++){const x=416+i*19;c.fillStyle='#5d6168';c.fillRect(x,271,18,12);c.fillStyle='#8a8f98';c.fillRect(x+1,272,16,9);c.fillStyle='#c9ccd1';c.fillRect(x+4,281,10,2);c.fillStyle='#222';c.fillRect(x+8.9,281,0.3,2);}
-  c.fillStyle='#4d4740';c.fillRect(470,271,10,28);c.strokeStyle='#8f8a80';c.lineWidth=.3;for(let y=273;y<298;y+=2.5){c.beginPath();c.moveTo(471,y);c.lineTo(479,y);c.stroke();}
+  // lifts: three cars in a column on the left, doors facing the lobby (owner's sketch, 12/2026)
+  for(let i=0;i<3;i++){const y=272+i*15;c.fillStyle='#5d6168';c.fillRect(400,y,10,14);c.fillStyle='#8a8f98';c.fillRect(401,y+1,7,12);c.fillStyle='#c9ccd1';c.fillRect(408,y+2,2,10);c.fillStyle='#222';c.fillRect(408,y+6.85,2,0.3);}
   // reception desk + sofa
-  c.fillStyle='#8a5629';rr(c,401,316,5,16,1.5);c.fill();c.fillStyle='#b97d45';rr(c,401.5,317,2.5,14,1);c.fill();
-  c.save();c.translate(408.5,312);c.fillStyle='rgba(60,50,40,.45)';c.font='700 2px "Be Vietnam Pro"';c.textAlign='center';c.fillText('RECEPTION · SECURITY',0,0);c.restore();
+  c.fillStyle='#8a5629';rr(c,407,322,2.5,11,1);c.fill();rr(c,407,322,9,2.5,1);c.fill();rr(c,403,331,6,2,1);c.fill();
+  c.fillStyle='#b97d45';c.fillRect(407.4,322.4,8.2,1.1);c.fillRect(407.4,322.4,1.1,10.2);
+  c.save();c.translate(414,320);c.fillStyle='rgba(60,50,40,.45)';c.font='700 2px "Be Vietnam Pro"';c.textAlign='center';c.fillText('RECEPTION · SECURITY',0,0);c.restore();
   // ramp to basement
   c.fillStyle='#6a6d72';c.fillRect(383,271,15,85);
   c.fillStyle='rgba(255,210,0,.85)';for(let y=275;y<356;y+=6){c.beginPath();c.moveTo(383,y);c.lineTo(398,y-3);c.lineTo(398,y-1.4);c.lineTo(383,y+1.6);c.fill();}
@@ -1653,7 +1653,7 @@ function paint1(c){
   SHOP_TABLES.forEach(([x,y])=>{c.fillStyle='#d7d2c8';rr(c,x-7,y-4.5,14,9,1.5);c.fill();c.strokeStyle='#8f877a';c.lineWidth=.5;c.stroke();
     c.fillStyle='#f2efe8';c.beginPath();c.arc(x-3,y,1.6,0,7);c.arc(x+3,y,1.6,0,7);c.fill();});
   F1.seats.filter(s=>s.stool).forEach(s=>{c.fillStyle=['#2e86c1','#c0392b','#2e86c1','#16a085'][s.id%4];c.beginPath();c.arc(s.x,s.y,3.6,0,7);c.fill();c.strokeStyle='rgba(0,0,0,.3)';c.lineWidth=.4;c.stroke();});
-  chair(c,410*G1,324*G1,'L','#2b2b2b',4.4);
+  chair(c,412.5*G1,328*G1,'L','#2b2b2b',4.4);
   drawCar(c,370.5*G1,372*G1,[0,-1],'#1b1d22',false,46,21);
   [430,434,438,442,446,454,458,462,466,470,474,478].forEach((x,i)=>drawMoto(c,x*G1,369.5*G1,[0,1],['#1a1a1a','#ecf0f1','#2c3e50','#c0392b','#7f8c8d','#ecf0f1'][i%6],null,1.25));
   for(let x=150;x<840;x+=80){[[x,404],[x+40,488]].forEach(([lx,ly])=>{const X=lx*G1,Y=ly*G1;c.fillStyle='#3a3d42';c.beginPath();c.arc(X,Y,2.6,0,7);c.fill();c.fillStyle='#fff3c4';c.beginPath();c.arc(X,Y,1.3,0,7);c.fill();});}
