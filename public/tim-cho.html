@@ -1429,8 +1429,9 @@ function paint8(c){
   lab('THANG MÁY',715,282,4.2,'rgba(255,255,255,.75)');lab('THANG BỘ',881,236,4,'rgba(60,55,50,.6)');lab('KHO',1000,212,5,'rgba(60,55,50,.6)');
   lab('SẢNH THANG MÁY',715,330,5,'rgba(90,80,70,.55)');lab('SẢNH PHỤ',926,300,4.5,'rgba(90,80,70,.55)');
   // Vietnamese flags strung across the reception and hanging down in front of the meeting rooms; Christmas tree by RECEPTION (owner 12/2026: "treo những lá cờ việt nam nhỏ ở đây và cây thông giáng sinh ở đây")
-  [362,382,402,422].forEach(y=>vnBunting(c,585,y,670,y,10,5));vnBunting(c,585,450,690,450,12,4);
-  [715,742,768,795,822,848,875].forEach(x=>vnBunting(c,x,452,x,494,6,0));
+  [362,382,402,422].forEach(y=>vnBunting(c,585,y,670,y,10,8));vnBunting(c,585,450,690,450,12,7);
+  {const xs=[729,761,793,825,857];xs.forEach(x=>vnBunting(c,x,452,x,478,4,0));
+   for(let i=1;i<xs.length;i++)vnBunting(c,xs[i-1],478,xs[i],478,4,9);}
   xmasTree(c,612,444,2.9);
   lab('LỄ TÂN',650,446,5);lab('PHÒNG HỌP 1',740,444,3.6,'rgba(255,255,255,.55)');lab('PHÒNG HỌP 2',846,444,3.6,'rgba(255,255,255,.55)');lab('TỔNG GIÁM ĐỐC',995,447,4.2);
   lab('PHÒNG NHÂN SỰ',1030,340,3.6);lab('MÁY IN',814,497,3.4);lab('KHU LÀM VIỆC MỞ',500,546,4.6,'rgba(255,255,255,.7)');
