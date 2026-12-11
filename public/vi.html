@@ -1353,11 +1353,12 @@ function paint8(c){
   plain(c,[[832,141,88,97],[924,141,41,97]],'#c9c4bb');
   wood(c,992,141,72,88,'#c49467',9);   // small rooms 1 and 2: timber floor (owner 11/12: "phòng 1 2 dùng sàn gỗ")
   // reception · meeting rooms · printer: big grey tiles; the rest stays timber (owner, 12/2026: "phần này gạch xám lớn, còn lại sàn gỗ")
-  tile(c,[[583,350,345,177]],'#c4c7cb',16);
   // and the corridor beside the HR room + the strip under the side lobby (owner, 12/2026: "gạch xám")
-  tile(c,[[970,141,18,227],[898,343,72,25]],'#c4c7cb',16);   // the corridor's grey tiles run straight up to the top wall ("sàn A sẽ chạy thẳng vào trong")
+  // one grey-tile floor with one grid for reception, the printer area and the corridors, so the joints line up everywhere
+  // (owner 11/12: "sàn làm đẹp chút"); the corridor runs straight up to the top wall ("sàn A sẽ chạy thẳng vào trong")
+  tileU(c,[[583,350,347,177],[898,343,72,25],[970,141,18,227],[929,366,16,16]],'#c4c7cb',16);
   c.fillStyle='#646b77';c.beginPath();c.roundRect(689,352,208,97,[0,0,11,11]);c.fill();
-  tile(c,[[929,366,16,16]],'#c4c7cb',16);c.save();c.beginPath();c.roundRect(931,368,133,90,[14,0,0,0]);c.clip();wood(c,931,368,133,90,'#b9875a',9);c.restore();   // director's floor follows the rounded wall (owner 11/12: "bỏ cửa vách đi thẳng sàn bo theo tường")wood(c,992,234,72,132,'#c49467',9);
+  c.save();c.beginPath();c.roundRect(931,368,133,90,[14,0,0,0]);c.clip();wood(c,931,368,133,90,'#b9875a',9);c.restore();   // director's floor follows the rounded wall (owner 11/12: "bỏ cửa vách đi thẳng sàn bo theo tường")wood(c,992,234,72,132,'#c49467',9);
   // project groups (as on the seating map)
   
   // ---- furniture
@@ -1494,6 +1495,10 @@ function wood(c,x,y,w,h,base,pl){
 }
 function carpet(c,rs,col){rs.forEach(r=>{c.fillStyle=col;c.fillRect(...r);const R=rng(hash('c'+r[0]));c.fillStyle='rgba(255,255,255,.07)';for(let i=0;i<r[2]*r[3]/6;i++)c.fillRect(r[0]+R()*r[2],r[1]+R()*r[3],.5,.5);c.fillStyle='rgba(0,0,0,.06)';for(let i=0;i<r[2]*r[3]/6;i++)c.fillRect(r[0]+R()*r[2],r[1]+R()*r[3],.5,.5);});}
 function marble(c,rs){rs.forEach(r=>{c.fillStyle='#e9e5de';c.fillRect(...r);c.strokeStyle='rgba(150,140,125,.25)';c.lineWidth=.3;for(let x=r[0];x<r[0]+r[2];x+=15){c.beginPath();c.moveTo(x,r[1]);c.lineTo(x,r[1]+r[3]);c.stroke();}for(let y=r[1];y<r[1]+r[3];y+=15){c.beginPath();c.moveTo(r[0],y);c.lineTo(r[0]+r[2],y);c.stroke();}});}
+function tileU(c,rs,col,g){c.fillStyle=col;rs.forEach(r=>c.fillRect(...r));c.save();c.beginPath();rs.forEach(r=>c.rect(...r));c.clip();
+  const x0=Math.min(...rs.map(r=>r[0])),y0=Math.min(...rs.map(r=>r[1])),x1=Math.max(...rs.map(r=>r[0]+r[2])),y1=Math.max(...rs.map(r=>r[1]+r[3]));
+  c.strokeStyle='rgba(120,110,100,.22)';c.lineWidth=.3;c.beginPath();for(let x=Math.ceil(x0/g)*g;x<x1;x+=g){c.moveTo(x,y0);c.lineTo(x,y1);}for(let y=Math.ceil(y0/g)*g;y<y1;y+=g){c.moveTo(x0,y);c.lineTo(x1,y);}c.stroke();
+  c.fillStyle='rgba(255,255,255,.05)';for(let x=Math.ceil(x0/g)*g;x<x1;x+=g)for(let y=Math.ceil(y0/g)*g;y<y1;y+=g)if(((x/g)+(y/g))%2===0)c.fillRect(x,y,g,g);c.restore();}
 function tile(c,rs,col,g){rs.forEach(r=>{c.fillStyle=col;c.fillRect(...r);c.strokeStyle='rgba(120,110,100,.2)';c.lineWidth=.25;for(let x=r[0];x<r[0]+r[2];x+=g){c.beginPath();c.moveTo(x,r[1]);c.lineTo(x,r[1]+r[3]);c.stroke();}for(let y=r[1];y<r[1]+r[3];y+=g){c.beginPath();c.moveTo(r[0],y);c.lineTo(r[0]+r[2],y);c.stroke();}});}
 function plain(c,rs,col){rs.forEach(r=>{c.fillStyle=col;c.fillRect(...r);});}
 function groupBox(c,x,y,w,h,name,below){c.strokeStyle='rgba(214,40,40,.55)';c.lineWidth=.7;c.setLineDash([3,2]);rr(c,x,y,w,h,4);c.stroke();c.setLineDash([]);
