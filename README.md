@@ -45,7 +45,7 @@ Không có server (mở file trực tiếp) thì game vẫn chơi được một
 
 Thay đổi so với file thiết kế gốc (chỉ những dòng này):
 
-- Ngoại hình 3 sếp (`bossLook`, chủ repo 12/2026): sếp Quyết tóc đen rẽ ngôi, đeo kính, áo sơ mi xanh; sếp Quý (Ma Ngọc Quý) tóc dựng đen, đeo kính, áo đồng phục; sếp Lâm (Trương Bảo Lâm) áo hoodie, không kính, tóc ngắn đen. Nếu sếp tự chỉnh nhân vật của mình thì app dùng nhân vật sếp tự chỉnh.
+- Ngoại hình 3 sếp (`bossLook`, chủ repo 12/2026): sếp Quyết tóc đen rẽ ngôi, đeo kính, áo khoác xanh lá ("sếp Quyết áo khoác xanh lá cây"); sếp Quý (Ma Ngọc Quý) tóc dựng đen, đeo kính, áo đồng phục; sếp Lâm (Trương Bảo Lâm) áo hoodie, không kính, tóc ngắn đen. Nếu sếp tự chỉnh nhân vật của mình thì app dùng nhân vật sếp tự chỉnh.
 
 - Tầng 8, mỗi bàn làm việc (`deskItems`): 2 màn hình, bàn phím + chuột, kệ sách nhỏ một bên, 2–3 đồ văn phòng phẩm ngẫu nhiên nhưng cố định theo ghế (cốc, ống bút, giấy note, điện thoại, cây nhỏ, file, máy tính bỏ túi, đèn) (chủ repo 12/2026).
 
