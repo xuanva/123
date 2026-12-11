@@ -1502,10 +1502,13 @@ function windows(c){
         V=[[410,358,6,145],[422,258,7,75],[422,531,7,70],[1064,140,7,390],[1064,562,7,155],[1127,526,6,150]];
   const pane=(x,y,w,h,hor)=>{c.fillStyle='#cfe8f6';c.fillRect(x,y,w,h);const g=c.createLinearGradient(x,y,hor?x+w:x+w,hor?y+h:y+h);
     c.fillStyle='rgba(255,255,255,.45)';if(hor)c.fillRect(x,y+h*.3,w,h*.18);else c.fillRect(x+w*.3,y,w*.18,h);
-    c.strokeStyle='#3b4652';c.lineWidth=.5;c.strokeRect(x,y,w,h);c.lineWidth=.6;const n=Math.max(1,Math.round((hor?w:h)/11));
+    c.strokeStyle='#3b4652';c.lineWidth=.5;c.strokeRect(x,y,w,h);c.lineWidth=.6;const n=1;
     for(let k=1;k<n;k++){c.beginPath();if(hor){const xx=x+w*k/n;c.moveTo(xx,y);c.lineTo(xx,y+h);}else{const yy=y+h*k/n;c.moveTo(x,yy);c.lineTo(x+w,yy);}c.stroke();}
     c.strokeStyle='rgba(59,70,82,.7)';c.lineWidth=.35;c.beginPath();if(hor){c.moveTo(x,y+h/2);c.lineTo(x+w,y+h/2);}else{c.moveTo(x+w/2,y);c.lineTo(x+w/2,y+h);}c.stroke();};
-  H.forEach(r=>pane(...r,true));V.forEach(r=>pane(...r,false));}
+  // windows are short panes (1800 / 1600 / 1800 mm on the plan) in groups of 3, solid wall + credenza between groups (owner 12/2026: "cửa sổ là những phần nhỏ như này, ko phải full")
+  const run=(x,y,w,h,hor)=>{const L=hor?w:h,PL=[38,34,38],J=2.5,GAP=56;let p=16;
+    while(p+PL[0]<=L-10){for(let k=0;k<3&&p+PL[k]<=L-10;k++){if(hor)pane(x+p,y,PL[k],h,true);else pane(x,y+p,w,PL[k],false);p+=PL[k]+J;}p+=GAP;}};
+  H.forEach(r=>run(...r,true));V.forEach(r=>run(...r,false));}
 // the rounded timber corners of the floor 8 meeting rooms, on the walkway side
 function MEET_CURVE(c){[[699,439,Math.PI/2,Math.PI],[887,439,0,Math.PI/2]].forEach(([cx,cy,a0,a1])=>{
   c.lineCap='butt';c.strokeStyle='#5c3818';c.lineWidth=4.6;c.beginPath();c.arc(cx,cy,12,a0,a1);c.stroke();
