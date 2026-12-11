@@ -375,7 +375,7 @@ F8.walls=[
  // store split (owner 12/2026: "sửa layout chỗ này", again on 11/12 with the plan crop: "khu này sửa như này"; no window on its top wall): KHO on the left, a corridor up from the door, 2 small rooms on the right
  [965,159,5,83,'i'],[988,141,4,27,'i'],[988,180,4,33,'i'],   // corridor walls run unbroken (owner 11/12: "vách liền mạch, xóa cửa này")
  [992,184,72,3,'i'],
- [832,338,138,5,'i'],[965,232,5,111,'i'],   // side lobby closed on its right and bottom (owner 11/12: "đóng khu vực này lại")
+ [832,348,138,4,'i'],[965,232,5,120,'i'],   // side lobby closed on its right and bottom (owner 11/12: "đóng khu vực này lại"); its bottom wall is the meeting rooms' top wall ("2 tường này là 1")
  
  // manager office (top right)
  [988,234,4,110,'i'],   // HR room runs down to the director's wall, its door at the bottom of its left wall (owner's plan crop 11/12: "sửa sàn theo và lưu ý vị trí này")
@@ -571,9 +571,9 @@ F8.zones=[
  ['Kho',[[992,141,72,43]]],   // the top room is a store too (owner 11/12: "cuối cùng này cũng là kho")
  ['Phòng nhỏ 2',[[992,187,72,42]]],
  ['Lift lobby',[[600,205,228,143],[828,240,4,22]]],
- ['Sảnh phụ',[[832,242,133,96]]],
+ ['Sảnh phụ',[[832,242,133,106]]],
  ['Phòng Nhân sự',[[992,234,72,132]]],
- ['Hành lang',[[970,141,18,227],[898,343,72,25],[538,345,42,182],[901,368,28,92]]],
+ ['Hành lang',[[970,141,18,227],[898,352,72,16],[538,345,42,182],[901,368,28,92]]],
  ['Phòng họp 1',[[689,352,102,97]]],['Phòng họp 2',[[795,352,102,97]]],
  ['Reception',[[583,352,102,98]]],
  ['Phòng Tổng Giám đốc',[[933,370,131,86]]],
@@ -1353,7 +1353,7 @@ function paint8(c){
   c.save();c.clip();wood(c,400,130,740,600,'#d4a46c',11);c.restore();
   // floors
   carpet(c,[[429,527,635,28],[538,345,42,182],[717,555,35,140],[898,350,31,110],[970,234,18,134]],'#9d9b97');
-  marble(c,[[600,205,228,143],[832,242,133,96],[898,343,72,25]]);
+  marble(c,[[600,205,228,143],[832,242,133,106],[898,352,72,16]]);
   tile(c,[[429,141,152,200],[581,141,16,86],[422,256,26,79]],'#efe8dc',8);
   tile(c,[[597,141,231,64]],'#dfe7ea',5);
   plain(c,[[832,141,88,97],[924,141,41,97]],'#c9c4bb');
@@ -1362,7 +1362,7 @@ function paint8(c){
   // and the corridor beside the HR room + the strip under the side lobby (owner, 12/2026: "gạch xám")
   // one grey-tile floor with one grid for reception, the printer area and the corridors, so the joints line up everywhere
   // (owner 11/12: "sàn làm đẹp chút"); the corridor runs straight up to the top wall ("sàn A sẽ chạy thẳng vào trong")
-  tileU(c,[[583,350,347,177],[898,343,72,25],[970,141,18,227],[929,366,16,16]],'#c4c7cb',16);
+  tileU(c,[[583,350,347,177],[898,352,72,16],[970,141,18,227],[929,366,16,16]],'#c4c7cb',16);
   c.fillStyle='#646b77';c.beginPath();c.roundRect(689,352,208,97,[0,0,11,11]);c.fill();
   c.save();c.beginPath();c.roundRect(931,368,133,90,[14,0,0,0]);c.clip();wood(c,931,368,133,90,'#b9875a',9);c.restore();   // director's floor follows the rounded wall (owner 11/12: "bỏ cửa vách đi thẳng sàn bo theo tường")wood(c,992,234,72,132,'#c49467',9);
   // project groups (as on the seating map)
