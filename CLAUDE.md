@@ -1,5 +1,6 @@
 # WHVN Smap (trước là 4aLangHa Simulator): notes for Claude
 
+- **Tầng 8 = đúng bản vẽ XD-04** (chủ repo, 12/2026: "sửa lại hoàn toàn như này nhé" → "Đúng 100% bản vẽ"): giữ mặt bằng gốc của file thiết kế; không thêm lại phòng họp đôi, sofa, KHO chia phòng, cờ, cây thông, sàn gạch xám trừ khi chủ repo yêu cầu lại.
 - **Không nền trời** (chủ repo, 12/2026: đã thử "nền trời" rồi "xóa nền trời trở lại như cũ"): ngoài nhà giữ nền tối như bản gốc. Tầng 8: cửa sổ là các ô ngắn (1800 / 1600 / 1800 mm) theo nhóm 3, giữa các nhóm là tường đặc ("cửa sổ là những phần nhỏ như này, ko phải full"; `windows`).
 - **Giao diện = file thiết kế, giữ nguyên.** `public/index.html` là file thiết kế của chủ repo. Không sửa giao diện / luật chơi trong đó
   trừ khi được yêu cầu; mọi thay đổi so với bản gốc ghi trong README ("Thay đổi so với file thiết kế gốc").

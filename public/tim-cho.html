@@ -371,8 +371,6 @@ F8.walls=[
  [600,348,40,4,'i'],[676,348,226,4,'i'],
  // stairs / store / east lobby
  [855,238,67,4,'i'],[920,141,4,101,'i'],[920,229,52,5,'i'],[990,229,74,5,'i'],
- // store split (owner 12/2026: "sửa layout chỗ này"): KHO on the left, a corridor up from the door, 2 small rooms on the right
- [968,141,3,52,'i'],[968,205,3,24,'i'],[992,141,3,17,'i'],[992,170,3,33,'i'],[992,215,3,14,'i'],[995,184,69,3,'i'],
  [832,338,93,5,'i'],[955,338,15,5,'i'],[965,232,5,38,'i'],[965,305,5,38,'i'],
  // manager office (top right)
  [988,234,4,114,'i'],[1010,346,54,4,'i'],
@@ -380,14 +378,11 @@ F8.walls=[
  [932,366,59,4,'i'],[1010,366,54,4,'i'],[929,370,4,68,'g'],[929,456,135,4,'i'],
  // 8-seat workstation west wall
  [928,460,4,67,'i'],
- // meeting rooms (owner, 12/2026: "phòng họp được tạo bởi vách gỗ, có cửa ra vào chia đôi thành 2 phòng, bo cong các góc hướng ra trục đi"):
- // timber walls ('w'), a timber partition in the middle, one door per room on the walkway side, the two corners on the walkway rounded
- // (MEET_CURVE draws them; the 'x' blocks are their invisible collision)
- [685,352,4,87,'w'],[897,352,4,87,'w'],[791,352,4,97,'w'],[719,449,148,4,'w'],
- [691,443,4,4,'x'],[686,439,4,3,'x'],[695,447,4,3,'x'],[891,443,4,4,'x'],[896,439,4,3,'x'],[887,447,4,3,'x'],
+ // meeting room (2 wooden doors at the bottom)
+ [685,352,4,98,'g'],[897,352,4,98,'g'],[689,449,9,4,'g'],[717,449,153,4,'g'],[888,449,9,4,'g'],
 ];
-F8.doors=[[968,193,3,12],[992,158,3,12],[992,203,3,12],[600,205,20,5],[795,205,17,5],[640,348,36,4],[828,240,4,22],[835,238,20,4],[925,338,30,5],[965,270,5,35],[972,229,18,5],
- [992,346,18,4],[991,366,19,4],[929,438,4,18],[699,449,20,4],[867,449,20,4],[1064,535,7,23]];
+F8.doors=[[600,205,20,5],[795,205,17,5],[640,348,36,4],[828,240,4,22],[835,238,20,4],[925,338,30,5],[965,270,5,35],[972,229,18,5],
+ [992,346,18,4],[991,366,19,4],[929,438,4,18],[698,449,19,4],[870,449,18,4],[1064,535,7,23]];
 
 /* ---------- Seats (from the latest seating sheet) ----------
    The seating sheet is drawn rotated 180° relative to the floor plan.
@@ -520,7 +515,7 @@ addSeat('|||',593,400,'R','','rec',{label:'Reception'});
 addSeat('|Anh Quyết|Tổng Giám đốc|',1031,389,'D','','dir',{label:'Tổng Giám đốc'});
 addSeat('|Ms. Thủy|Trưởng phòng Nhân sự|',1004,246,'D','','mgr',{label:'Phòng Nhân sự'});
 addSeat('|Vu Thi Giang|Chuyên viên Nhân sự|',1010,286,'L','','mgr');addSeat('|Linh HR|Nhân sự|',1010,317,'L','','mgr');
-addSeat('|Tuyết HR|Nhân sự · Kho|',1028,219,'U','','');
+addSeat('|Tuyết HR|Nhân sự · Kho|',975,203,'U','','');
 
 // --- desks (open office clusters: 9 units + wall cabinet)
 [[516.75,26.5,true],[578.75,26.75,true],[640.75,26.75,true],[703,13.25,false],[753,14,false],[802.5,26.75,true],[864.5,26.75,true],[926.75,26.5,true],[988.75,26.5,true]]
@@ -530,7 +525,7 @@ BT.desks.push({x:1050.75,y:600,w:13.25,h:90,cl:false});
 // civil block: 2 long benches + 2 counters
 BT.desks.push({x:416,y:388.6,w:119,h:24.3,row:true,cl:true},{x:416,y:450,w:119,h:24.3,row:true,cl:true},{x:443,y:503,w:93,h:16,row:true});
 // right 8-seat workstation · manager office
-BT.desks.push({x:988.6,y:461,w:25.7,h:62,cl:true},{x:991,y:255,w:44,h:13},{x:991,y:272,w:9,h:60},{x:1015,y:200,w:26,h:9});
+BT.desks.push({x:988.6,y:461,w:25.7,h:62,cl:true},{x:991,y:255,w:44,h:13},{x:991,y:272,w:9,h:60},{x:962,y:184,w:26,h:9});
 BT.desks.forEach(d=>solid(d.x,d.y,d.w,d.h));
 // planters at the window end of each cluster
 BT.desks.filter(d=>d.ws).forEach(d=>solid(d.x-1,d.y+d.h,d.w+2,d.ws&&d.y===555?14:6));
@@ -538,38 +533,34 @@ BT.desks.filter(d=>d.ws).forEach(d=>solid(d.x-1,d.y+d.h,d.w+2,d.ws&&d.y===555?14
 const F={
  kitchen:solid(583,150,14,52), counterTop:solid(457,141,124,11), fridge:solid(562,141,19,21), bins:solid(568,298,12,38), sofa:solid(458,174,10,57),
  bench:solid(429,258,10,72), bar:solid(443,341,93,14),
- recDesk:solid(601,373,14,57), sofa:solid(667,378,19,39), sideTable:solid(667,420,19,17), lowCab:solid(602,502,116,22), printer:solid(752,502,76,22), woodWall1:solid(579,498.5,139,3.5), woodWall2:solid(752,498.5,101,3.5), woodWall3:solid(749,553,3.5,125), bigPlant:solid(852,503,16,22),
- meetTable:solid(707,390,66,23), meetTable2:solid(813,390,66,23), screen:solid(890,385,6,37), screen2:solid(690,385,5,37),
+ recDesk:solid(601,373,14,57), display:solid(668,352,18,88), lowCab:solid(602,502,116,22), printer:solid(752,502,76,22), bigPlant:solid(852,503,16,22),
+ meetTable:solid(730,390,127,23), screen:solid(890,385,6,37),
  sofaD:solid(945,370,51,14), coffee:solid(963,388,11,11), dirDesk:solid(1014,398,48,15), dirSide:solid(1050,370,12,28),
  rwsCab:solid(932,461,20,64), rwsCab2:solid(1050,461,13,60),
  wc1:solid(648,141,32,60), wcSink:solid(601,141,13,22), wc2:solid(720,141,80,30), wc2s:solid(745,192,40,9),
- stairs:solid(850,148,62,82), shelf1:solid(926,145,8,80), shelf2:solid(1050,145,12,36), boxes:solid(938,150,28,28),
+ stairs:solid(850,148,62,82), shelf1:solid(926,145,8,80), shelf2:solid(1050,145,12,80), boxes:solid(960,150,40,30),
  lifts:solid(640,236,150,54), slift:solid(832,272,56,66),
 };
 [[495,707,40,9],[602,707,70,9],[700,707,40,9],[862,707,40,9],[1010,707,40,9]].forEach(r=>solid(...r));
 const PANTRY_TABLES=[];[252,288,324].forEach(y=>[474,512,550].forEach(x=>PANTRY_TABLES.push([x,y])));
 PANTRY_TABLES.forEach(([x,y])=>solid(x-6,y-6,12,12));
-const LOUNGE_TABLES=[];   // owner, 12/2026: "xóa mấy cái ghế này đi" (the 4 round tables + chairs in the sofa · printer area, floor 8)
+const LOUNGE_TABLES=[];   // not on the plan (owner 12/2026: "xóa mấy cái ghế này đi")
 LOUNGE_TABLES.forEach(([x,y])=>solid(x-5,y-5,10,10));
 F8.walls.forEach(w=>solid(w[0],w[1],w[2],w[3]));
 
-// Christmas tree in the reception, by the RECEPTION label (owner 12/2026: "cây đổi chỗ")
-solid(603,435,18,18);
-F8.plants=[[612,444,0],[937,381,0],[1058,262,3.5],[431,343,4],[431,512,4],[1076,530,4],[1122,676,4],[560,341,4],[690,465,3.5],[912,465,3.5],[862,514,0],[1056,453,3.5]].filter(p=>p[2]>0);
+F8.plants=[[612,444,5],[937,381,0],[1058,262,3.5],[431,343,4],[431,512,4],[1076,530,4],[1122,676,4],[560,341,4],[690,465,3.5],[912,465,3.5],[862,514,0],[1056,453,3.5]].filter(p=>p[2]>0);
 
 // zones (first match wins)
 F8.zones=[
  ['Nhà vệ sinh',[[601,141,227,64]]],
  ['Pantry · Phòng nghỉ',[[416,141,165,200],[581,141,16,86]]],
  ['Thang bộ',[[832,141,88,97]]],
- ['Kho',[[924,141,44,88]]],
- ['Phòng nhỏ 1',[[995,141,69,43]]],
- ['Phòng nhỏ 2',[[995,187,69,42]]],
+ ['Kho',[[924,141,140,88]]],
  ['Lift lobby',[[600,205,228,143],[828,240,4,22]]],
  ['Sảnh phụ',[[832,242,133,96]]],
  ['Phòng Nhân sự',[[992,234,72,112]]],
  ['Hành lang',[[970,234,18,134],[898,343,72,25],[538,345,42,182],[901,368,28,92]]],
- ['Phòng họp 1',[[689,352,102,97]]],['Phòng họp 2',[[795,352,102,97]]],
+ ['Phòng họp',[[689,352,208,97]]],
  ['Reception',[[583,352,102,98]]],
  ['Phòng Tổng Giám đốc',[[933,370,131,86]]],
  ['8-seat work area',[[932,460,132,67]]],
@@ -1320,11 +1311,7 @@ function paint8(c){
   tile(c,[[429,141,152,200],[581,141,16,86],[422,256,26,79]],'#efe8dc',8);
   tile(c,[[597,141,231,64]],'#dfe7ea',5);
   plain(c,[[832,141,88,97],[924,141,140,88]],'#c9c4bb');
-  // reception · meeting rooms · printer: big grey tiles; the rest stays timber (owner, 12/2026: "phần này gạch xám lớn, còn lại sàn gỗ")
-  tile(c,[[583,350,345,177]],'#c4c7cb',16);
-  // and the corridor beside the HR room + the strip under the side lobby (owner, 12/2026: "gạch xám")
-  tile(c,[[970,234,18,134],[898,343,72,25]],'#c4c7cb',16);
-  c.fillStyle='#646b77';c.beginPath();c.roundRect(689,352,208,97,[0,0,11,11]);c.fill();
+  plain(c,[[689,354,208,98]],'#646b77');
   wood(c,933,370,131,86,'#b9875a',9);wood(c,992,234,72,112,'#c49467',9);
   // project groups (as on the seating map)
   
@@ -1361,7 +1348,7 @@ function paint8(c){
   c.fillStyle='#a9a39a';c.fillRect(878,150,6,80);
   // store
   rect(c,F.shelf1,'#8c7a62','#5c4b36');rect(c,F.shelf2,'#8c7a62','#5c4b36');
-  [[938,150,13,13],[952,151,13,12],[939,165,12,13],[952,165,14,13]].forEach(r=>rect(c,r,'#c9a36a','#8a6a3a'));
+  [[960,150,18,14],[980,152,16,12],[965,166,14,13],[982,166,18,14]].forEach(r=>rect(c,r,'#c9a36a','#8a6a3a'));
   // lifts
   for(let i=0;i<3;i++)lift(c,640+i*50,236,50,54);lift(c,832,272,56,66);
   // reception
@@ -1369,36 +1356,25 @@ function paint8(c){
   c.fillStyle='#b97d45';rr(c,601,373,14,57,6);c.fill();c.fillStyle='#d79a5b';rr(c,604,375,10,53,4);c.fill();
   c.fillStyle='rgba(255,180,90,.55)';c.fillRect(614,376,2,51);
   c.fillStyle='#222';c.fillRect(603,395,2,10);
-  // sofa against the meeting-room wall, facing reception, and a low table below it (owner 12/2026: "sofa và cái bàn")
-  c.fillStyle='rgba(0,0,0,.15)';rr(c,668,379.5,19,39,3);c.fill();
-  c.fillStyle='#4f6470';rr(c,667,378,19,39,3);c.fill();
-  c.fillStyle='#3e505b';rr(c,680,378,6,39,2);c.fill();c.fillRect(667,378,19,4);c.fillRect(667,413,19,4);
-  c.fillStyle='#6a8290';[382.5,394.5,406].forEach(y=>{rr(c,668.5,y,11,10.5,2);c.fill();});
-  c.fillStyle='#e8d9b5';rr(c,681,385,4,6,1.5);c.fill();rr(c,681,404,4,6,1.5);c.fill();
-  c.fillStyle='rgba(0,0,0,.15)';rr(c,668,421.5,19,17,6);c.fill();
-  c.fillStyle='#8a5629';rr(c,667,420,19,17,6);c.fill();c.fillStyle='#a8703b';rr(c,668.5,421.5,16,14,5);c.fill();
-  c.fillStyle='#efe9df';c.beginPath();c.arc(676.5,428.5,2.6,0,7);c.fill();plant(c,676.5,428.5,2);
+  // curved display wall
+  c.fillStyle='#8a5629';rr(c,668,352,18,88,8);c.fill();c.fillStyle='#d6a24a';rr(c,671,358,4,76,2);c.fill();
+  c.fillStyle='#efe9df';c.beginPath();c.arc(678,400,4,0,7);c.fill();
   // brand wall
   c.fillStyle='#8a5629';c.fillRect(584,362,4,80);
   c.save();c.translate(586.2,402);c.rotate(Math.PI/2);c.fillStyle='#f3cf86';c.font='800 4px "Be Vietnam Pro"';c.textAlign='center';c.fillText('4A LANG HA',0,1.4);c.restore();
   // lounge
   rect(c,F.lowCab,'#b07a43','#6e4a25');for(let x=631;x<718;x+=28.5){c.strokeStyle='rgba(0,0,0,.18)';c.beginPath();c.moveTo(x,502);c.lineTo(x,524);c.stroke();}
-  // one printer at the right end; the rest of that counter is a cabinet (owner, 12/2026)
+  // one printer at the right end; the rest of that counter is a cabinet (as on the plan)
   rect(c,[752,502,48,22],'#b07a43','#6e4a25');c.strokeStyle='rgba(0,0,0,.18)';c.beginPath();c.moveTo(776,502);c.lineTo(776,524);c.stroke();
   rect(c,[800,502,28,22],'#ddd8d0','#8b857c');[[806,507]].forEach(([x,y])=>{c.fillStyle='#4a4d52';rr(c,x,y,14,11,1.5);c.fill();c.fillStyle='#9fd1ef';c.fillRect(x+3,y+2,8,2);});
-  // timber partitions: behind the cabinets / printer, and along the aisle between the desk clusters (owner, 12/2026: "vách gỗ")
-  [F.woodWall1,F.woodWall2,F.woodWall3].forEach(r=>{rect(c,r,'#8a5629','#5c3818');c.fillStyle='rgba(255,210,150,.35)';if(r[2]>r[3])c.fillRect(r[0],r[1]+.6,r[2],.9);else c.fillRect(r[0]+.6,r[1],.9,r[3]);});
   LOUNGE_TABLES.forEach(([x,y])=>{chair(c,x-10,y,'R','#efe9df',4,'#9c958a');chair(c,x+10,y,'L','#efe9df',4,'#9c958a');c.fillStyle='#3a3a3a';c.beginPath();c.arc(x,y,5.5,0,7);c.fill();c.strokeStyle='#777';c.lineWidth=.6;c.beginPath();c.arc(x,y,3.5,0,7);c.stroke();});
   c.fillStyle='#ddd';c.beginPath();c.arc(860,513,6,0,7);c.fill();plant(c,860,513,6);
-  // (award wall + "PROJECTS · AWARDS" removed: owner, 12/2026, "xóa mấy cái từ bản vẽ hoàn công đi")
   // meeting room
-  // two rooms, each: a table for 8 (+1 at the end) and a screen on the end wall
-  [[707,'R'],[813,'L']].forEach(([tx,end])=>{
-    [tx+10,tx+24.5,tx+39,tx+53.5].forEach(x=>{chair(c,x,381,'D','#2b2b2b',4);chair(c,x,422,'U','#2b2b2b',4);});
-    chair(c,end==='R'?tx+75:tx-9,401.5,end==='R'?'L':'R','#2b2b2b',4);
-    c.fillStyle='#8f5e33';rr(c,tx,390,66,23,3);c.fill();c.fillStyle='#b47a45';rr(c,tx+2,392,62,19,2);c.fill();
-    c.strokeStyle='rgba(0,0,0,.3)';c.lineWidth=.5;c.beginPath();c.moveTo(tx+33,390);c.lineTo(tx+33,413);c.stroke();});
-  rect(c,F.screen,'#1b1d22','#000');rect(c,F.screen2,'#1b1d22','#000');
+  [741.7,755,768.3,781.7,805,818.3,831.7,845].forEach(x=>{chair(c,x,381,'D','#2b2b2b',4);chair(c,x,422,'U','#2b2b2b',4);});
+  [[725,383],[725,419],[861,383],[861,419]].forEach(([x,y])=>chair(c,x,y,x<800?'R':'L','#2b2b2b',4));
+  c.fillStyle='#8f5e33';rr(c,730,390,127,23,3);c.fill();c.fillStyle='#b47a45';rr(c,732,392,123,19,2);c.fill();
+  c.strokeStyle='rgba(0,0,0,.3)';c.lineWidth=.5;[761.5,793.5,825.5].forEach(x=>{c.beginPath();c.moveTo(x,390);c.lineTo(x,413);c.stroke();});
+  rect(c,F.screen,'#1b1d22','#000');
   // director
   c.fillStyle='#6f7a86';rr(c,945,370,51,14,3);c.fill();c.fillStyle='#8b96a2';rr(c,947,373,47,8,2);c.fill();
   c.fillStyle='#efe9df';c.strokeStyle='#8b857c';c.lineWidth=.5;c.beginPath();c.arc(968.5,393.5,5.5,0,7);c.fill();c.stroke();c.beginPath();c.arc(959,397,3.5,0,7);c.fill();c.stroke();
@@ -1436,22 +1412,17 @@ function paint8(c){
   F8.plants.forEach(p=>plant(c,p[0],p[1],p[2]));
   // ---- walls
   F8.walls.forEach(w=>wall(c,w));
-  MEET_CURVE(c);
   // bay diagonal
   c.strokeStyle='#2e2a27';c.lineWidth=6;c.beginPath();c.moveTo(1130,679);c.lineTo(1091,720);c.stroke();
   c.strokeStyle='#a9d6ee';c.lineWidth=1.2;c.beginPath();c.moveTo(1130,679);c.lineTo(1091,720);c.stroke();
   windows(c);
   F8.doors.forEach(d=>door(c,d));
-  MEET_DOORS(c);
   // labels
   const lab=(t,x,y,sz,col)=>{sz=(sz||5)*1.25;c.font=`800 ${sz}px "Be Vietnam Pro"`;c.textAlign='center';c.lineJoin='round';c.lineWidth=sz*0.32;c.strokeStyle='rgba(255,255,255,.92)';c.strokeText(t,x,y);c.fillStyle='#3b2a1a';c.fillText(t,x,y);};
   lab('PANTRY',508,338,5.4);lab('PHÒNG NGHỈ',505,240,4);lab('WC',630,195,5,'rgba(60,80,90,.6)');lab('WC',760,186,5,'rgba(60,80,90,.6)');
-  lab('THANG MÁY',715,282,4.2,'rgba(255,255,255,.75)');lab('THANG BỘ',881,236,4,'rgba(60,55,50,.6)');lab('KHO',946,212,5,'rgba(60,55,50,.6)');
+  lab('THANG MÁY',715,282,4.2,'rgba(255,255,255,.75)');lab('THANG BỘ',881,236,4,'rgba(60,55,50,.6)');lab('KHO',1000,212,5,'rgba(60,55,50,.6)');
   lab('SẢNH THANG MÁY',715,330,5,'rgba(90,80,70,.55)');lab('SẢNH PHỤ',926,300,4.5,'rgba(90,80,70,.55)');
-  // Vietnamese flags strung across the reception; Christmas tree by RECEPTION (owner 12/2026: "treo những lá cờ việt nam nhỏ ở đây và cây thông giáng sinh ở đây")
-  [362,382,402,422].forEach(y=>vnBunting(c,585,y,670,y,10,8));vnBunting(c,585,450,690,450,12,7);
-  xmasTree(c,612,444,2.9);
-  lab('LỄ TÂN',650,446,5);lab('PHÒNG HỌP 1',740,444,3.6,'rgba(255,255,255,.55)');lab('PHÒNG HỌP 2',846,444,3.6,'rgba(255,255,255,.55)');lab('TỔNG GIÁM ĐỐC',995,447,4.2);
+  lab('LỄ TÂN',650,446,5);lab('PHÒNG HỌP',740,446,4.2,'rgba(255,255,255,.55)');lab('TỔNG GIÁM ĐỐC',995,447,4.2);
   lab('PHÒNG NHÂN SỰ',1030,340,3.6);lab('MÁY IN',814,497,3.4);lab('KHU LÀM VIỆC MỞ',500,546,4.6,'rgba(255,255,255,.7)');
   lab('GÓC CỬA SỔ',1102,610,3.8);lab('HÀNH LANG',559,440,3.6,'rgba(255,255,255,.65)');lab('CIVIL · MEP',476,370,3.4);
   lab('MẶT BẰNG TẦNG 8',1100,150,5,'rgba(255,255,255,.35)');
@@ -2267,7 +2238,7 @@ const QUESTS=[
  {id:'q_meet',name:'Chào hỏi',desc:'Xem hồ sơ của 5 đồng nghiệp (bấm vào một người)',max:5,prog:()=>SAVE.st.viewed.length,rw:{coins:80}},
  {id:'q_social',name:'Người nổi tiếng',desc:'Xem hồ sơ của 25 đồng nghiệp',max:25,prog:()=>SAVE.st.viewed.length,rw:{item:'whvn'}},
  {id:'q_civil',name:'Ghé dự án Civil',desc:'Tới khu dự án Civil ở tầng 8',max:1,prog:()=>hasZone('8','Civil project')?1:0,rw:{item:'hardhat'}},
- {id:'q_meeting',name:'Họp giao ban sáng',desc:'Vào phòng họp ở tầng 8',max:1,prog:()=>hasZone('8','Phòng họp 1')||hasZone('8','Phòng họp 2')?1:0,rw:{item:'pen'}},
+ {id:'q_meeting',name:'Họp giao ban sáng',desc:'Vào phòng họp ở tầng 8',max:1,prog:()=>hasZone('8','Phòng họp')?1:0,rw:{item:'pen'}},
  {id:'q_pantry',name:'Giải lao cà phê',desc:'Ghé pantry ở cả tầng 8 và tầng 3A',max:2,prog:()=>(hasZone('8','Pantry')?1:0)+(hasZone('3A','Pantry')?1:0),rw:{luckc:1,coins:40}},
  {id:'q_shop',name:'Mua sắm',desc:'Mua 3 món ở cửa hàng',max:3,prog:()=>SAVE.st.bought,rw:{coins:100}},
  {id:'q_task1',name:'Việc đầu tiên',desc:'Hoàn thành 1 việc được giao (ô công việc ở góc trên bên trái)',max:1,prog:()=>SAVE.st.tasks||0,rw:{coins:100}},
