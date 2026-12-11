@@ -1290,10 +1290,12 @@ if(window.FINDER)FINDER.apply(SEATS);const PEOPLE=SEATS.filter(s=>s.name);
 function zoneAt(x,y,f){f=f||FL;for(const [n,rs] of f.zones) for(const r of rs) if(x>=r[0]&&x<=r[0]+r[2]&&y>=r[1]&&y<=r[1]+r[3]) return n; return '';}
 
 // the Woh Hup gold mark (a W over an arched H), drawn at (x,y) top-left, size w (owner 12/2026: "đổi phần logo to và chuẩn")
-function whLogo(c,x,y,w){c.save();c.translate(x,y);c.scale(w,w);c.strokeStyle='#d4a23a';c.lineCap='square';c.lineJoin='miter';c.lineWidth=.17;
-  c.beginPath();c.moveTo(.04,.06);c.lineTo(.27,.5);c.lineTo(.5,.18);c.lineTo(.73,.5);c.lineTo(.96,.06);c.stroke();
-  c.beginPath();c.moveTo(.2,.5);c.lineTo(.1,.98);c.moveTo(.8,.5);c.lineTo(.9,.98);c.moveTo(.16,.74);c.lineTo(.84,.74);c.stroke();
-  c.beginPath();c.moveTo(.35,.74);c.quadraticCurveTo(.5,.56,.65,.74);c.stroke();c.restore();}
+function whLogo(c,x,y,w){c.save();c.translate(x,y);c.scale(w/838,w/838);c.translate(-220,-182);c.fillStyle='#b88f2e';
+  c.beginPath();c.moveTo(220,182);c.lineTo(418,182);c.quadraticCurveTo(485,262,510,353);c.lineTo(570,182);c.lineTo(704,182);c.lineTo(764,350);c.quadraticCurveTo(805,252,858,182);c.lineTo(1056,182);
+  c.quadraticCurveTo(900,385,893,623);c.lineTo(708,623);c.lineTo(638,450);c.lineTo(576,623);c.lineTo(384,623);c.quadraticCurveTo(378,385,220,182);c.closePath();c.fill();
+  c.beginPath();c.moveTo(384,656);c.lineTo(577,656);c.quadraticCurveTo(578,735,567,808);c.lineTo(718,808);c.quadraticCurveTo(707,735,708,656);c.lineTo(893,656);
+  c.quadraticCurveTo(888,905,1058,1098);c.lineTo(845,1098);c.quadraticCurveTo(796,1040,760,973);c.lineTo(521,973);c.quadraticCurveTo(486,1045,435,1098);c.lineTo(220,1098);
+  c.quadraticCurveTo(390,905,384,656);c.closePath();c.fill();c.restore();}
 // a small Christmas tree seen from above (star on top, baubles)
 function xmasTree(c,X,Y,s){c.save();c.translate(X,Y);c.scale(s,s);c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.arc(.5,.6,3.2,0,7);c.fill();
   [[3.2,'#2e7d32'],[2.3,'#388e3c'],[1.4,'#43a047']].forEach(([r,col])=>{c.fillStyle=col;c.beginPath();for(let k=0;k<16;k++){const a=k*Math.PI/8,rr2=k%2?r*.7:r;c.lineTo(rr2*Math.cos(a),rr2*Math.sin(a));}c.fill();});
