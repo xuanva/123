@@ -544,7 +544,7 @@ const F={
  rwsCab:solid(932,461,20,64), rwsCab2:solid(1050,461,13,60),
  wc1:solid(648,141,32,60), wcSink:solid(601,141,13,22), wc2:solid(720,141,80,30), wc2s:solid(745,192,40,9),
  stairs:solid(850,148,62,82), shelf1:solid(926,145,8,80), shelf2:solid(1050,145,12,36), boxes:solid(938,190,26,28), boxes2:solid(1018,147,25,24),
- lifts:solid(640,236,150,54), slift:solid(832,272,56,66),
+ lifts:solid(640,236,150,54), slift:solid(832,282,56,66),
 };
 [[495,707,40,9],[602,707,70,9],[700,707,40,9],[862,707,40,9],[1010,707,40,9]].forEach(r=>solid(...r));
 const PANTRY_TABLES=[];[252,288,324].forEach(y=>[474,512,550].forEach(x=>PANTRY_TABLES.push([x,y])));
@@ -1407,7 +1407,7 @@ function paint8(c){
   rect(c,F.shelf1,'#8c7a62','#5c4b36');rect(c,F.shelf2,'#8c7a62','#5c4b36');
   [[938,190,13,13],[952,191,12,12],[939,205,12,13],[952,205,12,13]].forEach(r=>rect(c,r,'#c9a36a','#8a6a3a'));
   // lifts
-  for(let i=0;i<3;i++)lift(c,640+i*50,236,50,54);lift(c,832,272,56,66);
+  for(let i=0;i<3;i++)lift(c,640+i*50,236,50,54);liftR(c,832,282,56,66);   // service lift pushed against the walls, door facing the side lobby (owner 11/12: "thang máy dịch về tường và mở hướng A")
   // reception
   chair(c,593,400,'R','#2b2b2b',4.5);
   c.fillStyle='#b97d45';rr(c,601,373,14,57,6);c.fill();c.fillStyle='#d79a5b';rr(c,604,375,10,53,4);c.fill();
@@ -1533,6 +1533,7 @@ function desk(c,d){
   else{const n=Math.round(d.h/31);for(let i=1;i<n;i++){const y=d.y+i*d.h/n;c.beginPath();c.moveTo(d.x,y);c.lineTo(d.x+d.w,y);c.stroke();}
     if(d.cl){c.fillStyle='#8a5a2e';c.fillRect(d.x+d.w/2-0.7,d.y,1.4,d.h);}}
 }
+function liftR(c,x,y,w,h){c.fillStyle='#5d6168';c.fillRect(x,y,w,h);c.fillStyle='#7b8088';c.fillRect(x+3,y+3,w-8,h-6);c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=.5;c.beginPath();c.moveTo(x+3,y+3);c.lineTo(x+w-5,y+h-3);c.moveTo(x+w-5,y+3);c.lineTo(x+3,y+h-3);c.stroke();c.fillStyle='#c9ccd1';c.fillRect(x+w-4,y+h/2-9,3,18);c.fillStyle='#222';c.fillRect(x+w-4,y+h/2-0.3,3,0.6);}
 function lift(c,x,y,w,h){c.fillStyle='#5d6168';c.fillRect(x,y,w,h);c.fillStyle='#7b8088';c.fillRect(x+3,y+3,w-6,h-8);c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=.5;c.beginPath();c.moveTo(x+3,y+3);c.lineTo(x+w-3,y+h-5);c.moveTo(x+w-3,y+3);c.lineTo(x+3,y+h-5);c.stroke();c.fillStyle='#c9ccd1';c.fillRect(x+w/2-9,y+h-4,18,3);c.fillStyle='#222';c.fillRect(x+w/2-0.3,y+h-4,0.6,3);}
 function toiletBowl(c,x,y,f){c.fillStyle='#fff';c.strokeStyle='#8fa0a8';c.lineWidth=.4;c.beginPath();if(f==='L')c.ellipse(x,y,4,2.8,0,0,7);else c.ellipse(x,y,2.8,4,0,0,7);c.fill();c.stroke();}
 function plant(c,x,y,r){const R=rng(hash('p'+x+y));c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.arc(x+.6,y+.8,r,0,7);c.fill();
