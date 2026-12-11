@@ -1310,6 +1310,38 @@ function vnBunting(c,x1,y1,x2,y2,n,sag){const pt=t=>[x1+(x2-x1)*t,y1+(y2-y1)*t+M
   c.strokeStyle='rgba(80,60,40,.7)';c.lineWidth=.35;c.beginPath();for(let i=0;i<=40;i++){const [x,y]=pt(i/40);i?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();
   for(let i=1;i<n;i++){const [x,y]=pt(i/n);c.fillStyle='rgba(0,0,0,.15)';c.fillRect(x-1.7,y+.6,3.6,2.6);c.fillStyle='#da251d';c.fillRect(x-1.8,y+.2,3.6,2.5);
     c.fillStyle='#ffde00';c.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?.38:.95;c.lineTo(x+r*Math.cos(a),y+1.45+r*Math.sin(a));}c.fill();}}
+// what sits on each desk (owner 12/2026: "trên bàn mỗi người 2 màn máy tính, kệ sách, bàn phím máy tính, các đồ văn phòng phẩm random"):
+// two monitors, keyboard + mouse, a small book rack on one side and a few stationery items picked per seat (stable, from the seat id)
+function deskItems(c,s,md){
+  const [dx,dy]=s.dir;let r=((s.id+1)*2654435761>>>0);const rnd=()=>{r=(r*1664525+1013904223)>>>0;return r/4294967296;};
+  c.save();c.translate(s.x,s.y);c.rotate(Math.atan2(dy,dx));   // local frame: +x towards the desk, ±y along it
+  // two monitors on stands, slightly angled
+  [[-4.7,.12],[4.7,-.12]].forEach(([ly,a])=>{c.save();c.translate(md,ly);c.rotate(a);
+    c.fillStyle='#3a3a3a';c.fillRect(.9,-1,1.6,2);                 // stand
+    c.fillStyle='#151515';c.fillRect(-1,-4.3,2,8.6);               // screen body
+    c.fillStyle='rgba(120,190,255,.85)';c.fillRect(-1.5,-3.7,.7,7.4);c.restore();});
+  // keyboard + mouse
+  c.fillStyle='#e8e8e8';c.fillRect(9,-4,2.4,8);c.strokeStyle='#b9b9b9';c.lineWidth=.2;c.strokeRect(9,-4,2.4,8);
+  c.fillStyle='#cfcfcf';for(let i=0;i<4;i++)c.fillRect(9.4,-3.5+i*1.9,1.6,1.3);
+  c.fillStyle='#dcdcdc';c.beginPath();c.ellipse(10.3,6.1,1,.7,0,0,7);c.fill();
+  // book rack on the left
+  const BK=['#c0392b','#2e6da4','#e1a33b','#3d8b5a','#6b4fa0','#7f8c8d','#d35400'];
+  c.fillStyle='#6e4a25';c.fillRect(8.4,-13.6,9.6,.6);c.fillRect(8.4,-10.4,9.6,.6);
+  let x=8.8;const n=4+Math.floor(rnd()*4);for(let i=0;i<n&&x<17.4;i++){const w=.7+rnd()*.6;c.fillStyle=BK[Math.floor(rnd()*BK.length)];c.fillRect(x,-13,w,2.6);x+=w+.12;}
+  // a few stationery items on the right, different per desk
+  const items=['mug','pens','notes','phone','plant','folder','calc','lamp'];
+  const pick=[];while(pick.length<2+Math.floor(rnd()*2)){const it=items[Math.floor(rnd()*items.length)];if(!pick.includes(it))pick.push(it);}
+  pick.forEach((it,i)=>{const px=9.5+i*3.2,py=10.6+(rnd()-.5)*1.4;
+    switch(it){
+      case 'mug':c.fillStyle=['#fff','#2e6da4','#c0392b','#f1c40f'][Math.floor(rnd()*4)];c.beginPath();c.arc(px,py,1.05,0,7);c.fill();c.strokeStyle='#777';c.lineWidth=.2;c.stroke();c.fillStyle='#5b3a21';c.beginPath();c.arc(px,py,.65,0,7);c.fill();break;
+      case 'pens':c.fillStyle='#555';c.beginPath();c.arc(px,py,.95,0,7);c.fill();[['#c0392b',-.35],['#2e6da4',.3],['#111',0]].forEach(([col,o])=>{c.fillStyle=col;c.beginPath();c.arc(px+o,py+o*.6,.32,0,7);c.fill();});break;
+      case 'notes':c.fillStyle=['#ffe066','#ff9fb2','#9be3a0'][Math.floor(rnd()*3)];c.fillRect(px-1.1,py-1.1,2.2,2.2);break;
+      case 'phone':c.fillStyle='#222';c.fillRect(px-.7,py-1.3,1.4,2.6);c.fillStyle='#4a6a8a';c.fillRect(px-.5,py-1.1,1,2.2);break;
+      case 'plant':plant(c,px,py,1.2);break;
+      case 'folder':c.fillStyle=['#2e6da4','#e67e22','#7f8c8d'][Math.floor(rnd()*3)];c.fillRect(px-1.4,py-1,2.8,2);c.fillStyle='rgba(255,255,255,.6)';c.fillRect(px-1,py-.6,1.4,.4);break;
+      case 'calc':c.fillStyle='#3a3a3a';c.fillRect(px-.8,py-1.1,1.6,2.2);c.fillStyle='#9fc49a';c.fillRect(px-.6,py-.9,1.2,.5);break;
+      case 'lamp':c.fillStyle='#444';c.beginPath();c.arc(px,py,.8,0,7);c.fill();c.fillStyle='rgba(255,220,130,.85)';c.beginPath();c.arc(px+.5,py-.2,.55,0,7);c.fill();break;}});
+  c.restore();}
 function paint8(c){
   // street
   c.fillStyle='#34383f';c.fillRect(355,120,40,620);
@@ -1428,13 +1460,7 @@ function paint8(c){
     if(s.zone==='rec'||s.zone==='dir'||s.zone==='mgr') return;
     chair(c,s.x,s.y,s.face,'#2b2b2b',4.6);
     const [dx,dy]=s.dir;const md=s.zone==='civil'?(s.y===360?12:s.y===495.7?13:15):16;
-    const mx=s.x+dx*md,my=s.y+dy*md;
-    c.fillStyle='#151515';
-    if(dx) c.fillRect(mx-1,my-4.8,2,9.6); else c.fillRect(mx-4.8,my-1,9.6,2);
-    c.fillStyle='rgba(120,190,255,.85)';
-    if(dx) c.fillRect(mx-dx*1.4-0.4,my-4,0.8,8); else c.fillRect(mx-4,my-dy*1.4-0.4,8,0.8);
-    c.fillStyle='#e8e8e8';const kx=s.x+dx*10,ky=s.y+dy*10;
-    if(dx) c.fillRect(kx-1,ky-3.5,2.2,7); else c.fillRect(kx-3.5,ky-1,7,2.2);
+    deskItems(c,s,md);
   });
   // misc cabinets along windows
   [[495,707,40,9],[602,707,70,9],[700,707,40,9],[862,707,40,9],[1010,707,40,9]].forEach(r=>rect(c,r,'#e9e4da','#9c958a'));
