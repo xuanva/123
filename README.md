@@ -45,6 +45,8 @@ Không có server (mở file trực tiếp) thì game vẫn chơi được một
 
 Thay đổi so với file thiết kế gốc (chỉ những dòng này):
 
+- Tầng 8, KHO (chủ repo 12/2026: "khu này sửa như này"): KHO bên trái, lối đi giữa từ cửa dưới lên tới tường trên, bên phải 2 phòng nhỏ (trên / dưới) có cửa ra lối đi, bàn Tuyết HR ở phòng dưới; tường trên không có cửa sổ.
+
 - Áo đồng phục mặc định (polo xanh navy) vẽ theo ảnh chủ repo gửi: cổ navy viền trắng, nẹp 2 cúc trắng, viền tay áo trắng, logo WH vàng (vẽ theo file icon) + chữ trắng "WOH HUP / VIET NAM" ở ngực trái.
 - Tầng 8: treo dây cờ Việt Nam nhỏ theo phác thảo của chủ repo (các dây võng từ vách kính tới vách gỗ lễ tân; trước 2 phòng họp không treo cờ; vách trưng bày gỗ cong cạnh lễ tân thay bằng một sofa (quay về lễ tân) và một bàn thấp có chậu cây) và đặt cây thông Giáng sinh cạnh chữ Lễ tân (thay chậu cây).
 - Tầng 1: bỏ chữ diện tích "S = … m²"; thêm tường theo đánh dấu của chủ repo (hành lang thang máy có cửa vào dải sau, dưới WC, cạnh cây thông); thang hàng dời xuống sát dãy 3 thang khách, cửa quay sang lối đi; dãy 3 thang khách cửa quay sang phải ra hành lang thang máy; tường trên hành lang thang máy đóng kín; 2 bãi xe máy dọc hai bên toà nhà; Agribank và VIB đóng cửa (mặt kính liền); thang hàng xoay 90° sang phải, cửa quay lên; vách cạnh dốc B1 chỉ đúng đoạn đánh dấu, thẳng hàng vách dốc, cây thông ra sảnh cạnh cửa vào.
