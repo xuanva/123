@@ -1,6 +1,6 @@
 # WHVN Smap (trước là 4aLangHa Simulator): notes for Claude
 
-- **Tầng trên (8, 3A) nền trời, không nền đen** (chủ repo, 12/2026: "tạo cửa sổ, xung quanh là nền trời tôi ko muốn nền đen"): `render()` vẽ trời + mây khi tầng không `outdoor` và không phải B1; ảnh tầng (`prepareFloor`) để trong suốt ngoài nhà. Tầng 8: cửa sổ là các ô ngắn (1800 / 1600 / 1800 mm) theo nhóm 3, giữa các nhóm là tường đặc, không kính suốt (chủ repo: "cửa sổ là những phần nhỏ như này, ko phải full"; `windows`).
+- **Không nền trời** (chủ repo, 12/2026: đã thử "nền trời" rồi "xóa nền trời trở lại như cũ"): ngoài nhà giữ nền tối như bản gốc. Tầng 8: cửa sổ là các ô ngắn (1800 / 1600 / 1800 mm) theo nhóm 3, giữa các nhóm là tường đặc ("cửa sổ là những phần nhỏ như này, ko phải full"; `windows`).
 - **Giao diện = file thiết kế, giữ nguyên.** `public/index.html` là file thiết kế của chủ repo. Không sửa giao diện / luật chơi trong đó
   trừ khi được yêu cầu; mọi thay đổi so với bản gốc ghi trong README ("Thay đổi so với file thiết kế gốc").
 - Trang gọi `window.claude.use(...)` như một artifact claude.ai; `public/claude-shim.js` cung cấp lại API đó, server ở `server/app.js`.

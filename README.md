@@ -45,7 +45,7 @@ Không có server (mở file trực tiếp) thì game vẫn chơi được một
 
 Thay đổi so với file thiết kế gốc (chỉ những dòng này):
 
-- Tầng 8 và 3A: cửa sổ tầng 8 là các ô kính ngắn theo nhóm 3, xen tường đặc (theo mặt bằng P.A1), xung quanh toà nhà là nền trời có mây thay cho nền đen (chủ repo 12/2026: "tạo cửa sổ, xung quanh là nền trời tôi ko muốn nền đen"). Tầng 1 và B1 giữ nền cũ.
+- Tầng 8: cửa sổ là các ô kính ngắn theo nhóm 3, xen tường đặc (theo mặt bằng). Nền ngoài nhà giữ màu tối như bản gốc (chủ repo 12/2026 đã thử nền trời rồi bỏ: "xóa nền trời trở lại như cũ").
 - Áo đồng phục mặc định (polo xanh navy) vẽ theo ảnh chủ repo gửi: cổ navy viền trắng, nẹp 2 cúc trắng, viền tay áo trắng, logo WH vàng + chữ trắng ở ngực trái.
 - Tầng 8: KHO chia lại (chủ repo, 12/2026: "sửa layout chỗ này"): KHO thu về bên trái (thùng hàng dời sang trái), lối đi giữa từ cửa dưới lên, bên phải 2 phòng nhỏ (trên / dưới); bàn của Tuyết HR chuyển vào phòng nhỏ 2.
 - Tầng 8: treo dây cờ Việt Nam nhỏ theo phác thảo của chủ repo (các dây võng từ vách kính tới vách gỗ lễ tân; trước 2 phòng họp không treo cờ; vách trưng bày gỗ cong cạnh lễ tân thay bằng một sofa (quay về lễ tân) và một bàn thấp có chậu cây) và đặt cây thông Giáng sinh cạnh chữ Lễ tân (thay chậu cây).
