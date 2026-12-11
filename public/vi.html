@@ -363,6 +363,9 @@ F8.walls=[
  [597,205,3,5,'i'],[620,205,70,5,'i'],[703,205,92,5,'i'],[687,141,3,64,'i'],   // a small service room between the two WCs, its own door (owner's plan 12/2026: "khu sảnh và wc như này")
  [812,205,16,5,'i'],[712,141,4,64,'i'],
  [828,141,4,99,'i'],[828,262,4,87,'i'],
+ // lift lobby as the owner's plan (12/2026: "làm theo tường và cầu thang các vách thật chi tiết như này"): the 3 lifts sit in a concrete
+ // shaft; a wall each side of it, with a door, closes the lift lobby off from the WC corridor behind
+ [620,284,16,3,'x'],[794,284,18,3,'x'],[636,232,4,58,'x'],[790,232,4,58,'x'],[636,232,158,4,'x'],   // 'x': collision only, drawn hatched in paint8
  // lobby bottom (double door 640-676)
  [600,348,40,4,'i'],[676,348,226,4,'i'],
  // stairs / store / east lobby
@@ -387,7 +390,7 @@ F8.walls=[
  [685,352,4,87,'w'],[897,352,4,87,'w'],[791,352,4,97,'w'],[719,449,148,4,'w'],
  [691,443,4,4,'x'],[686,439,4,3,'x'],[695,447,4,3,'x'],[891,443,4,4,'x'],[896,439,4,3,'x'],[887,447,4,3,'x'],
 ];
-F8.doors=[[690,205,13,5],[988,168,4,12],[965,141,5,18],[988,213,4,16],[600,205,20,5],[795,205,17,5],[640,348,36,4],[828,240,4,22],[835,238,20,4],
+F8.doors=[[600,284,20,3],[812,284,16,3],[690,205,13,5],[988,168,4,12],[965,141,5,18],[988,213,4,16],[600,205,20,5],[795,205,17,5],[640,348,36,4],[828,240,4,22],[835,238,20,4],
  [988,344,4,22],[929,438,4,18],[699,449,20,4],[867,449,20,4],[1064,535,7,23]];
 
 /* ---------- Seats (from the latest seating sheet) ----------
@@ -543,7 +546,7 @@ const F={
  meetTable:solid(707,390,66,23), meetTable2:solid(813,390,66,23), screen:solid(890,385,6,37), screen2:solid(690,385,5,37),
  sofaD:solid(945,370,51,14), coffee:solid(963,388,11,11), dirDesk:solid(1014,398,48,15), dirSide:solid(1050,370,12,28),
  rwsCab:solid(932,461,20,64), rwsCab2:solid(1050,461,13,60),
- wc1:solid(648,141,32,60), wcSink:solid(601,141,13,22), wc2:solid(720,141,80,30), wc2s:solid(820,141,8,34), urinals:solid(722,196,62,6),
+ wc1:solid(648,141,32,60), wcSink:solid(601,141,13,22), wc2:solid(720,141,80,30), wc2s:solid(820,141,8,34), urinals:solid(722,196,62,6), hose:solid(834,269,54,12),
  stairs:solid(850,148,62,82), shelf1:solid(926,145,8,80), shelf2:solid(1050,145,12,36), boxes:solid(938,190,26,28), boxes2:solid(1018,147,25,24),
  lifts:solid(640,236,150,54), slift:solid(832,282,56,66),
 };
@@ -1419,13 +1422,31 @@ function paint8(c){
   c.fillStyle='#d7d2c8';c.fillRect(690,141,22,64);c.strokeStyle='#8f8a80';c.lineWidth=.4;c.beginPath();c.moveTo(690,141);c.lineTo(712,160);c.moveTo(690,160);c.lineTo(712,160);c.stroke();
   leaf(690,205,0,-13,-Math.PI/2,0);
   // stairs
-  c.strokeStyle='#8f8a80';c.lineWidth=.6;for(let y=150;y<230;y+=6){c.beginPath();c.moveTo(850,y);c.lineTo(878,y);c.moveTo(884,y);c.lineTo(912,y);c.stroke();}
-  c.fillStyle='#a9a39a';c.fillRect(878,150,6,80);
+  // stairs as the plan: two flights either side of an open well, a landing at the top with winder lines, the handrail outline and the walk-up arrow
+  c.fillStyle='#e4e0d8';c.fillRect(834,141,86,97);
+  c.strokeStyle='#8f8a80';c.lineWidth=.5;c.beginPath();for(let y=170;y<=234;y+=5.4){c.moveTo(836,y);c.lineTo(866,y);c.moveTo(888,y);c.lineTo(918,y);}
+  [[836,141],[851,141],[836,155]].forEach(([x,y])=>{c.moveTo(866,170);c.lineTo(x,y);});[[918,141],[903,141],[918,155]].forEach(([x,y])=>{c.moveTo(888,170);c.lineTo(x,y);});
+  c.moveTo(836,170);c.lineTo(866,170);c.moveTo(888,170);c.lineTo(918,170);c.stroke();
+  c.fillStyle='#cfc9bf';c.fillRect(866,170,22,62);c.strokeStyle='#6f695f';c.lineWidth=.45;c.strokeRect(866,170,22,62);c.strokeRect(869,174,16,55);
+  c.setLineDash([1.4,1]);c.strokeStyle='rgba(90,84,74,.6)';c.lineWidth=.35;c.strokeRect(856,158,42,78);c.setLineDash([]);
+  c.strokeStyle='#5d574d';c.lineWidth=.45;c.beginPath();c.moveTo(851,232);c.lineTo(851,162);c.lineTo(903,162);c.lineTo(903,226);c.stroke();
+  c.fillStyle='#5d574d';c.beginPath();c.moveTo(903,230);c.lineTo(901,225);c.lineTo(905,225);c.closePath();c.fill();
   // store
   rect(c,F.shelf1,'#8c7a62','#5c4b36');rect(c,F.shelf2,'#8c7a62','#5c4b36');
   [[938,190,13,13],[952,191,12,12],[939,205,12,13],[952,205,12,13]].forEach(r=>rect(c,r,'#c9a36a','#8a6a3a'));
   // lifts
-  for(let i=0;i<3;i++)lift(c,640+i*50,236,50,54);liftR(c,832,282,56,66);   // service lift pushed against the walls, door facing the side lobby (owner 11/12: "thang máy dịch về tường và mở hướng A")
+  for(let i=0;i<3;i++)lift(c,640+i*50,236,50,54);
+  // concrete shaft round the 3 lifts and the walls either side (hatched like the plan), the fire hose cabinet over the service lift, door leaves
+  {const hatch=(x,y,w,h)=>{c.save();c.fillStyle='#c4bdb1';c.fillRect(x,y,w,h);c.beginPath();c.rect(x,y,w,h);c.clip();
+     c.strokeStyle='rgba(55,48,40,.6)';c.lineWidth=.28;c.beginPath();for(let k=-h;k<w;k+=1.5){c.moveTo(x+k,y+h);c.lineTo(x+k+h,y);}c.stroke();
+     c.fillStyle='rgba(55,48,40,.45)';for(let i=0;i<w*h/5;i++){const r=Math.abs(Math.sin(i*12.9898+x*78.233+y*3.1)*43758.5)%1,q=Math.abs(Math.sin(i*4.1+x*1.7+y*9.3)*24634.6)%1;c.fillRect(x+r*w,y+q*h,.35,.35);}
+     c.restore();c.strokeStyle='#3a3530';c.lineWidth=.45;c.strokeRect(x,y,w,h);};
+   hatch(636,232,158,4);hatch(636,232,4,58);hatch(790,232,4,58);
+   [[620,284,16,3],[794,284,18,3]].forEach(r=>hatch(...r));
+   c.strokeStyle='#5d6b72';c.lineWidth=.5;c.beginPath();c.moveTo(601,285.5);c.lineTo(601,268);c.moveTo(827,285.5);c.lineTo(827,269);c.stroke();
+   c.setLineDash([1,.9]);c.lineWidth=.3;c.beginPath();c.arc(601,285.5,17.5,-Math.PI/2,0);c.moveTo(811,285.5);c.arc(827,285.5,16,Math.PI,Math.PI*1.5);c.stroke();c.setLineDash([]);
+   c.fillStyle='#d9d4cb';c.fillRect(834,269,54,12);c.strokeStyle='#3a3530';c.lineWidth=.45;c.strokeRect(834,269,54,12);
+   for(let i=0;i<7;i++){c.fillStyle='#fff';c.strokeStyle='#3a3530';c.lineWidth=.4;c.beginPath();c.arc(839+i*7.4,275,2.6,0,7);c.fill();c.stroke();}}liftR(c,832,282,56,66);   // service lift pushed against the walls, door facing the side lobby (owner 11/12: "thang máy dịch về tường và mở hướng A")
   // reception, as the owner's plan (12/2026: "khu lễ tân như này"): a rug, the D-shaped desk with its chair against the glass,
   // a low cabinet along the meeting room wall with an armchair and a round side table, and double glass doors from the lift lobby
   c.fillStyle='rgba(120,110,95,.16)';rr(c,583,369,40,66,5);c.fill();
