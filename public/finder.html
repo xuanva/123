@@ -783,7 +783,7 @@ function drawChar(c,x,y,L,dir,t,seated,s,eq){
   if(of==='track'){top='track';sh='#c62828';bottom='pants';pa='#c62828';}
   if(of==='chefcoat'){top='chefcoat';sh='#fafafa';bottom='pants';pa='#2b2f3a';}
   if(of==='royal'){top='royal';sh='#6a1b9a';bottom='pants';pa='#4a148c';}
-  if(top==='whpolo')sh='#1f2b4f';
+  if(top==='whpolo')sh='#1c2648';
   const vip=top==='whvip';if(vip)top='whpolo';
   if(of==='safety'){top='safety';sh='#ff8c1a';bottom='pants';pa='#3c5a80';}
   if(of==='suit'){top='vest';sh='#1e1f24';bottom='pants';pa='#1e1f24';}
@@ -831,9 +831,9 @@ function drawChar(c,x,y,L,dir,t,seated,s,eq){
   if(eq&&eq.outfit&&eq.outfit.lvl>=4){const tr=TIER(eq.outfit.lvl),tcol=TPAL[tr][0];c.fillStyle=tcol;c.fillRect(-4.1,-4.6,8.2,0.8);if(!side&&!back){c.fillRect(-0.3,-10.4,0.6,6);}if(tr>=2){c.fillRect(-4.9,-10.9,2.2,1.2);c.fillRect(2.7,-10.9,2.2,1.2);}if(tr>=3&&!back){c.fillStyle='#fff8e1';c.beginPath();for(let i=0;i<5;i++){const a=-Math.PI/2+i*2*Math.PI/5;c.lineTo(-2+Math.cos(a)*1.2,-8+Math.sin(a)*1.2);const b=a+Math.PI/5;c.lineTo(-2+Math.cos(b)*0.5,-8+Math.sin(b)*0.5);}c.fill();}}
   // arms
   const sleeve=top==='vest'?sh:(top==='safety'?sh:sh);
-  if(side){const a=seated?1.5:-walk*1.4;c.save();c.translate(-fx*0.3,-9.6);c.rotate(seated?fx*-1.0:a*0.25);c.fillStyle=sleeve;rr(c,-1.2,0,2.4,5.4,1.1);c.fill();if(top==='whpolo'){c.fillStyle=vip?'#f6c343':'#7fb3d5';c.fillRect(-1.2,2.6,2.4,vip?0.7:0.4);}c.fillStyle=skin;c.beginPath();c.arc(0,5.6,1.05,0,7);c.fill();c.restore();}
+  if(side){const a=seated?1.5:-walk*1.4;c.save();c.translate(-fx*0.3,-9.6);c.rotate(seated?fx*-1.0:a*0.25);c.fillStyle=sleeve;rr(c,-1.2,0,2.4,5.4,1.1);c.fill();if(top==='whpolo'){c.fillStyle=vip?'#f6c343':'#ffffff';c.fillRect(-1.2,2.6,2.4,vip?0.7:0.4);}c.fillStyle=skin;c.beginPath();c.arc(0,5.6,1.05,0,7);c.fill();c.restore();}
   else{c.fillStyle=sleeve;rr(c,-5.4,-10+(seated?0:walk*.4),1.9,5.6,0.9);c.fill();rr(c,3.5,-10-(seated?0:walk*.4),1.9,5.6,0.9);c.fill();
-    if(top==='whpolo'){c.fillStyle=vip?'#f6c343':'#7fb3d5';const th=vip?0.8:0.45;c.fillRect(-5.4,-7.2+(seated?0:walk*.4),1.9,th);c.fillRect(3.5,-7.2-(seated?0:walk*.4),1.9,th);}
+    if(top==='whpolo'){c.fillStyle=vip?'#f6c343':'#ffffff';const th=vip?0.8:0.45;c.fillRect(-5.4,-7.2+(seated?0:walk*.4),1.9,th);c.fillRect(3.5,-7.2-(seated?0:walk*.4),1.9,th);}
     c.fillStyle=skin;c.beginPath();c.arc(-4.45,-4.2+(seated?0:walk*.4),1,0,7);c.arc(4.45,-4.2-(seated?0:walk*.4),1,0,7);c.fill();}
   // outfit glamour by upgrade level (đẹp dần theo cấp)
   if(eq&&eq.outfit&&eq.outfit.lvl>=1)outfitGlam(c,eq.outfit.lvl,side,fx,back,t,seated,walk);
@@ -864,7 +864,7 @@ function drawTop(c,top,sh,L,side,fx,back){
   c.strokeStyle='rgba(0,0,0,.18)';c.lineWidth=.35;c.stroke();
   if(back){ if(top==='vest'){c.fillStyle=sh;rr(c,-4.1,-10.6,8.2,7.2,2.2);c.fill();} if(top==='safety'){c.fillStyle='#e0e0e0';c.fillRect(-4,-7.4,8,0.8);c.fillRect(-4,-5.6,8,0.8);} if(top==='hero'){} return; }
   if(side){
-    if(top==='whpolo'){c.fillStyle='#7fb3d5';c.fillRect(fx*1.5-1,-10.8,2,0.8);c.fillStyle='#f6c343';if(fx>0)c.fillRect(1.6,-8.9,1.4,1);}
+    if(top==='whpolo'){c.fillStyle='#fff';c.fillRect(fx*1.5-1,-10.9,2,0.35);c.fillStyle='#141c36';c.fillRect(fx*1.5-1,-10.55,2,0.6);c.fillStyle='#d4a23a';if(fx>0)c.fillRect(1.6,-8.9,0.9,0.9);}
     if(top==='jacket'){c.fillStyle=shade(sh,14);c.fillRect(fx*1.8-1,-11,2,1.2);}
     if(top==='vest'){c.fillStyle=sh;rr(c,-4.1,-10.6,8.2,7.2,2.2);c.fill();c.fillStyle='#fff';c.fillRect(fx*2.4-0.8,-10.4,1.6,3);}
     if(top==='safety'){c.fillStyle='#e0e0e0';c.fillRect(-4,-7.4,8,0.8);c.fillRect(-4,-5.6,8,0.8);}
@@ -876,8 +876,11 @@ function drawTop(c,top,sh,L,side,fx,back){
     case 'track':c.fillStyle='#fff';c.fillRect(-4.1,-10.2,0.8,6.6);c.fillRect(3.3,-10.2,0.8,6.6);c.fillRect(-0.2,-10.4,0.4,6.8);break;
     case 'chefcoat':c.fillStyle='#bdbdbd';for(const yy of [-9,-7.4,-5.8]){c.beginPath();c.arc(-1.2,yy,0.35,0,7);c.arc(1.2,yy,0.35,0,7);c.fill();}break;
     case 'royal':c.fillStyle='#ffd54f';c.fillRect(-0.4,-10.6,0.8,7);c.fillRect(-4.1,-4.8,8.2,0.9);c.beginPath();c.arc(0,-8.6,1,0,7);c.fill();c.fillStyle='#fff';c.fillRect(-4.1,-10.8,8.2,1.1);break;
-    case 'whpolo':c.fillStyle='#7fb3d5';c.beginPath();c.moveTo(-2.2,-10.6);c.lineTo(0,-8.8);c.lineTo(2.2,-10.6);c.lineTo(1.2,-10.6);c.lineTo(0,-9.5);c.lineTo(-1.2,-10.6);c.fill();
-      c.fillStyle='#f6c343';c.fillRect(1.2,-8.9,1.7,1.1);c.fillStyle='#fff';c.fillRect(1.25,-8.2,1.6,0.25);c.fillStyle='rgba(255,255,255,.35)';c.fillRect(-0.15,-9,0.3,1.8);break;
+    case 'whpolo':{ // owner 12/2026 photo: navy polo, navy collar with a white tipping line, placket with 2 white buttons, gold WH logo + white WOH HUP text on the left chest
+      const col=(w)=>{c.beginPath();c.moveTo(-2.4-w,-10.7-w*.3);c.lineTo(0,-8.7);c.lineTo(2.4+w,-10.7-w*.3);c.lineTo(1.3,-10.7);c.lineTo(0,-9.5);c.lineTo(-1.3,-10.7);c.closePath();};
+      c.fillStyle='#ffffff';col(.35);c.fill();c.fillStyle='#141c36';col(0);c.fill();
+      c.fillStyle='#141c36';c.fillRect(-0.55,-9.3,1.1,2.6);c.fillStyle='#f4f4f4';c.beginPath();c.arc(0,-8.75,.28,0,7);c.arc(0,-7.55,.28,0,7);c.fill();
+      c.fillStyle='#d4a23a';c.fillRect(1.2,-8.7,0.75,0.8);c.fillStyle='#fff';c.fillRect(2.05,-8.6,1.1,0.22);c.fillRect(2.05,-8.2,0.9,0.18);break;}
     case 'jacket':c.fillStyle=shade(sh,-22);c.fillRect(-0.25,-10.4,0.5,7);c.fillStyle=shade(sh,-12);rr(c,-3.6,-6.4,2.4,1.6,0.4);c.fill();rr(c,1.2,-6.4,2.4,1.6,0.4);c.fill();
       c.fillStyle=shade(sh,14);c.beginPath();c.moveTo(-2.6,-11);c.lineTo(-0.3,-10.4);c.lineTo(-1.8,-8.6);c.fill();c.beginPath();c.moveTo(2.6,-11);c.lineTo(0.3,-10.4);c.lineTo(1.8,-8.6);c.fill();break;
     case 'tee':c.fillStyle='rgba(0,0,0,.08)';c.beginPath();c.moveTo(-1.6,-10.6);c.lineTo(0,-8.8);c.lineTo(1.6,-10.6);c.fill();
