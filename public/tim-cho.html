@@ -699,6 +699,7 @@ const BOTTOMS=[['pants','Quần dài'],['shorts','Quần short'],['skirt','Chân
 const ACCS=[['none','Không'],['glasses','Kính'],['sunglasses','Kính râm'],['headset','Tai nghe'],['cap','Mũ lưỡi trai'],['beanie','Mũ len'],['bow','Nơ'],['mask','Khẩu trang'],['hardhat','Mũ bảo hộ']];
 const LOOK_DEFAULT={skin:1,hair:'short',hairC:0,eyes:'round',brows:'thin',mouth:'smile',beard:'none',blush:true,top:'whpolo',shirt:2,tie:6,bottom:'pants',pants:5,shoes:0,acc:'none'};
 function defaultLook(name){
+  const bl=bossLook(name);if(bl)return bl;
   const r=rng(hash(name||'x'));const pick=a=>a[Math.floor(r()*a.length)];
   const fem=/\bThi\b/.test(name)||/(Trang|Nhung|Huyen|My|Ngoc Anh|Phuong Linh|Thu Ha|Hong Minh|Giang|Nga|Hong Anh)$/.test(name);
   return {skin:Math.floor(r()*4),hair:fem?pick(['long','pony','bun','bob','twin','curlylong']):pick(['short','side','spiky','short','buzz','undercut','curly','afro']),
@@ -709,6 +710,15 @@ function defaultLook(name){
     acc:r()<.18?'glasses':r()<.05?'headset':'none'};
 }
 function fullLook(L){return Object.assign({},LOOK_DEFAULT,L||{});}
+// the bosses look like themselves (owner 12/2026: "sếp Quyết tóc đen đeo kính áo xanh, sếp Quý tóc dựng đen đeo kính, sếp Lâm hoodie ko đeo kính tóc ngắn")
+const BOSS_LOOKS=[
+  [/quyet/,{hair:'side',hairC:0,acc:'glasses',top:'shirt',shirt:2,mouth:'smile',brows:'thick'}],
+  [/ngoc quy|\bquy\b/,{hair:'spiky',hairC:0,acc:'glasses',top:'whpolo',brows:'thick'}],
+  [/bao lam|\blam\b/,{hair:'short',hairC:0,acc:'none',top:'hoodie',shirt:13}],
+];
+function bossLook(name){const k=String(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase();
+  if(!/quyet|ngoc quy|bao lam|^mr\.? (quy|lam)\b/.test(k))return null;
+  for(const [re,L] of BOSS_LOOKS)if(re.test(k))return Object.assign({},LOOK_DEFAULT,{skin:1,beard:'none',blush:false,bottom:'pants',pants:0,shoes:0},L);return null;}
 
 /* ---------- shop items ---------- */
 const ITEMS={
