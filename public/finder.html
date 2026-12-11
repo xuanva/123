@@ -953,8 +953,7 @@ function drawHair(c,L,hy,side,fx,back,hc){
     const n=9;for(let k=0;k<=n;k++){const a=Math.PI*(1.04+0.92*k/n),bx=Math.cos(a)*R,by=hy+Math.sin(a)*R;
       if(k>0){const am=Math.PI*(1.04+0.92*(k-.5)/n),len=(k>2&&k<n-1)?2.1:1.4;c.quadraticCurveTo(Math.cos(am)*(R+len*.55)+sw*.5,hy+Math.sin(am)*(R+len*.55),Math.cos(am)*(R+len)+sw,hy+Math.sin(am)*(R+len));
         c.quadraticCurveTo(Math.cos(am)*(R+len*.3)+sw*.3,hy+Math.sin(am)*(R+len*.3),bx,by);}else c.lineTo(bx,by);}
-    c.lineTo(R,hy+0.2);c.closePath();c.fill();
-    c.fillStyle='rgba(255,255,255,.12)';c.beginPath();c.ellipse(-1.2,hy-4.6,2.2,.8,-.2,0,7);c.fill();c.fillStyle=hc;}
+    c.lineTo(R,hy+0.2);c.closePath();c.fill();}
   if(st==='mohawk'){ if(side){c.beginPath();c.moveTo(-3.5,hy-3.6);c.quadraticCurveTo(0,hy-9,3.5,hy-3.6);c.fill();} else {rr(c,-1.1,hy-8,2.2,5,1);c.fill();} }
   if(st==='undercut'&&side){c.beginPath();c.moveTo(-3.6,hy-4);c.quadraticCurveTo(fx*1,hy-7.4,fx*4.6,hy-2.4);c.lineTo(fx*3.6,hy-4.4);c.fill();}
   if(st==='bun'){c.beginPath();c.arc(side?-fx*1.2:0,hy-5.2,2.2,0,7);c.fill();}

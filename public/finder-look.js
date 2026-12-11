@@ -46,7 +46,7 @@
       if (st === 'sidebang' && !back) { c.beginPath(); c.moveTo(-5, hy - 1); c.quadraticCurveTo(-1, hy - 6.4, 4.8, hy - 2.6); c.quadraticCurveTo(1.6, hy - 1.6, -2.6, hy + 1.4); c.closePath(); c.fill(); }
       if (st === 'wavy') { for (var yy = hy + 0.5; yy <= hy + 5.5; yy += 1.6) { var w = ((yy * 10) | 0) % 2 ? 0.35 : -0.35;
         c.beginPath(); if (back || !side) { c.arc(-4.9 + w, yy, 1.25, 0, 7); c.arc(4.9 - w, yy, 1.25, 0, 7); } else c.arc(-fx * 4.6 + w, yy, 1.3, 0, 7); c.fill(); } }
-      if (L.hairHi !== 'no' && ['buzz'].indexOf(st) < 0) {   // hair shine
+      if (L.hairHi !== 'no' && ['buzz', 'spiky'].indexOf(st) < 0) {   // hair shine (none on spiky hair: it showed as a grey loop, owner 12/2026 "như này mà")
         c.strokeStyle = 'rgba(255,255,255,.26)'; c.lineWidth = 0.55; c.lineCap = 'round';
         c.beginPath(); c.arc(back ? 0 : -0.6, hy - 1.2, 3.9, Math.PI * 1.18, Math.PI * 1.5); c.stroke(); c.lineCap = 'butt';
       }
