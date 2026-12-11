@@ -371,7 +371,8 @@ F8.walls=[
  [992,184,72,3,'i'],
  [832,338,93,5,'i'],[955,338,15,5,'i'],[965,232,5,38,'i'],[965,305,5,38,'i'],
  // manager office (top right)
- [988,234,4,114,'i'],[1010,346,54,4,'i'],
+ [988,234,4,110,'i'],   // HR room runs down to the director's wall, its door at the bottom of its left wall (owner's plan crop 11/12: "sửa sàn theo và lưu ý vị trí này")
+ 
  // ED director (rounded room)
  [945,366,119,4,'i'],[929,382,4,56,'g'],[930,372,4,4,'x'],[934,368,4,3,'x'],[931,377,3,4,'x'],   // director's room: no top door, rounded top-left corner (owner's plan crop 11/12: "đây là vị trí cửa, lưu ý những đường cong")
  [929,456,135,4,'i'],
@@ -384,7 +385,7 @@ F8.walls=[
  [691,443,4,4,'x'],[686,439,4,3,'x'],[695,447,4,3,'x'],[891,443,4,4,'x'],[896,439,4,3,'x'],[887,447,4,3,'x'],
 ];
 F8.doors=[[988,168,4,12],[949,229,16,5],[992,229,14,5],[600,205,20,5],[795,205,17,5],[640,348,36,4],[828,240,4,22],[835,238,20,4],[925,338,30,5],[965,270,5,35],
- [992,346,18,4],[929,438,4,18],[699,449,20,4],[867,449,20,4],[1064,535,7,23]];
+ [988,344,4,22],[929,438,4,18],[699,449,20,4],[867,449,20,4],[1064,535,7,23]];
 
 /* ---------- Seats (from the latest seating sheet) ----------
    The seating sheet is drawn rotated 180° relative to the floor plan.
@@ -564,7 +565,7 @@ F8.zones=[
  ['Small room 2',[[992,187,72,42]]],
  ['Lift lobby',[[600,205,228,143],[828,240,4,22]]],
  ['Side lobby',[[832,242,133,96]]],
- ['HR Room',[[992,234,72,112]]],
+ ['HR Room',[[992,234,72,132]]],
  ['Corridor',[[970,234,18,134],[898,343,72,25],[538,345,42,182],[901,368,28,92]]],
  ['Meeting room 1',[[689,352,102,97]]],['Meeting room 2',[[795,352,102,97]]],
  ['Reception',[[583,352,102,98]]],
@@ -1322,7 +1323,7 @@ function paint8(c){
   // and the corridor beside the HR room + the strip under the side lobby (owner, 12/2026: "gạch xám")
   tile(c,[[970,234,18,134],[898,343,72,25]],'#c4c7cb',16);
   c.fillStyle='#646b77';c.beginPath();c.roundRect(689,352,208,97,[0,0,11,11]);c.fill();
-  wood(c,933,370,131,86,'#b9875a',9);wood(c,992,234,72,112,'#c49467',9);
+  wood(c,933,370,131,86,'#b9875a',9);wood(c,992,234,72,132,'#c49467',9);
   // project groups (as on the seating map)
   
   // ---- furniture
@@ -1514,7 +1515,7 @@ function DOOR_SWINGS(c){
   [[965,234,-16,0,Math.PI/2,Math.PI,965,234,0,16],     // KHO: hinge by the corridor, opens down
    [992,234,14,0,0,Math.PI/2,992,234,0,14],            // small room 2
    [992,180,0,-12,-Math.PI/2,0,992,180,12,0],           // small room 1
-   [992,350,18,0,0,Math.PI/2,992,350,0,18],             // HR room, opens down into the corridor
+   [992,366,0,-22,-Math.PI/2,0,992,365,22,0],           // HR room: door at the bottom of its left wall, swings into the room
    [929,456,0,-18,Math.PI/2,Math.PI,929,456,-18,0]      // director's room, opens out to the left
   ].forEach(([hx,hy,dx,dy,a0,a1,lx,ly,ex,ey])=>{const r=Math.hypot(dx,dy);
     c.strokeStyle='rgba(40,30,20,.7)';c.lineWidth=.45;c.setLineDash([1.4,1]);c.beginPath();c.arc(hx,hy,r,a0,a1);c.stroke();c.setLineDash([]);
