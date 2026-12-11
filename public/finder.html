@@ -364,6 +364,7 @@ F8.walls=[
  [580,350,3,100,'g'],[580,502,22,23,'b'],[828,502,22,23,'b'],
  // civil block bottom partition
  [450,522,88,4,'i'],
+ [443,337,93,3,'i'],[568,337,13,3,'i'],   // pantry closed off from the Civil block by a partition, gap at the corridor (owner 12/2026: "ở đây có vách, bỏ cây")
  // toilets
  [597,205,3,5,'i'],[620,205,70,5,'i'],[703,205,92,5,'i'],[687,141,3,64,'i'],   // a small service room between the two WCs, its own door (owner's plan 12/2026: "khu sảnh và wc như này")
  [812,205,16,5,'i'],[712,141,4,64,'i'],
@@ -571,7 +572,7 @@ F8.walls.forEach(w=>solid(w[0],w[1],w[2],w[3]));
 
 // Christmas tree in the reception, by the RECEPTION label (owner 12/2026: "cây đổi chỗ")
 solid(603,435,18,18);
-F8.plants=[[612,444,0],[937,381,0],[1058,262,3.5],[431,343,4],[431,512,4],[1076,530,4],[1122,676,4],[560,341,4],[690,465,3.5],[912,465,3.5],[862,514,0],[1056,453,3.5],[1024,222,3.2]].filter(p=>p[2]>0);
+F8.plants=[[612,444,0],[937,381,0],[1058,262,3.5],[431,343,4],[431,512,4],[1076,530,4],[1122,676,4],[690,465,3.5],[912,465,3.5],[862,514,0],[1056,453,3.5],[1024,222,3.2]].filter(p=>p[2]>0);
 
 // zones (first match wins)
 F8.zones=[
