@@ -1308,9 +1308,8 @@ function vnBunting(c,x1,y1,x2,y2,n,sag){const pt=t=>[x1+(x2-x1)*t,y1+(y2-y1)*t+M
     c.fillStyle='#ffde00';c.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?.38:.95;c.lineTo(x+r*Math.cos(a),y+1.45+r*Math.sin(a));}c.fill();}}
 function paint8(c){
   // street
-  c.fillStyle='#34383f';c.fillRect(355,120,40,620);
-  c.save();c.translate(378,430);c.rotate(-Math.PI/2);c.fillStyle='rgba(255,255,255,.45)';c.font='600 9px "Be Vietnam Pro"';c.textAlign='center';c.fillText('LANG HA STREET',0,3);c.restore();
-  c.strokeStyle='rgba(255,255,255,.25)';c.setLineDash([6,6]);c.lineWidth=.6;c.beginPath();c.moveTo(397,125);c.lineTo(397,735);c.stroke();c.setLineDash([]);
+  // floor 8 is up in the air: sky all round, Lang Ha Street named on the left (owner 12/2026: "xung quanh là nền trời tôi ko muốn nền đen")
+  c.save();c.translate(378,430);c.rotate(-Math.PI/2);c.fillStyle='rgba(40,80,120,.4)';c.font='600 9px "Be Vietnam Pro"';c.textAlign='center';c.fillText('LANG HA STREET',0,3);c.restore();
   // building base
   c.beginPath();F8.poly.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle='#d4a46c';c.fill();
   c.save();c.clip();wood(c,400,130,740,600,'#d4a46c',11);c.restore();
@@ -1502,8 +1501,16 @@ function wall(c,w){const[x,y,ww,h,t]=w;
   c.fillStyle=t==='e'?'#2e2a27':t==='b'?'#4d4740':'#4a4038';c.fillRect(x,y,ww,h);
   if(t==='b'){c.strokeStyle='rgba(255,255,255,.08)';c.lineWidth=.4;for(let i=-h;i<ww;i+=4){c.beginPath();c.moveTo(x+Math.max(i,0),y+Math.max(-i,0));c.lineTo(x+Math.min(i+h,ww),y+Math.min(h,ww-i));c.stroke();}}
 }
-function windows(c){c.fillStyle='#a9d6ee';
-  [[460,718.5,118,1.6],[602,718.5,226,1.6],[852,718.5,210,1.6],[411.5,358,1.6,145],[423.5,258,1.6,75],[1066,140,1.6,390],[1066,562,1.6,155],[1129,526,1.6,150],[460,135.5,100,1.6],[1030,135.5,30,1.6]].forEach(r=>c.fillRect(...r));}
+// floor 8 windows: glass panes the full depth of the outer wall, with mullions (owner 12/2026: "tạo cửa sổ")
+function windows(c){
+  const H=[[460,134,100,7],[1030,134,30,7],[460,716,118,7],[602,716,226,7],[852,716,210,7]],
+        V=[[410,358,6,145],[422,258,7,75],[422,531,7,70],[1064,140,7,390],[1064,562,7,155],[1127,526,6,150]];
+  const pane=(x,y,w,h,hor)=>{c.fillStyle='#cfe8f6';c.fillRect(x,y,w,h);const g=c.createLinearGradient(x,y,hor?x+w:x+w,hor?y+h:y+h);
+    c.fillStyle='rgba(255,255,255,.45)';if(hor)c.fillRect(x,y+h*.3,w,h*.18);else c.fillRect(x+w*.3,y,w*.18,h);
+    c.strokeStyle='#3b4652';c.lineWidth=.5;c.strokeRect(x,y,w,h);c.lineWidth=.6;const n=Math.max(1,Math.round((hor?w:h)/11));
+    for(let k=1;k<n;k++){c.beginPath();if(hor){const xx=x+w*k/n;c.moveTo(xx,y);c.lineTo(xx,y+h);}else{const yy=y+h*k/n;c.moveTo(x,yy);c.lineTo(x+w,yy);}c.stroke();}
+    c.strokeStyle='rgba(59,70,82,.7)';c.lineWidth=.35;c.beginPath();if(hor){c.moveTo(x,y+h/2);c.lineTo(x+w,y+h/2);}else{c.moveTo(x+w/2,y);c.lineTo(x+w/2,y+h);}c.stroke();};
+  H.forEach(r=>pane(...r,true));V.forEach(r=>pane(...r,false));}
 // the rounded timber corners of the floor 8 meeting rooms, on the walkway side
 function MEET_CURVE(c){[[699,439,Math.PI/2,Math.PI],[887,439,0,Math.PI/2]].forEach(([cx,cy,a0,a1])=>{
   c.lineCap='butt';c.strokeStyle='#5c3818';c.lineWidth=4.6;c.beginPath();c.arc(cx,cy,12,a0,a1);c.stroke();
@@ -1819,7 +1826,7 @@ function houses(c,x,y,w,h,seed){
 const CELL=3, PR=4.2;
 function prepareFloor(f){
   f.map=document.createElement('canvas');f.map.width=Math.round(f.w*K);f.map.height=Math.round(f.h*K);
-  const c=f.map.getContext('2d');c.fillStyle='#2a2d33';c.fillRect(0,0,f.map.width,f.map.height);
+  const c=f.map.getContext('2d');if(f.outdoor||f.id==='B1'){c.fillStyle='#2a2d33';c.fillRect(0,0,f.map.width,f.map.height);} // upper floors: transparent so the sky shows round the building
   c.setTransform(K,0,0,K,-f.x0*K,-f.y0*K);
   ({'8':paint8,'3A':paint3,'1':paint1,'B1':paint1B})[f.id](c);
   // lift call spot
@@ -2063,8 +2070,12 @@ function move(dx,dy){
   if(!collides(player.x+dx,player.y,PR))player.x+=dx;
   if(!collides(player.x,player.y+dy,PR))player.y+=dy;
 }
+// soft clouds drifting behind the upper floors (screen space, behind the map)
+function skyClouds(){const t=(typeof T==='number'?T:0);ctx.fillStyle='rgba(255,255,255,.75)';
+  for(let i=0;i<7;i++){const w=VW+300,x=((i*347+t*6*(1+i%3*.4))%w)-150,y=40+((i*173)%Math.max(VH-80,60)),r=18+(i%3)*10;
+    ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.arc(x+r*.9,y+4,r*.8,0,7);ctx.arc(x-r*.9,y+5,r*.7,0,7);ctx.arc(x+r*.2,y-r*.5,r*.75,0,7);ctx.fill();}}
 function render(){
-  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#24262b';ctx.fillRect(0,0,VW,VH);
+  ctx.setTransform(DPR,0,0,DPR,0,0);if(FL&&!FL.outdoor&&FL.id!=='B1'){const sg=ctx.createLinearGradient(0,0,0,VH);sg.addColorStop(0,'#8ec9ef');sg.addColorStop(1,'#dff0fa');ctx.fillStyle=sg;ctx.fillRect(0,0,VW,VH);skyClouds();}else{ctx.fillStyle='#24262b';ctx.fillRect(0,0,VW,VH);}
   ctx.setTransform(DPR*cam.z,0,0,DPR*cam.z,DPR*(VW/2-cam.x*cam.z),DPR*(VH/2-cam.y*cam.z));
   ctx.imageSmoothingEnabled=true;
   ctx.drawImage(FL.map,FL.x0,FL.y0,FL.w,FL.h);
