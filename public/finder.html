@@ -1555,8 +1555,9 @@ function paint8(c){
   MEET_DOORS(c);DOOR_SWINGS(c);
   // labels
   const lab=(t,x,y,sz,col)=>{sz=(sz||5)*1.25;c.font=`800 ${sz}px "Be Vietnam Pro"`;c.textAlign='center';c.lineJoin='round';c.lineWidth=sz*0.32;c.strokeStyle='rgba(255,255,255,.92)';c.strokeText(t,x,y);c.fillStyle='#3b2a1a';c.fillText(t,x,y);};
-  lab('PANTRY',508,338,5.4);lab('LOUNGE',505,240,4);lab('WC',630,195,5,'rgba(60,80,90,.6)');lab('WC',760,186,5,'rgba(60,80,90,.6)');
-  lab('LIFT',715,282,4.2,'rgba(255,255,255,.75)');lab('STAIRS',881,236,4,'rgba(60,55,50,.6)');lab('KHO',946,230,5,'rgba(60,55,50,.6)');lab('KHO',1020,176,5,'rgba(60,55,50,.6)');
+  lab('PANTRY',518,252,5.4);   // one label for the pantry + lounge, in the open floor between the armchairs and the tables (owner 12/2026: "bỏ tất cả text thừa, đặt text tại vị trí hợp lý")
+  lab('WC',630,195,5,'rgba(60,80,90,.6)');lab('WC',760,186,5,'rgba(60,80,90,.6)');
+  lab('STAIRS',881,236,4,'rgba(60,55,50,.6)');lab('KHO',946,230,5,'rgba(60,55,50,.6)');lab('KHO',1020,176,5,'rgba(60,55,50,.6)');
   [[1018,147,12,12],[1031,148,12,11],[1019,160,11,11]].forEach(r=>rect(c,r,'#c9a36a','#8a6a3a'));
   lab('LIFT LOBBY',715,330,5,'rgba(90,80,70,.55)');lab('SIDE LOBBY',926,300,4.5,'rgba(90,80,70,.55)');
   // Vietnamese flags strung across the reception; Christmas tree by RECEPTION (owner 12/2026: "treo những lá cờ việt nam nhỏ ở đây và cây thông giáng sinh ở đây")
