@@ -366,7 +366,7 @@ F8.walls=[
  [600,348,40,4,'i'],[676,348,226,4,'i'],
  // stairs / store / east lobby
  [855,238,67,4,'i'],[920,141,4,101,'i'],[920,238,45,4,'i'],   // KHO's bottom wall moved down in line with the stairs (owner 11/12: "di chuyển vách và thay đổi vị trí cửa")
- [992,229,72,5,'i'],
+ [988,229,76,5,'i'],
  // store split (owner 12/2026: "sửa layout chỗ này", again on 11/12 with the plan crop: "khu này sửa như này"; no window on its top wall): KHO on the left, a corridor up from the door, 2 small rooms on the right
  [965,159,5,83,'i'],[988,141,4,27,'i'],[988,180,4,33,'i'],   // corridor walls run unbroken (owner 11/12: "vách liền mạch, xóa cửa này")
  [992,184,72,3,'i'],
@@ -567,7 +567,7 @@ F8.zones=[
  ['Lift lobby',[[600,205,228,143],[828,240,4,22]]],
  ['Sảnh phụ',[[832,242,133,96]]],
  ['Phòng Nhân sự',[[992,234,72,132]]],
- ['Hành lang',[[970,234,18,134],[898,343,72,25],[538,345,42,182],[901,368,28,92]]],
+ ['Hành lang',[[970,141,18,227],[898,343,72,25],[538,345,42,182],[901,368,28,92]]],
  ['Phòng họp 1',[[689,352,102,97]]],['Phòng họp 2',[[795,352,102,97]]],
  ['Reception',[[583,352,102,98]]],
  ['Phòng Tổng Giám đốc',[[933,370,131,86]]],
@@ -1318,11 +1318,12 @@ function paint8(c){
   marble(c,[[600,205,228,143],[832,242,133,96],[898,343,72,25]]);
   tile(c,[[429,141,152,200],[581,141,16,86],[422,256,26,79]],'#efe8dc',8);
   tile(c,[[597,141,231,64]],'#dfe7ea',5);
-  plain(c,[[832,141,88,97],[924,141,140,88],[924,229,41,9]],'#c9c4bb');
+  plain(c,[[832,141,88,97],[924,141,41,97]],'#c9c4bb');
+  wood(c,992,141,72,88,'#c49467',9);   // small rooms 1 and 2: timber floor (owner 11/12: "phòng 1 2 dùng sàn gỗ")
   // reception · meeting rooms · printer: big grey tiles; the rest stays timber (owner, 12/2026: "phần này gạch xám lớn, còn lại sàn gỗ")
   tile(c,[[583,350,345,177]],'#c4c7cb',16);
   // and the corridor beside the HR room + the strip under the side lobby (owner, 12/2026: "gạch xám")
-  tile(c,[[970,234,18,134],[898,343,72,25]],'#c4c7cb',16);
+  tile(c,[[970,141,18,227],[898,343,72,25]],'#c4c7cb',16);   // the corridor's grey tiles run straight up to the top wall ("sàn A sẽ chạy thẳng vào trong")
   c.fillStyle='#646b77';c.beginPath();c.roundRect(689,352,208,97,[0,0,11,11]);c.fill();
   wood(c,933,370,131,86,'#b9875a',9);wood(c,992,234,72,132,'#c49467',9);
   // project groups (as on the seating map)
