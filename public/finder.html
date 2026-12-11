@@ -545,7 +545,7 @@ BT.desks.forEach(d=>solid(d.x,d.y,d.w,d.h));
 BT.desks.filter(d=>d.ws).forEach(d=>solid(d.x-1,d.y+d.h,d.w+2,d.ws&&d.y===555?14:6));
 // other furniture
 const F={
- kitchen:solid(583,150,14,52), counterTop:solid(457,141,124,11), fridge:solid(562,141,19,21), bins:solid(568,298,12,38), sofa:solid(458,174,10,57),
+ kitchen:solid(583,150,14,52), counterTop:solid(474,141,83,10), fridge8:solid(573,141,10,9), tallCab:solid(571,232,10,22), bins:solid(568,298,12,38), sofa:solid(459,176,17,59),
  bench:solid(429,258,10,72), bar:solid(443,341,93,14),
  recDesk:solid(602,375,14,54), recCab:solid(677,353,9,75), armchair:solid(664,369,10,11), sideTable:solid(668,394,8,8), lowCab:solid(602,502,116,22), printer:solid(752,502,76,22), woodWall1:solid(579,498.5,139,3.5), woodWall2:solid(752,498.5,101,3.5), woodWall3:solid(749,553,3.5,125), bigPlant:solid(852,503,16,22),
  meetTable:solid(707,390,66,23), meetTable2:solid(813,390,66,23), screen:solid(890,385,6,37), screen2:solid(690,385,5,37),
@@ -555,8 +555,15 @@ const F={
  stairs:solid(850,148,62,82), shelf1:solid(926,145,8,80), shelf2:solid(1050,145,12,36), boxes:solid(938,190,26,28), boxes2:solid(1018,147,25,24),
  lifts:solid(640,236,150,54), slift:solid(832,282,56,66),
 };
-[[495,707,40,9],[602,707,70,9],[700,707,40,9],[862,707,40,9],[1010,707,40,9]].forEach(r=>solid(...r));
-const PANTRY_TABLES=[];[252,288,324].forEach(y=>[474,512,550].forEach(x=>PANTRY_TABLES.push([x,y])));
+// window side furniture as the owner's plan (12/2026: "tất cả các ảnh tôi gửi đều có đồ nội thất cụ thể, hãy bổ sung"):
+// low cabinets, planters between the window pairs, an armchair + round side table at each window
+const WIN_CABS=[[495,707,43,9],[602,707,68,9],[787,707,42,9],[851,707,43,9],[1009,707,44,9]];
+const WIN_PLANTERS=[[711,708,34,7],[934,708,36,7]];
+const WIN_TABLES=[[552,705],[699,705],[757.6,705],[922.9,705],[977,705]];
+const WIN_CHAIRS=[[683.5,703],[774,703],[905.8,703],[994,703]];
+const GREEN_STRIP=[459,604,10,96];   // planting along the left wall (the owner's green mark on the plan)
+WIN_CABS.concat(WIN_PLANTERS,[GREEN_STRIP]).forEach(r=>solid(...r));WIN_TABLES.forEach(([x,y])=>solid(x-4,y-4,8,8));
+const PANTRY_TABLES=[[482,274],[529,274],[482,315],[529,315]];   // 4 tables of 4, as the owner's pantry plan (12/2026: "làm lại pantry")
 PANTRY_TABLES.forEach(([x,y])=>solid(x-6,y-6,12,12));
 const LOUNGE_TABLES=[];   // owner, 12/2026: "xóa mấy cái ghế này đi" (the 4 round tables + chairs in the sofa · printer area, floor 8)
 LOUNGE_TABLES.forEach(([x,y])=>solid(x-5,y-5,10,10));
@@ -1390,25 +1397,30 @@ function paint8(c){
   // pantry
   rect(c,F.kitchen,'#e7e3dc','#9c958a');[160,180].forEach(y=>{c.fillStyle='#b9c4c9';rr(c,585,y,10,12,1.5);c.fill();});c.fillStyle='#555';c.fillRect(586,194,9,6);
   rect(c,F.counterTop,'#e7e3dc','#9c958a');
-  // ---- full kitchen along the top wall ----
-  c.fillStyle='#bfe3f5';rr(c,461,142.5,7,8,2);c.fill();c.fillStyle='#4fa3d1';c.beginPath();c.arc(464.5,146,2.4,0,7);c.fill();c.fillStyle='#fff';c.fillRect(463.5,149,2,1.2); // water dispenser
-  c.fillStyle='#2b2b2b';rr(c,474,142.5,10,8,1.5);c.fill();c.fillStyle='#e53935';c.fillRect(481,144,1.4,1.4);c.fillStyle='#8d6e63';c.beginPath();c.arc(478,148.5,1.5,0,7);c.fill(); // coffee machine
-  [490,503].forEach(x=>{c.fillStyle='#cfd2d6';rr(c,x,142.5,11,7.5,1.2);c.fill();c.fillStyle='#37474f';c.fillRect(x+1.3,143.8,6.5,5);c.fillStyle='#90a4ae';c.fillRect(x+8.6,144,1.4,4.6);}); // microwaves
-  c.fillStyle='#1d1d1d';rr(c,518,142,20,8.5,1.5);c.fill();c.strokeStyle='#ef5350';c.lineWidth=.6;[[523,146.3],[533,146.3]].forEach(([x,y])=>{c.beginPath();c.arc(x,y,2.6,0,7);c.stroke();}); // induction hob
-  c.fillStyle='#b0bec5';rr(c,541,142.5,18,7.5,2);c.fill();c.fillStyle='#e3f2fd';rr(c,542.5,143.6,15,5.3,1.5);c.fill();c.fillStyle='#78909c';c.fillRect(549.3,141.5,1.4,3); // sink
-  c.fillStyle='#f5f5f5';c.strokeStyle='#9e9e9e';c.lineWidth=.6;rr(c,562,141,19,21,1.5);c.fill();c.stroke();c.beginPath();c.moveTo(571.5,141);c.lineTo(571.5,162);c.stroke();c.fillStyle='#9e9e9e';c.fillRect(569.6,151,.8,5);c.fillRect(572.6,151,.8,5);c.fillStyle='#64b5f6';c.font='700 2.6px sans-serif';c.textAlign='center';c.fillText('❄',566.5,147); // fridge
+  // pantry as the owner's plan (12/2026: "làm lại pantry"): a bar counter along the top window with 4 stools, a plant in the corner,
+  // a small fridge at the top of the kitchenette (sinks on the east wall), a tall cabinet by the core
+  rect(c,F.counterTop,'#a7743f','#6e4a25');c.fillStyle='#c08a52';c.fillRect(475,142,81,8);
+  [487,505,522,540].forEach(x=>{c.fillStyle='rgba(0,0,0,.15)';c.beginPath();c.arc(x+.5,155.5,2.8,0,7);c.fill();c.fillStyle='#4f6470';c.beginPath();c.arc(x,155,2.7,0,7);c.fill();c.fillStyle='#6a8290';c.beginPath();c.arc(x,155,1.7,0,7);c.fill();});
+  plant(c,563,152,3.4);
+  rect(c,F.fridge8,'#f5f5f5','#9e9e9e');c.strokeStyle='#9e9e9e';c.lineWidth=.4;c.beginPath();c.moveTo(573,141);c.lineTo(583,150);c.moveTo(583,141);c.lineTo(573,150);c.stroke();
+  // coffee machine + water dispenser on the kitchenette
+  c.fillStyle='#2b2b2b';rr(c,585,186,10,7,1.5);c.fill();c.fillStyle='#e53935';c.fillRect(592,187.5,1.4,1.4);
+  rect(c,F.tallCab,'#cfc6b8','#8a8072');c.strokeStyle='#8a8072';c.lineWidth=.4;c.beginPath();c.moveTo(571,232);c.lineTo(581,254);c.moveTo(581,232);c.lineTo(571,254);c.stroke();
   // east wall: double sink + dish rack
   [[155,167],[169,181]].forEach(([y0,y1])=>{c.fillStyle='#b0bec5';rr(c,584,y0,12,y1-y0,1.5);c.fill();c.fillStyle='#e3f2fd';rr(c,585.3,y0+1.3,9.4,y1-y0-2.6,1.2);c.fill();});
   c.fillStyle='#cfd8dc';c.fillRect(584,185,12,15);c.strokeStyle='#fff';c.lineWidth=.8;for(let y=187;y<199;y+=2.4){c.beginPath();c.moveTo(585.5,y);c.lineTo(594.5,y);c.stroke();}
   // waste sorting bins
   [['#43a047','♻'],['#1e88e5','🥤'],['#757575','🗑']].forEach(([col],i)=>{c.fillStyle=col;rr(c,568.5,299+i*12.5,11,11,2);c.fill();c.fillStyle='rgba(255,255,255,.75)';c.fillRect(570,300.5+i*12.5,8,1.2);});
-  // lounge: sofa · 2 armchairs · round table
-  c.fillStyle='#6f7a86';rr(c,458,174,10,57,3);c.fill();c.fillStyle='#8b96a2';rr(c,460,177,6,51,2);c.fill();
-  [[507,180],[507,221]].forEach(([x,y])=>{c.fillStyle='#d9c7a8';rr(c,x-7,y-7,14,14,3);c.fill();c.fillStyle='#ead9bb';rr(c,x-5,y-5,10,10,2);c.fill();});
-  c.fillStyle='#efe9df';c.strokeStyle='#8b857c';c.lineWidth=.5;c.beginPath();c.arc(489,200,6.5,0,7);c.fill();c.stroke();
-  rect(c,F.bench,'#a7743f','#6e4a25');for(let i=0;i<5;i++)chair(c,447,264+i*15.5,'L','#6b6b6b',3);
+  // lounge: a 4-seat sofa on the left wall, a round table, 2 armchairs set on the diagonal facing it
+  c.fillStyle='rgba(0,0,0,.15)';rr(c,460,177.5,17,59,3);c.fill();
+  c.fillStyle='#6f7a86';rr(c,459,176,17,59,3);c.fill();c.fillStyle='#5d6772';rr(c,459,176,5,59,2);c.fill();
+  c.fillStyle='#8b96a2';for(let k=0;k<4;k++){rr(c,464.5,178+k*13.8,10.5,13,2);c.fill();}
+  c.fillStyle='#efe9df';c.strokeStyle='#8b857c';c.lineWidth=.5;c.beginPath();c.arc(483,205,7,0,7);c.fill();c.stroke();
+  [[507,185],[507,226]].forEach(([x,y])=>{c.save();c.translate(x,y);c.rotate(Math.PI/4);c.fillStyle='rgba(0,0,0,.15)';rr(c,-6.5,-5.5,13,13,3);c.fill();
+    c.fillStyle='#d9c7a8';rr(c,-7,-7,14,14,3);c.fill();c.fillStyle='#c8b593';c.fillRect(-7,-7,14,3.5);c.fillStyle='#ead9bb';rr(c,-4.5,-3,9,9,2);c.fill();c.restore();});
+  rect(c,F.bench,'#a7743f','#6e4a25');for(let i=0;i<6;i++)chair(c,446,266+i*12.6,'L','#6b6b6b',3);
   rect(c,F.bar,'#e9e4da','#9c958a');c.strokeStyle='rgba(0,0,0,.2)';c.lineWidth=.3;for(let x=466;x<536;x+=23.2){c.beginPath();c.moveTo(x,341);c.lineTo(x,355);c.stroke();}
-  PANTRY_TABLES.forEach(([x,y])=>{[[-8,-8],[8,-8],[-8,8],[8,8]].forEach(([a,b])=>chair(c,x+a,y+b,'C','#ece7de',3.3,'#9c958a'));c.fillStyle='#fff';c.strokeStyle='#9c958a';c.lineWidth=.6;c.beginPath();c.arc(x,y,6.5,0,7);c.fill();c.stroke();});
+  PANTRY_TABLES.forEach(([x,y])=>{[[-8,-8],[8,-8],[-8,8],[8,8]].forEach(([a,b])=>chair(c,x+a,y+b,'C','#ece7de',3.3,'#9c958a'));c.fillStyle='#fff';c.strokeStyle='#9c958a';c.lineWidth=.6;c.beginPath();c.arc(x,y,6.5,0,7);c.fill();c.stroke();c.setLineDash([1,.8]);c.lineWidth=.3;c.beginPath();c.arc(x,y,10,0,7);c.stroke();c.setLineDash([]);});
   // toilets
   c.fillStyle='#cfd8dc';c.strokeStyle='#8fa0a8';c.lineWidth=.5;
   // as the owner's plan (12/2026: "khu sảnh và wc như này"): left WC 3 cubicles stacked on its right side, doors to its passage, basin top-left;
@@ -1525,7 +1537,11 @@ function paint8(c){
     deskItems(c,s,md);
   });
   // misc cabinets along windows
-  [[495,707,40,9],[602,707,70,9],[700,707,40,9],[862,707,40,9],[1010,707,40,9]].forEach(r=>rect(c,r,'#e9e4da','#9c958a'));
+  WIN_CABS.forEach(r=>{rect(c,r,'#e9e4da','#9c958a');c.setLineDash([1.2,1]);c.strokeStyle='rgba(110,100,90,.6)';c.lineWidth=.3;c.beginPath();c.moveTo(r[0]+1,r[1]+1);c.lineTo(r[0]+r[2]-1,r[1]+r[3]-1);c.stroke();c.setLineDash([]);});
+  WIN_PLANTERS.forEach(r=>{rect(c,r,'#7b6a55','#4e4234');for(let k=0;k<3;k++)plant(c,r[0]+r[2]*(k+.5)/3,r[1]+r[3]/2,3);});
+  {const [x,y,w,h]=GREEN_STRIP;rect(c,[x,y,w,h],'#7b6a55','#4e4234');c.fillStyle='#5f8f4e';c.fillRect(x+1,y+1,w-2,h-2);for(let yy=y+6;yy<y+h-3;yy+=11)plant(c,x+w/2,yy,3.6);}
+  WIN_CHAIRS.forEach(([x,y])=>chair(c,x,y,'D','#4f6470',4.2));
+  WIN_TABLES.forEach(([x,y])=>{c.fillStyle='rgba(0,0,0,.15)';c.beginPath();c.arc(x+.6,y+.8,4.2,0,7);c.fill();c.fillStyle='#efe9df';c.strokeStyle='#9a8f80';c.lineWidth=.4;c.beginPath();c.arc(x,y,4,0,7);c.fill();c.stroke();});
   F8.plants.forEach(p=>plant(c,p[0],p[1],p[2]));
   // ---- walls
   F8.walls.forEach(w=>wall(c,w));
