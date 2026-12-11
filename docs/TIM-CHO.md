@@ -96,5 +96,5 @@ Trong sảnh tầng 1 có bảng LED đỏ đếm số ngày còn lại tới m�
 ### 🧭 Tour lần đầu với Linh
 
 Lần đầu vào app (mỗi máy một lần), Linh (Nhân sự) đi trước dẫn bạn: lễ tân → pantry → máy in (tầng 8) → phòng IT (tầng 3A) → chỗ
-của trưởng nhóm → chỗ của bạn và đồng đội cùng team ngồi quanh. Tới mỗi chỗ Linh nói vài câu; bấm "Bỏ qua" để dừng, nút **🧭 Tour** để đi lại.
+của trưởng nhóm → chỗ của bạn và đồng đội cùng team ngồi quanh. Tới mỗi chỗ Linh nói vài câu; tour chỉ chạy lần đầu khi mới vào (không có nút đi lại), bấm "Bỏ qua" để dừng.
 Trưởng nhóm = người có nhãn **Trưởng nhóm** trong ⚙️ Sơ đồ (admin) → bấm ghế → Nhãn.

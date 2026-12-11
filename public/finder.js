@@ -1055,7 +1055,7 @@
      pantry, máy in, phòng IT, chỗ của trưởng nhóm và đồng đội"; then "Giang sửa thành ms. Linh") ----------
      Ms. Linh (HR, Ngô Ngọc Khánh Linh) walks a step ahead of you on your path and stops at each place with a few words: reception, pantry, printer (floor 8),
      the IT room (floor 3A), then your team leader (seat tagged "Trưởng nhóm") and your own seat with the teammates around it.
-     It replaces the game tutorial on the first visit; 🧭 Tour replays it; "Bỏ qua" ends it any time. */
+     It replaces the game tutorial on the first visit; "Bỏ qua" ends it any time. */
   var TOUR = null;
   // the guide: Ngô Ngọc Khánh Linh (HR); her own character when she has a seat, a woman's default look otherwise
   var GUIDE = 'Ngô Ngọc Khánh Linh';
@@ -1113,10 +1113,10 @@
         mates.length ? t('Ngồi quanh bạn là đồng đội: ' + mates.map(function (x) { return realName(x) + ' (ghế ' + x.num + ')'; }).join(', ') + '. Chào mọi người một tiếng nhé!',
           'Around you are your teammates: ' + mates.map(function (x) { return realName(x) + ' (seat ' + x.num + ')'; }).join(', ') + '. Say hi!')
           : t('Đồng đội của bạn sẽ hiện ở đây khi admin xếp chỗ xong.', 'Your teammates show up here once the admin has placed them.'),
-        t('Cần tìm ai thì bấm 🔎 hoặc phím /, gõ tên, số ghế hay dự án. Chúc bạn ngày đầu vui vẻ! Muốn đi lại thì bấm 🧭 Tour.', 'To find anyone press 🔎 or /, type a name, seat number or project. Have a great first day! Press 🧭 Tour to do this again.')] });
+        t('Cần tìm ai thì bấm 🔎 hoặc phím /, gõ tên, số ghế hay dự án. Chúc bạn ngày đầu vui vẻ!', 'To find anyone press 🔎 or /, type a name, seat number or project. Have a great first day!')] });
     } else S.push({ f: '8', re: /open-plan|làm việc mở/i, title: t('Khu làm việc', 'Work area'), lines: [
       t('Đây là khu làm việc chung. Khi admin xếp chỗ cho bạn, chỗ ngồi và đồng đội sẽ hiện trên bản đồ.', 'This is the open-plan work area. Once the admin gives you a seat, it shows on the map with your teammates.'),
-      t('Cần tìm ai thì bấm 🔎 hoặc phím /. Chúc bạn ngày đầu vui vẻ! Muốn đi lại thì bấm 🧭 Tour.', 'To find anyone press 🔎 or /. Have a great first day! Press 🧭 Tour to do this again.')] });
+      t('Cần tìm ai thì bấm 🔎 hoặc phím /. Chúc bạn ngày đầu vui vẻ!', 'To find anyone press 🔎 or /. Have a great first day!')] });
     return S;
   }
   function tourBar() {
@@ -1215,12 +1215,7 @@
     var r0 = window.render;
     window.render = function () { r0.apply(this, arguments); try { tourDraw(); } catch (e) { console.error('tour', e); } };
     var tools = document.getElementById('tools'), bc = document.getElementById('bChar');
-    if (tools && !document.getElementById('bTour')) {
-      var b = document.createElement('button'); b.className = 'btn'; b.id = 'bTour'; b.textContent = t('🧭 Tour', '🧭 Tour');
-      b.title = t('Linh dẫn bạn đi một vòng văn phòng', 'Linh shows you around the office');
-      b.onclick = function () { if (TOUR) tourEnd(); tourStart(); };
-      tools.insertBefore(b, bc || null);
-    }
+    // no 🧭 Tour button: the tour plays once, on the first visit only (owner 12/2026: "bỏ cái này, chỉ xuất hiện lần đầu khi mới vào")
     // a first visit from a device that already played the game tutorial: still one tour, once
     var tries = 0, wait = setInterval(function () {
       if (++tries > 120) return clearInterval(wait);

@@ -70,7 +70,7 @@
   của chính mình. Khách (không có chỗ) không gộp. Test: `test/api.test.js` ("one character per person").
 - **🧭 Tour lần đầu với Linh** (trước là chị Giang; chủ repo, 12/2026: "Giang sửa thành ms. Linh", rồi "Linh thôi, xưng hô bạn mình": tên chỉ ghi **Linh**, xưng **mình**, gọi người dùng là **bạn**, không dùng chị / em) (chủ repo, 12/2026: "lúc mới vào hãy để chị Giang dẫn đi Tour lần đầu: nhân vật dẫn đi lễ tân, pantry,
   máy in, phòng IT, chỗ của trưởng nhóm và đồng đội"): `finder.js tourStart` thay `startTutorial`; chạy một lần mỗi máy (`localStorage.xv_tour`),
-  nút **🧭 Tour** chạy lại, "Bỏ qua" dừng. Linh · Nhân sự (`GUIDE` = Ngô Ngọc Khánh Linh: nhân vật ở chỗ ngồi của chị, không có thì dáng nữ mặc định; ẩn ở bàn khi đang dẫn; hộp thoại `showDialog('linh')`, `speaker('linh')`) đi trước trên đường của
+  **không có nút 🧭 Tour**: chỉ chạy lần đầu khi mới vào (chủ repo, 12/2026: "bỏ cái này, chỉ xuất hiện lần đầu khi mới vào"), "Bỏ qua" dừng. Linh · Nhân sự (`GUIDE` = Ngô Ngọc Khánh Linh: nhân vật ở chỗ ngồi của chị, không có thì dáng nữ mặc định; ẩn ở bàn khi đang dẫn; hộp thoại `showDialog('linh')`, `speaker('linh')`) đi trước trên đường của
   bạn, dừng nói vài câu : lễ tân, pantry, máy in (tầng 8, theo `FL.zones`), phòng IT (3A), trưởng nhóm (ghế có nhãn
   **Trưởng nhóm** `l` cùng team; admin gắn nhãn trong trình sắp xếp), chỗ của bạn + tối đa 4 đồng đội cùng team gần nhất. Xếp chặng để ít đi
   thang máy. Không có chỗ ngồi → kết thúc ở khu làm việc chung. Test: `test/roster.test.js`.
