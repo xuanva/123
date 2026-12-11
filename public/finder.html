@@ -546,7 +546,7 @@ BT.desks.forEach(d=>solid(d.x,d.y,d.w,d.h));
 BT.desks.filter(d=>d.ws).forEach(d=>solid(d.x-1,d.y+d.h,d.w+2,d.ws&&d.y===555?14:6));
 // other furniture
 const F={
- kitchen:solid(583,150,14,52), counterTop:solid(474,141,83,10), fridge8:solid(573,141,10,9), tallCab:solid(571,232,10,22), bins:solid(568,298,12,38), sofa:solid(459,176,17,59),
+ kitchen:solid(583,150,14,52), counterTop:solid(474,141,83,10), fridge8:solid(573,141,10,9), kitchen2:solid(569,228,12,110), sofa:solid(459,176,17,59),
  bench:solid(429,258,10,72), bar:solid(443,341,93,14),
  recDesk:solid(602,375,14,54), recCab:solid(677,353,9,75), armchair:solid(664,369,10,11), sideTable:solid(668,394,8,8), lowCab:solid(602,502,116,22), printer:solid(752,502,76,22), woodWall1:solid(579,498.5,139,3.5), woodWall2:solid(752,498.5,101,3.5), woodWall3:solid(749,553,3.5,125), bigPlant:solid(852,503,16,22),
  meetTable:solid(707,390,66,23), meetTable2:solid(813,390,66,23), screen:solid(890,385,6,37), screen2:solid(690,385,5,37),
@@ -1406,12 +1406,16 @@ function paint8(c){
   rect(c,F.fridge8,'#f5f5f5','#9e9e9e');c.strokeStyle='#9e9e9e';c.lineWidth=.4;c.beginPath();c.moveTo(573,141);c.lineTo(583,150);c.moveTo(583,141);c.lineTo(573,150);c.stroke();
   // coffee machine + water dispenser on the kitchenette
   c.fillStyle='#2b2b2b';rr(c,585,186,10,7,1.5);c.fill();c.fillStyle='#e53935';c.fillRect(592,187.5,1.4,1.4);
-  rect(c,F.tallCab,'#cfc6b8','#8a8072');c.strokeStyle='#8a8072';c.lineWidth=.4;c.beginPath();c.moveTo(571,232);c.lineTo(581,254);c.moveTo(581,232);c.lineTo(571,254);c.stroke();
+  // kitchen run along the core wall (owner 12/2026: "trục này thành tủ bếp với tủ lạnh, lò vi sóng"): fridge at the top, base cabinets, a microwave on the worktop
+  rect(c,F.kitchen2,'#e7e3dc','#9c958a');c.fillStyle='#d6d0c5';c.fillRect(569,228,2.2,110);
+  c.strokeStyle='rgba(0,0,0,.18)';c.lineWidth=.35;c.beginPath();for(let y=250;y<338;y+=11){c.moveTo(571.5,y);c.lineTo(581,y);}c.stroke();
+  c.fillStyle='#f5f5f5';c.strokeStyle='#9e9e9e';c.lineWidth=.5;rr(c,569.5,229,11.5,19,1.2);c.fill();c.stroke();
+  c.beginPath();c.moveTo(569.5,240);c.lineTo(581,240);c.stroke();c.fillStyle='#9e9e9e';c.fillRect(571,233,.8,5);c.fillRect(571,242,.8,4);
+  c.fillStyle='#cfd2d6';rr(c,570.5,262,10,11,1.2);c.fill();c.fillStyle='#37474f';c.fillRect(571.8,263.3,7.4,6.2);c.fillStyle='#90a4ae';c.fillRect(571.8,270.6,7.4,1.4);
+  c.fillStyle='#c08a52';c.beginPath();c.arc(575.5,290,2.2,0,7);c.fill();c.fillStyle='#78909c';c.beginPath();c.arc(575.5,310,2,0,7);c.fill();
   // east wall: double sink + dish rack
   [[155,167],[169,181]].forEach(([y0,y1])=>{c.fillStyle='#b0bec5';rr(c,584,y0,12,y1-y0,1.5);c.fill();c.fillStyle='#e3f2fd';rr(c,585.3,y0+1.3,9.4,y1-y0-2.6,1.2);c.fill();});
   c.fillStyle='#cfd8dc';c.fillRect(584,185,12,15);c.strokeStyle='#fff';c.lineWidth=.8;for(let y=187;y<199;y+=2.4){c.beginPath();c.moveTo(585.5,y);c.lineTo(594.5,y);c.stroke();}
-  // waste sorting bins
-  [['#43a047','♻'],['#1e88e5','🥤'],['#757575','🗑']].forEach(([col],i)=>{c.fillStyle=col;rr(c,568.5,299+i*12.5,11,11,2);c.fill();c.fillStyle='rgba(255,255,255,.75)';c.fillRect(570,300.5+i*12.5,8,1.2);});
   // lounge: a 4-seat sofa on the left wall, a round table, 2 armchairs set on the diagonal facing it
   c.fillStyle='rgba(0,0,0,.15)';rr(c,460,177.5,17,59,3);c.fill();
   c.fillStyle='#6f7a86';rr(c,459,176,17,59,3);c.fill();c.fillStyle='#5d6772';rr(c,459,176,5,59,2);c.fill();
