@@ -2170,7 +2170,5 @@
  "“Clashes with a tolerance below 25 mm will be ignored in this test.” — Which clashes are ignored?": "“Clashes with a tolerance below 25 mm will be ignored in this test.” — Xung đột nào bị bỏ qua?",
  "Those smaller than 25 mm": "Nhỏ hơn 25 mm",
  "Those larger than 25 mm": "Lớn hơn 25 mm",
- "All hard clashes": "Mọi hard clash",
- "Small room 1": "Phòng nhỏ 1",
- "Small room 2": "Phòng nhỏ 2"
+ "All hard clashes": "Mọi hard clash"
 }
