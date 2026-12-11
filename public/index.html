@@ -1480,7 +1480,11 @@ function windows(c){
   // windows are short panes (1800 / 1600 / 1800 mm on the plan) in groups of 3, solid wall + credenza between groups (owner 12/2026: "cửa sổ là những phần nhỏ như này, ko phải full")
   const run=(x,y,w,h,hor)=>{const L=hor?w:h,PL=[38,34,38],J=2.5,GAP=56;let p=16;
     while(p+PL[0]<=L-10){for(let k=0;k<3&&p+PL[k]<=L-10;k++){if(hor)pane(x+p,y,PL[k],h,true);else pane(x,y+p,w,PL[k],false);p+=PL[k]+J;}p+=GAP;}};
-  H.forEach(r=>run(...r,true));V.forEach(r=>run(...r,false));}
+  // top-right corner (HR room · store) drawn pane by pane from the owner's plan crop (12/2026: "cửa sổ khu này như này")
+  const H2=H.filter(r=>r[0]!==1030),V2=V.filter(r=>!(r[0]===1064&&r[1]===140));
+  [[994,134,19,7],[1014,134,19,7]].forEach(r=>pane(...r,true));
+  [[1064,174,7,36],[1064,221,7,33],[1064,256,7,55],[1064,336,7,36]].forEach(r=>pane(...r,false));
+  H2.forEach(r=>run(...r,true));V2.forEach(r=>run(...r,false));run(1064,380,7,150,false);}
 // the rounded timber corners of the floor 8 meeting rooms, on the walkway side
 function MEET_CURVE(c){[[699,439,Math.PI/2,Math.PI],[887,439,0,Math.PI/2]].forEach(([cx,cy,a0,a1])=>{
   c.lineCap='butt';c.strokeStyle='#5c3818';c.lineWidth=4.6;c.beginPath();c.arc(cx,cy,12,a0,a1);c.stroke();
