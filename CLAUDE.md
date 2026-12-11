@@ -1,5 +1,6 @@
 # WHVN Smap (trước là 4aLangHa Simulator): notes for Claude
 
+- **11/12/2026: chủ repo bỏ thay đổi ngày 11/12** ("ko ổn rồi trở lại version cuối cùng ngày hôm qua"), trừ **áo đồng phục mới** ("giữ lại áo đồng phục nhé", `whpolo`, `whLogo`). Không làm lại KHO chia phòng, nền trời, cửa sổ ô ngắn, vẽ lại tầng 8 theo XD-04 trừ khi chủ repo yêu cầu lại.
 - **Giao diện = file thiết kế, giữ nguyên.** `public/index.html` là file thiết kế của chủ repo. Không sửa giao diện / luật chơi trong đó
   trừ khi được yêu cầu; mọi thay đổi so với bản gốc ghi trong README ("Thay đổi so với file thiết kế gốc").
 - Trang gọi `window.claude.use(...)` như một artifact claude.ai; `public/claude-shim.js` cung cấp lại API đó, server ở `server/app.js`.
