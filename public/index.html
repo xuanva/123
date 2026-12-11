@@ -542,7 +542,7 @@ const F={
  sofaD:solid(945,370,51,14), coffee:solid(963,388,11,11), dirDesk:solid(1014,398,48,15), dirSide:solid(1050,370,12,28),
  rwsCab:solid(932,461,20,64), rwsCab2:solid(1050,461,13,60),
  wc1:solid(648,141,32,60), wcSink:solid(601,141,13,22), wc2:solid(720,141,80,30), wc2s:solid(745,192,40,9),
- stairs:solid(850,148,62,82), shelf1:solid(926,145,8,80), shelf2:solid(1050,145,12,36), boxes:solid(938,190,26,28),
+ stairs:solid(850,148,62,82), shelf1:solid(926,145,8,80), shelf2:solid(1050,145,12,36), boxes:solid(938,190,26,28), boxes2:solid(1018,147,25,24),
  lifts:solid(640,236,150,54), slift:solid(832,272,56,66),
 };
 [[495,707,40,9],[602,707,70,9],[700,707,40,9],[862,707,40,9],[1010,707,40,9]].forEach(r=>solid(...r));
@@ -562,7 +562,7 @@ F8.zones=[
  ['Pantry · Lounge',[[416,141,165,200],[581,141,16,86]]],
  ['Stairs',[[832,141,88,97]]],
  ['Kho',[[924,141,41,97]]],
- ['Small room 1',[[992,141,72,43]]],
+ ['Kho',[[992,141,72,43]]],   // the top room is a store too (owner 11/12: "cuối cùng này cũng là kho")
  ['Small room 2',[[992,187,72,42]]],
  ['Lift lobby',[[600,205,228,143],[828,240,4,22]]],
  ['Side lobby',[[832,242,133,96]]],
@@ -1446,7 +1446,8 @@ function paint8(c){
   // labels
   const lab=(t,x,y,sz,col)=>{sz=(sz||5)*1.25;c.font=`800 ${sz}px "Be Vietnam Pro"`;c.textAlign='center';c.lineJoin='round';c.lineWidth=sz*0.32;c.strokeStyle='rgba(255,255,255,.92)';c.strokeText(t,x,y);c.fillStyle='#3b2a1a';c.fillText(t,x,y);};
   lab('PANTRY',508,338,5.4);lab('LOUNGE',505,240,4);lab('WC',630,195,5,'rgba(60,80,90,.6)');lab('WC',760,186,5,'rgba(60,80,90,.6)');
-  lab('LIFT',715,282,4.2,'rgba(255,255,255,.75)');lab('STAIRS',881,236,4,'rgba(60,55,50,.6)');lab('KHO',946,230,5,'rgba(60,55,50,.6)');
+  lab('LIFT',715,282,4.2,'rgba(255,255,255,.75)');lab('STAIRS',881,236,4,'rgba(60,55,50,.6)');lab('KHO',946,230,5,'rgba(60,55,50,.6)');lab('KHO',1020,176,5,'rgba(60,55,50,.6)');
+  [[1018,147,12,12],[1031,148,12,11],[1019,160,11,11]].forEach(r=>rect(c,r,'#c9a36a','#8a6a3a'));
   lab('LIFT LOBBY',715,330,5,'rgba(90,80,70,.55)');lab('SIDE LOBBY',926,300,4.5,'rgba(90,80,70,.55)');
   // Vietnamese flags strung across the reception; Christmas tree by RECEPTION (owner 12/2026: "treo những lá cờ việt nam nhỏ ở đây và cây thông giáng sinh ở đây")
   [362,382,402,422].forEach(y=>vnBunting(c,585,y,670,y,10,8));vnBunting(c,585,450,690,450,12,7);
