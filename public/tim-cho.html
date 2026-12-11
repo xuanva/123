@@ -1555,7 +1555,7 @@ function DOOR_SWINGS(c){
    [992,229,0,-16,-Math.PI/2,0,992,228,16,0],           // small room 2: door at the foot of its corridor wall (owner's orange stroke 11/12)
    [992,180,0,-12,-Math.PI/2,0,992,180,12,0],           // small room 1
    [992,366,0,-22,-Math.PI/2,0,992,365,22,0],           // HR room: door at the bottom of its left wall, swings into the room
-   [929,456,-18,0,Math.PI,Math.PI*1.5,929,456,-18,0]   // director's room: door at the foot of its left wall, opens out (owner 11/12: "cửa sang bên này")
+   [933,456,18,0,-Math.PI/2,0,933,455,18,0]           // director's room: door at the foot of its left wall, opens INTO the room (owner 11/12: "cửa sang bên này", "mở vào trong")
   ].forEach(([hx,hy,dx,dy,a0,a1,lx,ly,ex,ey])=>{const r=Math.hypot(dx,dy);
     c.strokeStyle='rgba(40,30,20,.7)';c.lineWidth=.45;c.setLineDash([1.4,1]);c.beginPath();c.arc(hx,hy,r,a0,a1);c.stroke();c.setLineDash([]);
     c.strokeStyle='#5c3818';c.lineWidth=1.3;c.beginPath();c.moveTo(lx,ly);c.lineTo(lx+ex,ly+ey);c.stroke();});}
