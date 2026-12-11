@@ -875,7 +875,7 @@ function drawTop(c,top,sh,L,side,fx,back){
       const col=(w)=>{c.beginPath();c.moveTo(-2.4-w,-10.7-w*.3);c.lineTo(0,-8.7);c.lineTo(2.4+w,-10.7-w*.3);c.lineTo(1.3,-10.7);c.lineTo(0,-9.5);c.lineTo(-1.3,-10.7);c.closePath();};
       c.fillStyle='#ffffff';col(.35);c.fill();c.fillStyle='#141c36';col(0);c.fill();
       c.fillStyle='#141c36';c.fillRect(-0.55,-9.3,1.1,2.6);c.fillStyle='#f4f4f4';c.beginPath();c.arc(0,-8.75,.28,0,7);c.arc(0,-7.55,.28,0,7);c.fill();
-      c.fillStyle='#d4a23a';c.fillRect(1.2,-8.7,0.75,0.8);c.fillStyle='#fff';c.fillRect(2.05,-8.6,1.1,0.22);c.fillRect(2.05,-8.2,0.9,0.18);break;}
+      whLogo(c,0.78,-8.95,0.95);c.fillStyle='#fff';c.textAlign='left';c.font='800 0.32px Arial,sans-serif';c.fillText('WOH HUP',1.8,-8.45);c.font='600 0.27px Arial,sans-serif';c.fillText('VIET NAM',1.81,-8.1);break;}
     case 'jacket':c.fillStyle=shade(sh,-22);c.fillRect(-0.25,-10.4,0.5,7);c.fillStyle=shade(sh,-12);rr(c,-3.6,-6.4,2.4,1.6,0.4);c.fill();rr(c,1.2,-6.4,2.4,1.6,0.4);c.fill();
       c.fillStyle=shade(sh,14);c.beginPath();c.moveTo(-2.6,-11);c.lineTo(-0.3,-10.4);c.lineTo(-1.8,-8.6);c.fill();c.beginPath();c.moveTo(2.6,-11);c.lineTo(0.3,-10.4);c.lineTo(1.8,-8.6);c.fill();break;
     case 'tee':c.fillStyle='rgba(0,0,0,.08)';c.beginPath();c.moveTo(-1.6,-10.6);c.lineTo(0,-8.8);c.lineTo(1.6,-10.6);c.fill();
@@ -1284,6 +1284,11 @@ SEATS.forEach(s=>{s.dir=s.face==='L'?[-1,0]:s.face==='R'?[1,0]:s.face==='U'?[0,-
 const PEOPLE=SEATS.filter(s=>s.name);
 function zoneAt(x,y,f){f=f||FL;for(const [n,rs] of f.zones) for(const r of rs) if(x>=r[0]&&x<=r[0]+r[2]&&y>=r[1]&&y<=r[1]+r[3]) return n; return '';}
 
+// the Woh Hup gold mark (a W over an arched H), drawn at (x,y) top-left, size w (owner 12/2026: "đổi phần logo to và chuẩn")
+function whLogo(c,x,y,w){c.save();c.translate(x,y);c.scale(w,w);c.strokeStyle='#d4a23a';c.lineCap='square';c.lineJoin='miter';c.lineWidth=.17;
+  c.beginPath();c.moveTo(.04,.06);c.lineTo(.27,.5);c.lineTo(.5,.18);c.lineTo(.73,.5);c.lineTo(.96,.06);c.stroke();
+  c.beginPath();c.moveTo(.2,.5);c.lineTo(.1,.98);c.moveTo(.8,.5);c.lineTo(.9,.98);c.moveTo(.16,.74);c.lineTo(.84,.74);c.stroke();
+  c.beginPath();c.moveTo(.35,.74);c.quadraticCurveTo(.5,.56,.65,.74);c.stroke();c.restore();}
 // a small Christmas tree seen from above (star on top, baubles)
 function xmasTree(c,X,Y,s){c.save();c.translate(X,Y);c.scale(s,s);c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.arc(.5,.6,3.2,0,7);c.fill();
   [[3.2,'#2e7d32'],[2.3,'#388e3c'],[1.4,'#43a047']].forEach(([r,col])=>{c.fillStyle=col;c.beginPath();for(let k=0;k<16;k++){const a=k*Math.PI/8,rr2=k%2?r*.7:r;c.lineTo(rr2*Math.cos(a),rr2*Math.sin(a));}c.fill();});
