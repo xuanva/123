@@ -373,7 +373,8 @@ F8.walls=[
  // manager office (top right)
  [988,234,4,114,'i'],[1010,346,54,4,'i'],
  // ED director (rounded room)
- [932,366,59,4,'i'],[1010,366,54,4,'i'],[929,370,4,68,'g'],[929,456,135,4,'i'],
+ [945,366,119,4,'i'],[929,382,4,56,'g'],[930,372,4,4,'x'],[934,368,4,3,'x'],[931,377,3,4,'x'],   // director's room: no top door, rounded top-left corner (owner's plan crop 11/12: "đây là vị trí cửa, lưu ý những đường cong")
+ [929,456,135,4,'i'],
  // 8-seat workstation west wall
  [928,460,4,67,'i'],
  // meeting rooms (owner, 12/2026: "phòng họp được tạo bởi vách gỗ, có cửa ra vào chia đôi thành 2 phòng, bo cong các góc hướng ra trục đi"):
@@ -382,8 +383,8 @@ F8.walls=[
  [685,352,4,87,'w'],[897,352,4,87,'w'],[791,352,4,97,'w'],[719,449,148,4,'w'],
  [691,443,4,4,'x'],[686,439,4,3,'x'],[695,447,4,3,'x'],[891,443,4,4,'x'],[896,439,4,3,'x'],[887,447,4,3,'x'],
 ];
-F8.doors=[[988,168,4,12],[946,229,16,5],[996,229,14,5],[600,205,20,5],[795,205,17,5],[640,348,36,4],[828,240,4,22],[835,238,20,4],[925,338,30,5],[965,270,5,35],
- [992,346,18,4],[991,366,19,4],[929,438,4,18],[699,449,20,4],[867,449,20,4],[1064,535,7,23]];
+F8.doors=[[988,168,4,12],[949,229,16,5],[992,229,14,5],[600,205,20,5],[795,205,17,5],[640,348,36,4],[828,240,4,22],[835,238,20,4],[925,338,30,5],[965,270,5,35],
+ [992,346,18,4],[929,438,4,18],[699,449,20,4],[867,449,20,4],[1064,535,7,23]];
 
 /* ---------- Seats (from the latest seating sheet) ----------
    The seating sheet is drawn rotated 180° relative to the floor plan.
@@ -1438,7 +1439,7 @@ function paint8(c){
   c.strokeStyle='#a9d6ee';c.lineWidth=1.2;c.beginPath();c.moveTo(1130,679);c.lineTo(1091,720);c.stroke();
   windows(c);
   F8.doors.forEach(d=>door(c,d));
-  MEET_DOORS(c);
+  MEET_DOORS(c);DOOR_SWINGS(c);
   // labels
   const lab=(t,x,y,sz,col)=>{sz=(sz||5)*1.25;c.font=`800 ${sz}px "Be Vietnam Pro"`;c.textAlign='center';c.lineJoin='round';c.lineWidth=sz*0.32;c.strokeStyle='rgba(255,255,255,.92)';c.strokeText(t,x,y);c.fillStyle='#3b2a1a';c.fillText(t,x,y);};
   lab('PANTRY',508,338,5.4);lab('LOUNGE',505,240,4);lab('WC',630,195,5,'rgba(60,80,90,.6)');lab('WC',760,186,5,'rgba(60,80,90,.6)');
@@ -1506,6 +1507,18 @@ function MEET_CURVE(c){[[699,439,Math.PI/2,Math.PI],[887,439,0,Math.PI/2]].forEa
   c.strokeStyle='#8a5629';c.lineWidth=3.6;c.beginPath();c.arc(cx,cy,12,a0,a1);c.stroke();
   c.strokeStyle='rgba(255,210,150,.35)';c.lineWidth=.9;c.beginPath();c.arc(cx,cy,10.8,a0,a1);c.stroke();});}
 // the meeting room doors, drawn like a plan: the leaf open into the room, hinged at the rounded corner, and its swing (owner's sketch, 12/2026)
+// door leaves + swing arcs drawn like the plan (owner's crop 11/12: "đây là vị trí cửa, lưu ý những đường cong"): [hinge x, hinge y, leaf dx, leaf dy, arc start, arc end]
+function DOOR_SWINGS(c){
+  // the director's rounded top-left corner
+  c.lineCap='butt';c.strokeStyle='#3a3530';c.lineWidth=4;c.beginPath();c.arc(945,382,14,Math.PI,Math.PI*1.5);c.stroke();
+  [[965,234,-16,0,Math.PI/2,Math.PI,965,234,0,16],     // KHO: hinge by the corridor, opens down
+   [992,234,14,0,0,Math.PI/2,992,234,0,14],            // small room 2
+   [992,180,0,-12,-Math.PI/2,0,992,180,12,0],           // small room 1
+   [992,350,18,0,0,Math.PI/2,992,350,0,18],             // HR room, opens down into the corridor
+   [929,456,0,-18,Math.PI/2,Math.PI,929,456,-18,0]      // director's room, opens out to the left
+  ].forEach(([hx,hy,dx,dy,a0,a1,lx,ly,ex,ey])=>{const r=Math.hypot(dx,dy);
+    c.strokeStyle='rgba(40,30,20,.7)';c.lineWidth=.45;c.setLineDash([1.4,1]);c.beginPath();c.arc(hx,hy,r,a0,a1);c.stroke();c.setLineDash([]);
+    c.strokeStyle='#5c3818';c.lineWidth=1.3;c.beginPath();c.moveTo(lx,ly);c.lineTo(lx+ex,ly+ey);c.stroke();});}
 function MEET_DOORS(c){[[699,1],[887,-1]].forEach(([hx,k])=>{const y=451,w=20;
   c.fillStyle='#646b77';c.fillRect(Math.min(hx,hx+k*w),449,w,4);
   c.strokeStyle='rgba(40,30,20,.7)';c.lineWidth=.45;c.setLineDash([1.4,1]);c.beginPath();c.arc(hx,y,w,k>0?-Math.PI/2:Math.PI,k>0?0:-Math.PI/2);c.stroke();c.setLineDash([]);
