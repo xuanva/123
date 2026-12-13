@@ -370,7 +370,7 @@
     cam.follow = false; cam.pan = false;
     H.from = { x: cam.x, y: cam.y, z: cam.z };
     H.over = { x: F.x0 + F.w / 2, y: F.y0 + F.h / 2, z: Math.max(0.6, Math.min(VW / (F.w * 1.08), (VH - 60) / (F.h * 1.08))) };
-    H.to = { x: s.x, y: s.y - 4, z: Math.max(5.2, Math.min(6.2, cam.z)) };
+    H.to = { x: s.x, y: s.y - 4, z: (window.finderPhone && window.finderPhone()) ? Math.max(2.8, Math.min(3.4, cam.z)) : Math.max(5.2, Math.min(6.2, cam.z)) };   // phones stop further out
     var st = standPt(s), p = null;
     try { p = findPath(player.x, player.y, st[0], st[1], FL); } catch (e) {}
     H.route = p && p.length ? [[player.x, player.y]].concat(p) : [[player.x, player.y], st];

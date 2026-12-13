@@ -96,7 +96,27 @@
     try { rememberMe(); } catch (e) { console.error('finder remember', e); }
     try { tourSetup(); } catch (e) { console.error('finder tour', e); }
     try { tetSetup(); } catch (e) { console.error('finder tet', e); }
+    try { phoneZoom(); } catch (e) { console.error('finder phone zoom', e); }
   });
+
+  /* ---------- 📱 phones see more of the floor (owner 12/2026: "fix lỗi hiển thị trên điện thoại, zoom out ra chút trên điện thoại") ---------- */
+  // on a narrow screen the map starts further out and the "go to a seat" zooms stop short of the desktop close-up
+  function isPhone() { return Math.min(innerWidth, innerHeight) < 600; }
+  window.finderPhone = isPhone;
+  function phoneZoom() {
+    if (isPhone() && cam.z > 2) cam.z = 2;
+    // the top buttons: 2 even rows of 3 on a phone instead of one row cut off at the edge
+    var st = document.createElement('style');
+    st.textContent = '@media (max-width:600px){#tools{flex-wrap:wrap!important;overflow:visible!important;row-gap:6px!important;column-gap:6px!important}' +
+      '#tools>*{flex:1 1 30%!important;min-width:0!important;max-width:none!important;font-size:12.5px!important;padding:7px 4px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      '#tetChip{bottom:calc(10px + env(safe-area-inset-bottom))!important}}';
+    document.head.appendChild(st);
+    if (typeof focusOn === 'function' && !focusOn.__phone) {
+      var f0 = focusOn;
+      focusOn = function (s) { var z = cam.z; f0(s); if (isPhone()) cam.z = Math.min(cam.z, Math.max(z, 2.6)); };
+      focusOn.__phone = true;
+    }
+  }
 
   /* ---------- your character follows you to the next sign-in, on any device ----------
      The game keeps the look in the account (claims/<key>.look) only while it still has the sign-in in memory, which a page
@@ -1264,7 +1284,8 @@
   function tetSetup() {
     var css = document.createElement('style');
     css.textContent = '#tetChip{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:8990;background:#b71c1c;color:#ffe9a8;border:2px solid #ffd54f;' +
-      'border-radius:999px;padding:7px 16px;font:600 14px "Be Vietnam Pro",sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);white-space:nowrap;display:none;pointer-events:none}#tetChip b{color:#fff}';
+      'border-radius:999px;padding:7px 16px;font:600 14px "Be Vietnam Pro",sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);white-space:nowrap;display:none;pointer-events:none}#tetChip b{color:#fff}' +
+      '@media (max-width:600px){#tetChip{white-space:normal;width:max-content;max-width:calc(100vw - 24px);text-align:center;font-size:12px;line-height:1.35;border-radius:14px;padding:6px 12px}}';
     document.head.appendChild(css);
     var r1 = window.render;
     window.render = function () { r1.apply(this, arguments); try { tetDraw(); } catch (e) {} };
