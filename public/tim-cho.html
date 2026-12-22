@@ -496,7 +496,7 @@ addSeat("108|Van Viet Tong||m",466,571,'R','','ws');
 addSeat("89|Tran Minh Dung||",1045.5,672.5,'R','','ws');
 addSeat("88|Mai Anh Tuan|MVR|",1045.5,642.5,'R','','ws');
 addSeat("87|Kieu Hoang Linh|MVR|",1045.5,612.5,'R','','ws');
-addSeat("90|SG Trainner - Spare||",1043,475.7,'R','','rws');
+addSeat("90|SG Trainer - Spare||",1043,475.7,'R','','rws');
 addSeat("92|Truong Bao Lam||",1020,507,'L','','rws');
 addSeat("91|Ma Ngoc Quy||",1020,475.7,'L','','rws');
 addSeat("93|Nguyen Dinh Sy||",981.4,507,'R','','rws');
@@ -527,10 +527,10 @@ addSeat("2|||n",488.6,360,'U','','civil');
 addSeat("3|||n",458.6,360,'U','','civil');
 // --- other fixed seats
 addSeat('|||',593,400,'R','','rec',{label:'Reception'});
-addSeat('|Anh Quyết|Tổng Giám đốc|',1031,389,'D','','dir',{label:'Tổng Giám đốc'});
-addSeat('|Ms. Thủy|Trưởng phòng Nhân sự|',1004,246,'D','','mgr',{label:'Phòng Nhân sự'});
-addSeat('|Vu Thi Giang|Chuyên viên Nhân sự|',1010,286,'L','','mgr');addSeat('|Linh HR|Nhân sự|',1010,317,'L','','mgr');
-addSeat('|Trần Thị Mai Hương|Finance · Senior Finance Advisor|n',1010,193,'D','','');addSeat('|Tuyết HR|Nhân sự · Kho|',1042,215,'R','','');   // the desk along the right wall has a chair (owner 11/12: "bàn bên phải có ghế")   // in the C-shaped desk of small room 2 (owner's sketch 11/12)
+addSeat('|Phan Mạnh Quyết|Tổng Giám đốc|',1031,389,'D','','dir',{label:'Tổng Giám đốc'});
+addSeat('|Trịnh Thu Thuỷ|Trưởng phòng Nhân sự|',1004,246,'D','','mgr',{label:'Phòng Nhân sự'});
+addSeat('|Vũ Thị Giang|Chuyên viên Nhân sự|',1010,286,'L','','mgr');addSeat('|Ngô Ngọc Khánh Linh|Nhân sự|',1010,317,'L','','mgr');
+addSeat('|Trần Thị Mai Hương|Finance · Senior Finance Advisor|n',1010,193,'D','','');addSeat('|Nguyễn Thị Ánh Tuyết|Nhân sự · Kho|',1042,215,'R','','');   // the desk along the right wall has a chair (owner 11/12: "bàn bên phải có ghế")   // in the C-shaped desk of small room 2 (owner's sketch 11/12)
 
 // --- desks (open office clusters: 9 units + wall cabinet)
 [[516.75,26.5,true],[578.75,26.75,true],[640.75,26.75,true],[703,13.25,false],[753,14,false],[802.5,26.75,true],[864.5,26.75,true],[926.75,26.5,true],[988.75,26.5,true]]
@@ -2886,7 +2886,7 @@ document.getElementById('actPanel').addEventListener('click',e=>{const b=e.targe
 /* ---------- dialog (visual-novel style) ---------- */
 let DLG=null;
 function showDialog(who,lines,done){DLG={who,lines,i:0,done,shown:0};document.getElementById('dlg').style.display='flex';renderDlg();}
-function speaker(who){if(who==='giang'){const s=GIANG();return {name:'Chị Giang · Nhân sự',look:s?s.look:defaultLook('Vu Thi Giang'),col:'#c2185b'};}
+function speaker(who){if(who==='giang'){const s=GIANG();return {name:'Chị Giang · Nhân sự',look:s?s.look:defaultLook('Vũ Thị Giang'),col:'#c2185b'};}
   if(who==='boss')return {name:BOSS.tag||'👔 Sếp',look:BOSS.look,col:'#2e7d32',eq:{glasses:{k:'specs',lvl:0}}};
   return {name:'📢 Hướng dẫn',look:null,col:'#8a5a2e'};}
 function renderDlg(){const d=DLG,sp=speaker(d.who);const el=document.getElementById('dlg');
@@ -4042,7 +4042,7 @@ promoReq=function(r){
 (function(){const _sd=stepDone;stepDone=function(){const fin=TASK&&TASK.sen&&TASK.i>=TASK.steps.length-1;_sd.apply(this,arguments);if(fin){SAVE.st.sen=(SAVE.st.sen||0)+1;persist();}};})();
 
 /* ============================================================ 3 SẾP ÁO KHOÁC XANH LÁ: anh Bảo Lâm · anh Ngọc Quý · anh Việt Tòng */
-const BOSS_NAMES=[['Mr. Quyet','Mr. Quyet'],['Truong Bao Lam','Anh Bảo Lâm'],['Ma Ngoc Quy','Anh Ngọc Quý'],['Van Viet Tong','Anh Việt Tông']];
+const BOSS_NAMES=[['Phan Mạnh Quyết','Mr. Quyet'],['Truong Bao Lam','Anh Bảo Lâm'],['Ma Ngoc Quy','Anh Ngọc Quý'],['Van Viet Tong','Anh Việt Tông']];
 const BOSS_GREEN=SHIRT.indexOf('#3b8f5a');
 function bossSeats(){return BOSS_NAMES.map(([n,t])=>{const s=SEATS.find(x=>x.name&&norm(x.name)===norm(n));if(s){s.bossTitle=t;}return s;}).filter(Boolean);}
 const bossTop=s=>norm(s.name)===norm('Truong Bao Lam')?'hoodie':'jacket';
@@ -4075,13 +4075,14 @@ QUESTS.push({id:'q_kitchen',tier:0,name:'Người giữ pantry',desc:'Rửa bát
 var SAMPLE=null,ASK={who:null,hist:{},busy:false};
 (async()=>{try{if(window.claude&&claude.use)SAMPLE=await claude.use('sample');}catch(e){SAMPLE=null;}})();
 const BOSS_AI={
- 'Mr. Quyet':{t:'Mr. Quyet',r:'Tổng Giám đốc',me:'anh',p:'Tổng Giám đốc công ty, có tầm nhìn chiến lược và nhiều năm kinh nghiệm quản lý dự án xây dựng lớn và chuyển đổi số BIM'},
+ 'Phan Mạnh Quyết':{t:'Mr. Quyet',r:'Tổng Giám đốc',me:'anh',p:'Tổng Giám đốc công ty, có tầm nhìn chiến lược và nhiều năm kinh nghiệm quản lý dự án xây dựng lớn và chuyển đổi số BIM'},
  'Truong Bao Lam':{t:'Anh Bảo Lâm',r:'Sếp · quản lý',me:'anh',p:'quản lý dự án, giỏi phối hợp BIM, phối hợp đa bộ môn và tiến độ dự án'},
  'Ma Ngoc Quy':{t:'Anh Ngọc Quý',r:'Sếp · quản lý',me:'anh',p:'quản lý kỹ thuật, giỏi Revit, kết cấu, tiêu chuẩn dựng hình và kiểm soát chất lượng'},
  'Van Viet Tong':{t:'Anh Việt Tông',r:'Sếp · quản lý',me:'anh',p:'quản lý, giỏi MEP, khối lượng & dự toán và làm việc với nhà thầu'},
- 'Ms. Thủy':{t:'Chị Thủy',r:'Trưởng phòng Nhân sự',me:'she',p:'Trưởng phòng Nhân sự, am hiểu kỹ năng mềm, phát triển sự nghiệp, giao tiếp và văn hoá công sở'},
+ 'Trịnh Thu Thuỷ':{t:'Chị Thủy',r:'Trưởng phòng Nhân sự',me:'she',p:'Trưởng phòng Nhân sự, am hiểu kỹ năng mềm, phát triển sự nghiệp, giao tiếp và văn hoá công sở'},
 };
-const isAiBoss=s=>!!(s&&BOSS_AI[s.name]);
+const bossAI=s=>{if(!s||!s.name)return null;const n=norm(s.name);for(const k in BOSS_AI)if(norm(k)===n)return BOSS_AI[k];return null;};
+const isAiBoss=s=>!!bossAI(s);
 function askSys(B){return `Bạn đang vào vai "${B.t}", ${B.r} tại một công ty tư vấn thiết kế và BIM ở văn phòng 4A Láng Hạ, Hà Nội, trong game mô phỏng văn phòng "WHVN Smap". Bạn là ${B.p}.
 Cách trả lời:
 - LUÔN trả lời bằng tiếng Việt, tự xưng là "${B.me}" và gọi người hỏi là "em"; thân thiện, điềm tĩnh, lịch sự.
@@ -4092,10 +4093,10 @@ Cách trả lời:
 Người hỏi: ${player.name||'một nhân viên'}, cấp ${RANKS[SAVE.rank].n}.`;}
 function openAsk(s){if(!isAiBoss(s))return;ASK.who=s;MODAL='ask';document.getElementById('modal').style.display='flex';renderAsk();setTimeout(()=>{const i=document.getElementById('askIn');i&&i.focus();},60);}
 function askLeft(){return Math.max(0,5-((SAVE.askDay&&SAVE.askDay.d===SAVE.day)?SAVE.askDay.n:0));}
-function renderAsk(){const s=ASK.who,B=BOSS_AI[s.name],H=ASK.hist[s.name]||(ASK.hist[s.name]=[]);
+function renderAsk(){const s=ASK.who,B=bossAI(s),H=ASK.hist[s.name]||(ASK.hist[s.name]=[]);
   document.getElementById('mbox').innerHTML=mhead(`🎓 Hỏi ${B.t} · ${B.r}`,SAMPLE?`Hỏi ${B.me} bất cứ điều gì — BIM, Revit, thi công, công việc, sự nghiệp… Mỗi câu hỏi được +2📘 Kiến thức ( ${askLeft()} lượt thưởng còn lại hôm nay).`:`${B.t} đang bận họp — muốn hỏi đáp cần server game có bật AI.`)+
    `<div class="ask"><div class="askL"><canvas id="askPv" width="110" height="140"></canvas><div class="socN">${B.t}</div><div class="socM">${B.r}</div>
-     <div class="askWho">${Object.keys(BOSS_AI).map(n=>{const p=PEOPLE.find(x=>x.name===n);return p?`<button class="${n===s.name?'on':''}" onclick="openAsk(PEOPLE.find(x=>x.name===${JSON.stringify(n).replace(/"/g,'&quot;')}))">${BOSS_AI[n].t}</button>`:'';}).join('')}</div></div>
+     <div class="askWho">${Object.keys(BOSS_AI).map(n=>{const p=PEOPLE.find(x=>norm(x.name)===norm(n));return p?`<button class="${n===s.name?'on':''}" onclick="openAsk(PEOPLE.find(x=>x.name===${JSON.stringify(n).replace(/"/g,'&quot;')}))">${BOSS_AI[n].t}</button>`:'';}).join('')}</div></div>
     <div class="askR"><div class="askLog" id="askLog">${H.length?'':`<div class="am">👋 Chào em! Cứ hỏi ${B.me} bất cứ điều gì nhé.</div>`}${H.map(m=>`<div class="am ${m.role==='user'?'me':''}">${m.role==='user'?escH(m.content):askFmt(m.content)}</div>`).join('')}</div>
      <div class="askSug">${['LOD 300 và LOD 400 khác nhau thế nào?','Làm sao để lên Senior nhanh hơn?','Quản lý mô hình Revit nặng thế nào?','Nên học Dynamo hay Python trước?','Làm sao giao tiếp tốt với nhà thầu?'].map(q=>`<button data-q="${escH(q)}">${q}</button>`).join('')}</div>
      <div class="askBar"><input id="askIn" maxlength="400" placeholder="Gõ câu hỏi cho ${B.t}…" ${SAMPLE?'':'disabled'}><button class="btn primary" id="askGo" ${SAMPLE?'':'disabled'}>Hỏi</button></div></div></div>`;
@@ -4104,7 +4105,7 @@ function renderAsk(){const s=ASK.who,B=BOSS_AI[s.name],H=ASK.hist[s.name]||(ASK.
   const i=document.getElementById('askIn');if(i)i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')askSend();});
   document.getElementById('askGo').onclick=()=>askSend();document.getElementById('askLog').scrollTop=1e6;}
 function askFmt(t){return escH(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');}
-async function askSend(text){if(!SAMPLE||ASK.busy||!ASK.who)return;const s=ASK.who,B=BOSS_AI[s.name],H=ASK.hist[s.name];
+async function askSend(text){if(!SAMPLE||ASK.busy||!ASK.who)return;const s=ASK.who,B=bossAI(s),H=ASK.hist[s.name];
   const i=document.getElementById('askIn');const q=(text||(i&&i.value)||'').trim().slice(0,400);if(!q)return;if(i)i.value='';
   ASK.busy=true;H.push({role:'user',content:q});const ans={role:'assistant',content:'…'};H.push(ans);renderAsk();
   let ctx2=H.slice(0,-1).slice(-10);while(ctx2.length&&ctx2[0].role!=='user')ctx2.shift();
@@ -4116,7 +4117,7 @@ async function askSend(text){if(!SAMPLE||ASK.busy||!ASK.who)return;const s=ASK.w
   ASK.busy=false;if(MODAL==='ask'&&ASK.who===s)renderAsk();}
 /* entry points */
 (function(){
-  const _si=showInfo;showInfo=function(s){_si(s);if(!isAiBoss(s))return;const row=document.querySelector('#infoBody .row');if(row){row.insertAdjacentHTML('beforeend',`<button class="btn primary" id="iAsk">🎓 Hỏi ${BOSS_AI[s.name].t}</button>`);document.getElementById('iAsk').onclick=()=>{hideInfo();openAsk(s);};}};
+  const _si=showInfo;showInfo=function(s){_si(s);if(!isAiBoss(s))return;const row=document.querySelector('#infoBody .row');if(row){row.insertAdjacentHTML('beforeend',`<button class="btn primary" id="iAsk">🎓 Hỏi ${bossAI(s).t}</button>`);document.getElementById('iAsk').onclick=()=>{hideInfo();openAsk(s);};}};
   const _rs=renderSocial;renderSocial=function(){_rs();if(SOC&&isAiBoss(SOC.s)){const a=document.querySelector('#mbox .socA');if(a){a.insertAdjacentHTML('afterbegin',`<button class="btn primary" id="socAsk"><span>🎓 Hỏi bất cứ điều gì</span><small>Hỏi đáp trực tiếp · +2📘/câu</small></button>`);document.getElementById('socAsk').onclick=()=>openAsk(SOC.s);}}};
   // the roaming boss (one of the 3): click once to greet, click again to ask
   const _bt=bossTalk;bossTalk=function(click){if(click&&BOSS.met&&typeof bossWho!=='undefined'&&bossWho&&isAiBoss(bossWho)){openAsk(bossWho);return;}
@@ -4525,10 +4526,10 @@ DAILY.push({id:'d_meet',name:'Giao lưu với 3 đồng nghiệp hôm nay',max:3
 let PARTY=null;
 function startParty(){const go=()=>{const C=[512,270];player.x=C[0];player.y=C[1]+6;player.dir=[0,-1];player.path=null;cam.follow=true;cam.x=player.x;cam.y=player.y;PARTY.z0=cam.z;cam.z=Math.max(cam.z,5);PARTY.t0=performance.now()/1000;PARTY.on=true;};
   standUp&&standUp();
-  const bosses=[...bossSeats(),SEATS.find(x=>x.name&&/Thủy/.test(x.name))].filter(s=>s&&s!==player.seat);
+  const bosses=[...bossSeats(),SEATS.find(x=>x.name&&/Th(?:ủy|uỷ)/.test(x.name))].filter(s=>s&&s!==player.seat);
   const C=[512,270];const A=[];
   bosses.forEach((s,i)=>{const a=Math.PI*(1.15+0.7*i/Math.max(1,bosses.length-1));A.push({s,look:fullLook(s.look),eq:s.remoteEq,x:C[0]+Math.cos(a)*22,y:C[1]+Math.sin(a)*14-2,boss:1,name:s.bossTitle||'Ms. Thủy'});});
-  const crowd=shuf(namedPeople().filter(s=>!s.bossTitle&&!/Thủy/.test(s.name))).slice(0,16);
+  const crowd=shuf(namedPeople().filter(s=>!s.bossTitle&&!/Th(?:ủy|uỷ)/.test(s.name))).slice(0,16);
   crowd.forEach((s,i)=>{const a=Math.PI*(-0.05+1.1*i/15)+(i%2?0.08:0);const rad=(i%2?46:38);A.push({s,look:fullLook(s.look),eq:s.remoteEq,x:C[0]+Math.cos(a)*rad,y:C[1]+16+Math.sin(a)*rad*0.45,ph:Math.random()*6});});
   const nm=short(player.name)||'you';const B=A.filter(a=>a.boss);
   const say=(i,t,d)=>({who:B[i]?B[i]:null,t,d});
@@ -4800,8 +4801,8 @@ let G_RESUME=null;
 
 /* ============================================================ GIAI ĐOẠN ĐẦU: các anh chị / sếp ghé hỏi thăm "Mọi thứ ổn không em? Anh/chị giúp gì được không?" */
 let CHK={next:45,s:null,t0:0};
-const chkTitle=s=>s.bossTitle?s.bossTitle:/Thủy/.test(s.name)?'Chị Thủy':(genderOf(s.name)?'Ms. ':'Mr. ')+String(short(s.name)).split(' ').slice(-1)[0];
-const chkPro=s=>s.bossTitle?'anh':/Thủy/.test(s.name)?'she':(genderOf(s.name)?'she':'anh');
+const chkTitle=s=>s.bossTitle?s.bossTitle:/Th(?:ủy|uỷ)/.test(s.name)?'Chị Thủy':(genderOf(s.name)?'Ms. ':'Mr. ')+String(short(s.name)).split(' ').slice(-1)[0];
+const chkPro=s=>s.bossTitle?'anh':/Th(?:ủy|uỷ)/.test(s.name)?'she':(genderOf(s.name)?'she':'anh');
 function chkCandidates(){return FL.seats.filter(s=>s.name&&s.ag&&s.ag.mode==='sit'&&!s.online&&s!==player.seat&&!s.bossOut&&!/\|/.test(s.name)&&Math.hypot(s.x-player.x,s.y-player.y)<420);}
 function chkBusy(){return !started||DLG||MODAL||riding||(typeof PARTY!=='undefined'&&PARTY&&PARTY.on)||(typeof GAME!=='undefined'&&GAME)||BOSS.seek;}
 function chkTick(){if(!started)return;const r=SAVE.rank||0;if(r>=2)return;
@@ -4810,7 +4811,7 @@ function chkTick(){if(!started)return;const r=SAVE.rank||0;if(r>=2)return;
   CHK.next-=1;if(CHK.next>0||chkBusy())return;
   const early=(SAVE.day||1)<=5;CHK.next=r===0?(early?70:110):220;CHK.next+=Math.random()*40;
   const C=chkCandidates();if(!C.length)return;
-  const pref=C.filter(s=>s.bossTitle||/Thủy|Giang|HR/.test(s.name));const s=(pref.length&&Math.random()<0.35?pref:C)[Math.floor(Math.random()*(pref.length&&Math.random()<0.35?pref.length:C.length))]||C[0];
+  const pref=C.filter(s=>s.bossTitle||/Th(?:ủy|uỷ)|Giang|Ánh Tuyết|Khánh Linh|HR/.test(s.name));const s=(pref.length&&Math.random()<0.35?pref:C)[Math.floor(Math.random()*(pref.length&&Math.random()<0.35?pref.length:C.length))]||C[0];
   if(!s.ag)return;if(startWalk(s,player.x+(Math.random()<0.5?-14:14),player.y+6,'go')){CHK.s=s;CHK.t0=performance.now()/1000;toast(`👋 ${chkTitle(s)} đang đi tới chỗ bạn…`);}else{openCheckin(s);}}
 setInterval(chkTick,1000);
 const CHK_TIPS=['Đứng gần đồng nghiệp và bấm <b>G</b> để giao lưu — nhớ tên mọi người là thử thách bắt buộc!','Mở <b>📚 Sổ tay BIM</b> đọc thẻ trước khi thi — càng nhiều thẻ càng dễ.',
