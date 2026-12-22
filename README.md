@@ -45,6 +45,8 @@ Không có server (mở file trực tiếp) thì game vẫn chơi được một
 
 Thay đổi so với file thiết kế gốc (chỉ những dòng này):
 
+- Vẽ chi tiết hơn (chủ repo, 12/2026: "chi tiết hóa và đẹp các building và đồ đạc cây cối"): cây nhiều lớp lá, chậu cho cây nhỏ; cây phố có ô lưới gốc cây và tán dày; dải phân cách Láng Hạ có cỏ, bụi, hoa, cây; mái nhà có gờ sáng / tối và tấm mái; đồ nội thất có bóng đổ; ghế văn phòng có chân sao, tay vịn. Ghế nhân sự / Tổng Giám đốc ghi đủ họ tên có dấu.
+
 - Ngoại hình 3 sếp (`bossLook`, chủ repo 12/2026): sếp Quyết tóc đen rẽ ngôi, đeo kính, áo khoác xanh lá ("sếp Quyết áo khoác xanh lá cây"); sếp Quý (Ma Ngọc Quý) tóc dựng đen (các chỏm tóc ngắn dựng quanh vòm đầu, không thành hình tam giác; "tóc dựng sửa như này", "nó giống như hình tam giác ấy"), đeo kính, áo đồng phục; sếp Lâm (Trương Bảo Lâm) áo hoodie, không kính, tóc ngắn đen. Nếu sếp tự chỉnh nhân vật của mình thì app dùng nhân vật sếp tự chỉnh.
 
 - Tầng 8, mỗi bàn làm việc (`deskItems`): 2 màn hình, bàn phím + chuột, kệ sách nhỏ một bên, 2–3 đồ văn phòng phẩm ngẫu nhiên nhưng cố định theo ghế (cốc, ống bút, giấy note, điện thoại, cây nhỏ, file, máy tính bỏ túi, đèn) (chủ repo 12/2026).
