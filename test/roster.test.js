@@ -87,7 +87,9 @@ test('finder pages are up to date (npm run build) and keep the game hooks', () =
   assert.match(fj, /function tourStart/);
   assert.match(fj, /function tetInfo/);   // 🧧 Tết countdown in the lobby
   { const lk = fs.readFileSync(new URL('../public/finder-look.js', import.meta.url), 'utf8'); assert.match(lk, /function uniform\(L\)/); assert.doesNotMatch(lk, /'Top style'/); }   // uniform: no top / accessory choice assert.match(fj, /\['l', t\('Trưởng nhóm'/);   // 🧭 first tour with chị Giang, team leader tag
-  assert.match(fj, /xv_remember/); assert.match(fj, /id="lgRem"/);   // remember me on this device
+  assert.match(fj, /xv_remember/);
+  assert.match(fj, /id="edPj"/); assert.match(fj, /Theo dự án/);   // 🏷 projects on the seats + in the export
+ assert.match(fj, /id="lgRem"/);   // remember me on this device
   assert.match(fj, /🔐 Admin/); assert.match(fj, /name: me, password: inp.value/);   // already signed in: 🔐 Admin in the top bar asks the own password
   assert.ok(!/bản vẽ gốc|original plan/i.test(fj.replace(/\/\*[\s\S]*?\*\//g, '')));
   new Function(fs.readFileSync(new URL('../public/finder-search.js', import.meta.url), 'utf8'));

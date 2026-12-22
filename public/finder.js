@@ -96,6 +96,7 @@
     try { rememberMe(); } catch (e) { console.error('finder remember', e); }
     try { tourSetup(); } catch (e) { console.error('finder tour', e); }
     try { tetSetup(); } catch (e) { console.error('finder tet', e); }
+    try { projTags(); } catch (e) { console.error('finder project tags', e); }
     try { phoneZoom(); } catch (e) { console.error('finder phone zoom', e); }
   });
 
@@ -157,6 +158,11 @@
       '#faEd .fa-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}#faEd .fa-l{display:block;font-size:13px;font-weight:600;color:#6d5b4c;margin:8px 0 0}' +
       '#faEd .fa-l select,#faEd .fa-l input{display:block;width:100%;box-sizing:border-box;margin-top:3px;padding:9px 11px;border-radius:10px;border:2px solid #d8c7b4;font:inherit}#faEd .fa-tag{font-size:13px;display:inline-flex;gap:4px;align-items:center;background:#f3ede4;border-radius:9px;padding:4px 8px}' +
       '#faEd .ed-key{font-size:12.5px;padding:6px 12px;background:#fffaf3;border-top:1px solid #e6d8c6;color:#6d5b4c;line-height:1.7}#faEd .ed-key span{margin-right:14px;white-space:nowrap}#faEd .ed-key i{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-right:4px;box-sizing:border-box}' +
+      '#faEd text.pj{font:700 3.6px Arial;fill:#fff;text-anchor:middle;pointer-events:none}#faEd .es.dim{opacity:.18}' +
+      '#faEd .ed-pj{display:flex;gap:6px;align-items:center;flex-wrap:wrap;max-height:84px;overflow-y:auto;padding:6px 12px;background:#fffaf3;border-bottom:1px solid #e6d8c6;font-size:13px}' +
+      '#faEd .ed-pj>*{flex-shrink:0}#faEd .ed-pj b{white-space:nowrap;color:#6d5b4c}#faEd .pjc{white-space:nowrap;border:2px solid transparent;border-radius:999px;padding:3px 10px;background:#fff;font:inherit;font-size:12.5px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.1)}' +
+      '#faEd .pjc i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}#faEd .pjc.on{border-color:#e53935;background:#fff3e0;font-weight:700}' +
+      '#faEd .seg{display:inline-flex;border:2px solid #d8c7b4;border-radius:11px;overflow:hidden}#faEd .seg button{border:0;background:#fff;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}#faEd .seg button.on{background:#8b5e34;color:#fff;font-weight:700}' +
       '.ed-ghost{position:fixed;z-index:99999;pointer-events:none;background:#ff9800;color:#fff;font-weight:700;padding:5px 10px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.3)}' +
       '@media (max-width:760px){#faEd .ed-body{flex-direction:column}#faEd .ed-side{width:auto;max-width:none;border-left:0;border-top:1px solid #e6d8c6;max-height:46vh}#faEd .ed-st{display:none}}';
     document.head.appendChild(css);
@@ -436,6 +442,17 @@
     var b = document.createElement('button'); b.className = 'btn primary'; b.id = 'bSeatAdmin'; b.textContent = t('⚙️ Sơ đồ (admin)', '⚙️ Seating (admin)');
     b.onclick = openAdmin; tools.insertBefore(b, document.getElementById('bPlan'));
   }
+  // 🏷 on the map too: for the admin, with "Hiện dự án trên ghế" on, a person's tag above the head reads "name · project"
+  // (owner 12/2026: "show dự án của nhân vật lên đầu để admin có thể đổi chỗ dễ dàng"); everyone else sees the name only
+  function projTags() {
+    if (typeof window.short !== 'function') return;
+    var short0 = window.short, pmap = null, at = 0;
+    window.short = function (n) {
+      var r = short0(n); if (!F.admin || !ED.proj || !n) return r;
+      if (!pmap || Date.now() - at > 2000) { pmap = {}; at = Date.now(); SEATS.forEach(function (x) { var m = realName(x), p = projOf(x); if (m && p) pmap[norm(x.name)] = p; });   // x.name: two people of one name carry the seat number }
+      var p = pmap[norm(n)]; return p ? r + ' · ' + (p.length > 22 ? p.slice(0, 21) + '…' : p) : r;
+    };
+  }
   // "🔐 Admin" under the sign-in form (the game redraws the form, so watch for it)
   function loginLink() {
     // not on everyone's sign-in screen (owner, 12/2026: "hiện tại ai cũng có thể mở"): only with ?admin in the address
@@ -673,7 +690,9 @@
      the floor plan with every numbered seat (blue = taken, grey = empty), floor tabs, search; click a seat → the form on the right
      (name, project, note, tags · 💾 Save · 🗑 Remove the person · 🔀 Move); drag a person onto another seat = move (a taken seat swaps).
      Every change goes through save() like the edits on the map. */
-  var ED = { floor: null, sel: null, zoom: innerWidth < 760 ? 2.4 : 1, q: '', moving: null };
+  var ED = { floor: null, sel: null, zoom: innerWidth < 760 ? 2.4 : 1, q: '', moving: null, pf: '' };
+  try { var edPref = JSON.parse(localStorage.getItem('xv_ed_view') || '{}'); ED.proj = edPref.proj !== false; ED.color = edPref.color === 'proj' ? 'proj' : 'team'; } catch (e) { ED.proj = true; ED.color = 'team'; }
+  var edKeep = function () { try { localStorage.setItem('xv_ed_view', JSON.stringify({ proj: ED.proj, color: ED.color })); } catch (e) {} };
   var floorsWithSeats = function () { return (typeof FLOOR_ORDER !== 'undefined' ? FLOOR_ORDER : Object.keys(FLOORS)).filter(function (f) { return SEATS.some(function (s) { return s.floor === f && s.num; }); }); };
   var shortN = function (n) { var p = n.split(' '); return p.length > 1 ? p.slice(-2).join(' ') : n; };
   /** one seat on a plan (editor and print, owner 12/2026: "khó đọc quá, to rõ ràng hơn, in a3 đọc đc"): a big numbered dot,
@@ -688,10 +707,19 @@
     if (cur) out.push(cur); return out;
   };
   // the full name, with its accents (owner 12/2026: "thống nhất là tên có dấu đầy đủ họ tên"), never running into the next seat
-  function seatMark(s, n, fill, r) {
+  var byRow = function (a, b) { return a.y - b.y; };   // front rows last, so a project tag is never under the seat above it
+  function seatMark(s, n, fill, r, pj) {
     var L = nameLines(n, Math.max(6, Math.floor((gapX(s) - 1.5) / 2.45)));
     var up = 10.2 + 4.2 * (L.length - 1) + 8 > gapDown(s), y0 = up ? s.y - 7.4 - 4.2 * (L.length - 1) : s.y + 10.2;
-    return '<circle cx="' + s.x + '" cy="' + s.y + '" r="' + r + '" fill="' + fill + '" stroke="#fff" stroke-width="1"/>' +
+    var tag = '';
+    if (pj && n && projOf(s)) {
+      var p = projOf(s), mx = Math.max(5, Math.floor((gapX(s) - 2) / 1.95));
+      if (p.length > mx) p = p.slice(0, mx - 1) + '…';
+      var w = p.length * 1.95 + 3.2, py = up ? y0 - 8.4 : s.y - 10.4;   // above the dot; when the name sits above, above the name
+      tag = '<rect x="' + (s.x - w / 2) + '" y="' + py + '" width="' + w + '" height="5" rx="2.5" fill="' + pj + '" stroke="#fff" stroke-width=".6"/>' +
+        '<text x="' + s.x + '" y="' + (py + 3.7) + '" class="pj">' + esc(p) + '</text>';
+    }
+    return tag + '<circle cx="' + s.x + '" cy="' + s.y + '" r="' + r + '" fill="' + fill + '" stroke="#fff" stroke-width="1"/>' +
       '<text x="' + s.x + '" y="' + (s.y + 1.9) + '" class="n">' + esc(s.num) + '</text>' +
       L.map(function (l, i) { return '<text x="' + s.x + '" y="' + (y0 + 4.2 * i) + '" class="nm">' + esc(l) + '</text>'; }).join('');
   }
@@ -712,6 +740,25 @@
   var teamOf = function (s) { var n = realName(s); if (!n) return ''; if (s.team) return s.team; var y = yepOf(n); return y ? y.team : ''; };
   var teamColor = function (tm) { var x = TEAM_LIST.find(function (x) { return x[0] === tm; }); return x ? x[2] : TEAM_OTHER; };
   var seatColor = function (s) { return realName(s) ? teamColor(teamOf(s)) : SEAT_EMPTY; };
+  /* 🏷 projects (owner 12/2026: "thêm chức năng show dự án của nhân vật lên đầu để admin có thể đổi chỗ dễ dàng"): every project on the
+     plan with how many people, biggest first, each its own colour; the admin can show the project above each seat, colour by project,
+     and pick a project to light up its people (the others fade) */
+  var PROJ_PAL = ['#e53935', '#1e88e5', '#43a047', '#fb8c00', '#8e24aa', '#00acc1', '#6d4c41', '#d81b60', '#3949ab', '#7cb342', '#f4511e', '#00897b', '#5e35b1', '#c0ca33', '#546e7a', '#ad1457'];
+  var PROJ_NONE = '#9e9e9e';
+  var projOf = function (s) { return realName(s) ? String(s.proj || '').trim() : ''; };
+  var projects = function () {
+    var by = {}; SEATS.forEach(function (s) { if (!s.num || !realName(s)) return; var p = projOf(s), k = norm(p); if (!k) return; (by[k] = by[k] || { k: k, name: p, n: 0 }).n++; });
+    var list = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.n - a.n || a.name.localeCompare(b.name); });
+    list.forEach(function (x, i) { x.color = i < PROJ_PAL.length ? PROJ_PAL[i] : '#78909c'; }); return list;
+  };
+  var projColor = function (s, list) { var k = norm(projOf(s)); if (!realName(s)) return SEAT_EMPTY; if (!k) return PROJ_NONE; var x = (list || projects()).find(function (y) { return y.k === k; }); return x ? x.color : PROJ_NONE; };
+  var markColor = function (s, mode, list) { return mode === 'proj' ? projColor(s, list) : seatColor(s); };
+  function projKey(seats, tag, list) {
+    var here = {}, none = 0, empty = 0; seats.forEach(function (s) { if (!realName(s)) return empty++; var k = norm(projOf(s)); if (!k) return none++; here[k] = (here[k] || 0) + 1; });
+    return list.filter(function (x) { return here[x.k]; }).map(function (x) { return '<' + tag + '><i style="background:' + x.color + '"></i>' + esc(x.name) + ' <b>' + here[x.k] + '</b></' + tag + '>'; }).join('') +
+      (none ? '<' + tag + '><i style="background:' + PROJ_NONE + '"></i>' + t('Chưa ghi dự án', 'No project') + ' <b>' + none + '</b></' + tag + '>' : '') +
+      (empty ? '<' + tag + '><i style="background:' + SEAT_EMPTY + '"></i>' + t('Ghế trống', 'Empty seat') + ' <b>' + empty + '</b></' + tag + '>' : '');
+  }
   // the key: each team with how many people (on these seats), then other / empty
   function teamKey(seats, tag) {
     var c = {}, other = 0, empty = 0;
@@ -773,18 +820,19 @@
     var xs = seats.map(function (s) { return s.x; }), ys = seats.map(function (s) { return s.y; });
     var bx = Math.max(F0.x0, Math.min.apply(0, xs) - 24), by = Math.max(F0.y0, Math.min.apply(0, ys) - 24);
     var bw = Math.min(F0.x0 + F0.w, Math.max.apply(0, xs) + 24) - bx, bh = Math.min(F0.y0 + F0.h, Math.max.apply(0, ys) + 24) - by;
-    var marks = seats.map(function (s) {
-      var n = realName(s), k = key(s), sel = ED.sel === k, h = hit(s), mv = ED.moving === k;
-      return '<g class="es" data-k="' + esc(k) + '">' + (h ? '<circle cx="' + s.x + '" cy="' + s.y + '" r="10" fill="#ffd54f" opacity=".85"/>' : '') +
+    var plist = projects(); if (ED.pf && !plist.some(function (x) { return x.k === ED.pf; })) ED.pf = '';
+    var marks = seats.slice().sort(byRow).map(function (s) {
+      var n = realName(s), k = key(s), sel = ED.sel === k, h = hit(s), mv = ED.moving === k, dim = ED.pf && norm(projOf(s)) !== ED.pf && !sel && !mv;
+      return '<g class="es' + (dim ? ' dim' : '') + '" data-k="' + esc(k) + '">' + (h ? '<circle cx="' + s.x + '" cy="' + s.y + '" r="10" fill="#ffd54f" opacity=".85"/>' : '') +
         (sel || mv ? '<circle cx="' + s.x + '" cy="' + s.y + '" r="8.6" fill="none" stroke="' + (mv ? '#ff9800' : '#e53935') + '" stroke-width="2.2"/>' : '') +
-        seatMark(s, n, seatColor(s), 5.8) + '</g>';
+        seatMark(s, n, markColor(s, ED.color, plist), 5.8, ED.proj ? projColor(s, plist) : null) + '</g>';
     }).join('');
     var tabs = fl.map(function (f) {
       var c = SEATS.filter(function (s) { return s.floor === f && s.num; }), p = c.filter(function (s) { return realName(s); }).length;
       return '<button class="btn' + (f === ED.floor ? ' primary' : '') + '" data-f="' + esc(f) + '">' + esc(FLOORS[f].name) + ' <small>' + p + '/' + c.length + '</small></button>';
     }).join('');
     var bare = all.filter(function (s) { return noAccent(realName(s)); });
-    var found = ED.bare ? bare : q ? all.filter(hit).slice(0, 30) : [];
+    var found = ED.bare ? bare : q ? all.filter(hit).slice(0, 30) : ED.pf ? all.filter(function (s) { return norm(projOf(s)) === ED.pf; }) : [];
     o.innerHTML =
       '<div class="ed-top"><b class="ed-t">⚙️ ' + t('Sắp xếp chỗ ngồi', 'Arrange the seating') + '</b>' +
         '<span class="ed-st">👥 ' + people + ' · 🪑 ' + (all.length - people) + ' ' + t('trống', 'empty') + ' · ' + t('lưu', 'saved') + ': ' + esc(when(ED.changedAt)) + '</span>' +
@@ -796,11 +844,15 @@
         '<button class="btn" id="edPw">🔑 ' + t('Mật khẩu admin', 'Admin password') + '</button>' +
         '<button class="btn" id="edOut">🚪 ' + t('Thoát admin', 'Sign out of admin') + '</button><button class="btn primary" id="edClose">✕ ' + t('Đóng', 'Close') + '</button></div>' +
       '<div class="ed-tabs">' + tabs + '<span class="ed-sp"></span><button class="btn" id="edZo">−</button><button class="btn" id="edZi">+</button></div>' +
+      '<div class="ed-pj"><b>🏷 ' + t('Dự án', 'Projects') + '</b><button class="btn' + (ED.proj ? ' primary' : '') + '" id="edPj">' + (ED.proj ? '✓ ' : '') + t('Hiện trên ghế', 'Show on seats') + '</button>' +
+        '<span class="seg"><button data-c="team"' + (ED.color === 'team' ? ' class="on"' : '') + '>' + t('Màu theo team', 'Colour: team') + '</button><button data-c="proj"' + (ED.color === 'proj' ? ' class="on"' : '') + '>' + t('Màu theo dự án', 'Colour: project') + '</button></span>' +
+        plist.map(function (x) { return '<button class="pjc' + (ED.pf === x.k ? ' on' : '') + '" data-pf="' + esc(x.k) + '" title="' + t('Bấm để làm nổi những người trong dự án này', 'Click to light up this project') + '"><i style="background:' + x.color + '"></i>' + esc(x.name) + ' · ' + x.n + '</button>'; }).join('') +
+        (plist.length ? '' : '<span style="color:#8a7764">' + t('Chưa ai có dự án: bấm một ghế để điền.', 'No projects yet: click a seat to add one.') + '</span>') + '</div>' +
       (ED.moving ? '<div class="ed-mv">🔀 ' + t('Bấm ghế mới cho <b>' + esc(realName(seatOf(ED.moving)) || '') + '</b> (có thể đổi tầng). Ghế có người → hai người đổi chỗ.', 'Click the new seat for <b>' + esc(realName(seatOf(ED.moving)) || '') + '</b> (other floors too). A taken seat → the two swap.') + ' <button class="btn" id="edMvNo">' + t('Huỷ', 'Cancel') + '</button></div>' : '') +
       '<div class="ed-body"><div class="ed-map" id="edMap"><svg id="edSvg" viewBox="' + bx + ' ' + by + ' ' + bw + ' ' + bh + '" style="width:' + (100 * ED.zoom) + '%" xmlns="http://www.w3.org/2000/svg">' +
         (img ? '<image href="' + img + '" x="' + F0.x0 + '" y="' + F0.y0 + '" width="' + F0.w + '" height="' + F0.h + '" opacity=".38"/>' : '') + marks + '</svg></div>' +
       '<div class="ed-side" id="edSide">' + edSide(found) + '</div></div>' +
-      '<div class="ed-key">' + teamKey(seats, 'span') + '<span><i style="background:#fff;border:2px solid #e53935"></i>' + t('Đang chọn', 'Selected') + '</span>' +
+      '<div class="ed-key">' + (ED.color === 'proj' ? projKey(seats, 'span', plist) : teamKey(seats, 'span')) + '<span><i style="background:#fff;border:2px solid #e53935"></i>' + t('Đang chọn', 'Selected') + '</span>' +
         '<br>' + t('Bấm ghế để điền / sửa / xoá · kéo một người sang ghế khác để đổi chỗ', 'Click a seat to fill / edit / remove · drag a person onto another seat to move') + '</div>';
     var $ = function (s) { return o.querySelector(s); };
     $('#edClose').onclick = closeEd; $('#edOut').onclick = function () { closeEd(); adminOff(); };
@@ -818,6 +870,15 @@
         t('✅ Đã cập nhật ' + list.length + ' người: tên có dấu + team', '✅ ' + list.length + ' people updated: names with accents + team'))) edAfter();
     };
     var bb = $('#edBare'); if (bb) bb.onclick = function () { ED.bare = !ED.bare; edDraw(); };
+    $('#edPj').onclick = function () { ED.proj = !ED.proj; edKeep(); edDraw(); };
+    o.querySelectorAll('.seg [data-c]').forEach(function (b) { b.onclick = function () { ED.color = b.dataset.c; edKeep(); edDraw(); }; });
+    o.querySelectorAll('[data-pf]').forEach(function (b) { b.onclick = function () {
+      ED.pf = ED.pf === b.dataset.pf ? '' : b.dataset.pf; ED.q = ''; ED.bare = false;
+      if (ED.pf) {   // nobody of it on this floor: go to the floor with most of them
+        var c = {}; SEATS.forEach(function (x) { if (x.num && realName(x) && norm(projOf(x)) === ED.pf) c[x.floor] = (c[x.floor] || 0) + 1; });
+        if (!c[ED.floor]) { var best = Object.keys(c).sort(function (a, b) { return c[b] - c[a]; })[0]; if (best) ED.floor = best; }
+      }
+      edDraw(); }; });
     var mvNo = $('#edMvNo'); if (mvNo) mvNo.onclick = function () { ED.moving = null; edDraw(); };
     var qi = $('#edQ'); qi.oninput = function () { ED.q = qi.value; var p = qi.selectionStart; edDraw(); var n = document.getElementById('edQ'); n.focus(); try { n.setSelectionRange(p, p); } catch (e) {} };
     o.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { var s = seatOf(b.dataset.go); if (!s) return; ED.floor = s.floor; ED.sel = b.dataset.go; edDraw(); }; });
@@ -826,7 +887,7 @@
     edDrag(o);
   }
   function edSide(found) {
-    if (found.length) return (ED.sel ? edForm() + '<hr>' : '') + '<div class="ed-h">' + (ED.bare ? t('Tên chưa có dấu: bấm để sửa thành đầy đủ họ tên có dấu', 'Names without accents: click to fix') : t('Kết quả tìm', 'Found')) + ' (' + found.length + ')</div>' + found.map(function (s) {
+    if (found.length) return (ED.sel ? edForm() + '<hr>' : '') + '<div class="ed-h">' + (ED.bare ? t('Tên chưa có dấu: bấm để sửa thành đầy đủ họ tên có dấu', 'Names without accents: click to fix') : !ED.q && ED.pf ? '🏷 ' + esc(projOf(found[0])) + ' · ' + t('bấm một người để tới ghế, kéo thả để đổi chỗ', 'click a person to go to the seat, drag to move') : t('Kết quả tìm', 'Found')) + ' (' + found.length + ')</div>' + found.map(function (s) {
       var n = realName(s); return '<button class="ed-row" data-go="' + esc(key(s)) + '"><b>' + esc(s.num) + '</b> ' + (n ? esc(n) : '<i>' + t('trống', 'empty') + '</i>') + '<small>' + esc(flName(s.floor)) + (s.proj && n ? ' · ' + esc(s.proj) : '') + '</small></button>';
     }).join('');
     if (ED.sel) return edForm();
@@ -937,54 +998,104 @@
     toast(t('📊 Đang tạo file Excel (kèm ảnh bản đồ)…', '📊 Building the Excel file (with floor maps)…'));
     var X = function (v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ''); };
     var col = function (i) { var s = ''; i++; while (i) { var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = (i - m - 1) / 26; } return s; };
-    var sheet = function (rows, widths) {
+    var plist = projects(), mode = ED.color, showPj = ED.proj;
+    // styles (owner 12/2026: "phần export của admin thiết kế rõ ràng hơn"): a brown header, thin borders, zebra rows, the team cell in its colour,
+    // empty seats grey, totals bold. Style ids: 1 header · 2 title · 3 cell · 4 zebra · 5 empty · 6 total · 7 name (bold) · 8.. team tints
+    var tint = function (hex, k) { var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, m = function (c) { return Math.round(c + (255 - c) * k); };
+      return ((1 << 24) + (m(r) << 16) + (m(g) << 8) + m(b)).toString(16).slice(1).toUpperCase(); };
+    var TINTS = TEAM_LIST.map(function (x) { return x[2]; }).concat([TEAM_OTHER]);
+    var teamStyle = function (tm) { var i = TEAM_LIST.findIndex(function (x) { return x[0] === tm; }); return 8 + (i < 0 ? TEAM_LIST.length : i); };
+    var styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      '<fonts count="6"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="16"/><color rgb="FF5A3A1C"/><name val="Calibri"/></font>' +
+        '<font><b/><sz val="11"/><name val="Calibri"/></font><font><i/><sz val="11"/><color rgb="FF9E9E9E"/><name val="Calibri"/></font><font><sz val="11"/><color rgb="FF6D5B4C"/><name val="Calibri"/></font></fonts>' +
+      '<fills count="' + (5 + TINTS.length) + '"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>' +
+        '<fill><patternFill patternType="solid"><fgColor rgb="FF8B5E34"/><bgColor indexed="64"/></patternFill></fill>' +
+        '<fill><patternFill patternType="solid"><fgColor rgb="FFFBF6EE"/><bgColor indexed="64"/></patternFill></fill>' +
+        '<fill><patternFill patternType="solid"><fgColor rgb="FFEFE4D3"/><bgColor indexed="64"/></patternFill></fill>' +
+        TINTS.map(function (h) { return '<fill><patternFill patternType="solid"><fgColor rgb="FF' + tint(h, .72) + '"/><bgColor indexed="64"/></patternFill></fill>'; }).join('') + '</fills>' +
+      '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFD9CBB8"/></left><right style="thin"><color rgb="FFD9CBB8"/></right><top style="thin"><color rgb="FFD9CBB8"/></top><bottom style="thin"><color rgb="FFD9CBB8"/></bottom><diagonal/></border></borders>' +
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="' + (8 + TINTS.length) + '">' +
+        '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+        '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>' +
+        '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+        '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>' +
+        '<xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>' +
+        '<xf numFmtId="0" fontId="4" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/>' +
+        '<xf numFmtId="0" fontId="3" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>' +
+        '<xf numFmtId="0" fontId="3" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="top"/></xf>' +
+        TINTS.map(function (h, i) { return '<xf numFmtId="0" fontId="3" fillId="' + (5 + i) + '" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="top"/></xf>'; }).join('') +
+      '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+    // a cell is a value or { v, s }; rows below the header are zebra unless a cell names its style
+    var sheet = function (rows, widths, o) {
+      o = o || {};
       var xml = rows.map(function (r, ri) {
-        return '<row r="' + (ri + 1) + '">' + r.map(function (v, ci) {
-          var ref = col(ci) + (ri + 1), st = ri === 0 ? ' s="1"' : '';
+        return '<row r="' + (ri + 1) + '"' + (ri === 0 ? ' ht="24" customHeight="1"' : '') + '>' + r.map(function (c, ci) {
+          var v = c && typeof c === 'object' ? c.v : c, sid = c && typeof c === 'object' && c.s != null ? c.s : ri === 0 ? 1 : ri % 2 ? 3 : 4;
+          var ref = col(ci) + (ri + 1), st = ' s="' + sid + '"';
           return typeof v === 'number' ? '<c r="' + ref + '"' + st + '><v>' + v + '</v></c>' : '<c r="' + ref + '" t="inlineStr"' + st + '><is><t xml:space="preserve">' + X(v) + '</t></is></c>';
         }).join('') + '</row>';
       }).join('');
-      return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+        '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' +
         '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
         '<cols>' + widths.map(function (w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join('') + '</cols>' +
-        '<sheetData>' + xml + '</sheetData><autoFilter ref="A1:' + col(widths.length - 1) + rows.length + '"/></worksheet>';
+        '<sheetData>' + xml + '</sheetData>' + (o.filter ? '<autoFilter ref="A1:' + col(widths.length - 1) + rows.length + '"/>' : '') +
+        '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>' +
+        '<headerFooter><oddFooter>&amp;L' + X(t('WHVN Smap · Sơ đồ chỗ ngồi', 'WHVN Smap · Seating')) + '&amp;R' + X(t('Trang ', 'Page ')) + '&amp;P / &amp;N</oddFooter></headerFooter></worksheet>';
     };
     var tagName = {}; TAGS.forEach(function (x) { tagName[x[0]] = x[1]; });
     var order = floorsWithSeats();
     var seats = SEATS.filter(function (s) { return s.num; }).sort(function (a, b) {
       return order.indexOf(a.floor) - order.indexOf(b.floor) || (+a.num || 1e9) - (+b.num || 1e9) || String(a.num).localeCompare(String(b.num)); });
+    // 1 · every seat
     var r1 = [[t('Tầng', 'Floor'), t('Ghế', 'Seat'), t('Họ và tên', 'Full name'), 'Team', t('Dự án / vai trò', 'Project / role'), t('Ghi chú', 'Note'), t('Nhãn', 'Tags'), t('Trạng thái', 'Status')]];
     seats.forEach(function (s) {
-      var n = realName(s);
-      r1.push([flName(s.floor), /^\d+$/.test(String(s.num)) ? +s.num : String(s.num), n, n ? teamOf(s) : '', n ? s.proj || '' : '', n ? s.note || '' : '',
-        n ? (s.tags || []).map(function (k) { return tagName[k] || k; }).join(', ') : '', n ? t('Có người', 'Taken') : t('Trống', 'Empty')]);
+      var n = realName(s), num = /^\d+$/.test(String(s.num)) ? +s.num : String(s.num);
+      if (!n) { r1.push([{ v: flName(s.floor), s: 5 }, { v: num, s: 5 }, { v: t('— trống —', '— empty —'), s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }, { v: '', s: 5 }, { v: t('Trống', 'Empty'), s: 5 }]); return; }
+      var z = r1.length % 2 ? 3 : 4, tm = teamOf(s);
+      r1.push([{ v: flName(s.floor), s: z }, { v: num, s: z }, { v: n, s: 7 }, { v: tm, s: teamStyle(tm) }, { v: s.proj || '', s: z }, { v: s.note || '', s: z },
+        { v: (s.tags || []).map(function (k) { return tagName[k] || k; }).join(', '), s: z }, { v: t('Có người', 'Taken'), s: z }]);
     });
-    var r2 = [['Team'].concat(order.map(flName)).concat([t('Tổng', 'Total')])];
+    // 2 · team × floor, with a total row
+    var r2 = [['Team'].concat(order.map(flName)).concat([t('Tổng', 'Total')])], sums = order.map(function () { return 0; });
     TEAM_LIST.concat([['', t('Khác / chưa có team', 'Other / no team')], ['#empty', t('Ghế trống', 'Empty seats')]]).forEach(function (x) {
       var per = order.map(function (f) { return seats.filter(function (s) { if (s.floor !== f) return false; var n = realName(s);
         if (x[0] === '#empty') return !n; if (!n) return false; var tm = teamOf(s); return x[0] ? tm === x[0] : !TEAM_LIST.some(function (y) { return y[0] === tm; }); }).length; });
-      var tot = per.reduce(function (a, b) { return a + b; }, 0); if (tot) r2.push([x[1]].concat(per).concat([tot]));
+      var tot = per.reduce(function (a, b) { return a + b; }, 0); if (!tot) return;
+      if (x[0] !== '#empty') per.forEach(function (v, i) { sums[i] += v; });
+      r2.push([{ v: x[1], s: x[0] === '#empty' ? 5 : teamStyle(x[0] || '?') }].concat(per).concat([tot]));
     });
-    // 🗺 one sheet per floor with the floor map as a picture (same drawing as the print), the legend above it
+    r2.push([{ v: t('Tổng số người', 'People in all'), s: 6 }].concat(sums.map(function (v) { return { v: v, s: 6 }; })).concat([{ v: sums.reduce(function (a, b) { return a + b; }, 0), s: 6 }]));
+    // 3 · projects: how many people, on which floors, and who (seat)
+    var r3 = [[t('Dự án / vai trò', 'Project / role'), t('Số người', 'People')].concat(order.map(flName)).concat([t('Ai ngồi đâu', 'Who sits where')])];
+    var byProj = function (k) { return seats.filter(function (s) { return realName(s) && norm(projOf(s)) === k; }); };
+    plist.concat([{ k: '', name: t('Chưa ghi dự án', 'No project') }]).forEach(function (x) {
+      var ps = byProj(x.k); if (!ps.length) return;
+      r3.push([{ v: x.name, s: 7 }, ps.length].concat(order.map(function (f) { return ps.filter(function (s) { return s.floor === f; }).length; }))
+        .concat([ps.map(function (s) { return realName(s) + ' (' + flName(s.floor) + ' · ' + s.num + ')'; }).join('; ')]));
+    });
+    // 🗺 one sheet per floor with the floor map as a picture, as the admin sees it (project tags, colour by team or project)
     var maps = [];
     for (var fi = 0; fi < order.length; fi++) {
-      var png = await floorPng(order[fi], 2400);
+      var png = await floorPng(order[fi], 2400, { pj: showPj, color: mode, list: plist });
       if (png) maps.push({ f: order[fi], png: png });
     }
     var mapSheet = function (m, i) {
       var fs = SEATS.filter(function (s) { return s.floor === m.f && s.num; }), n1 = fs.filter(function (s) { return realName(s); }).length;
-      // the legend as rich text: a dot in the team colour, then the team and how many people
-      var dot = function (hex, label) { return '<r><rPr><b/><sz val="14"/><rFont val="Calibri"/><color rgb="FF' + hex.slice(1).toUpperCase() + '"/></rPr><t>●</t></r><r><rPr><sz val="12"/><rFont val="Calibri"/></rPr><t xml:space="preserve"> ' + X(label) + '     </t></r>'; };
+      var dot = function (hex, label) { return '<r><rPr><b/><sz val="16"/><rFont val="Calibri"/><color rgb="FF' + hex.slice(1).toUpperCase() + '"/></rPr><t>●</t></r><r><rPr><sz val="12"/><rFont val="Calibri"/></rPr><t xml:space="preserve"> ' + X(label) + '     </t></r>'; };
       var cnt = function (pred) { return fs.filter(pred).length; };
-      var legend = TEAM_LIST.map(function (x) { var c = cnt(function (s) { return realName(s) && teamOf(s) === x[0]; }); return c ? dot(x[2], x[0] + ' ' + c) : ''; }).join('') +
-        (function () { var c = cnt(function (s) { var n = realName(s); return n && !TEAM_LIST.some(function (y) { return y[0] === teamOf(s); }); }); return c ? dot(TEAM_OTHER, t('Khác / chưa có team ', 'Other / no team ') + c) : ''; })() +
-        (fs.length - n1 ? dot(SEAT_EMPTY, t('Ghế trống ', 'Empty ') + (fs.length - n1)) : '');
-      var rows = [[t('Sơ đồ chỗ ngồi · ', 'Seating plan · ') + flName(m.f) + ' · ' + n1 + t(' người · ', ' people · ') + (fs.length - n1) + t(' ghế trống', ' empty')], [legend]];
+      var legend = mode === 'proj' ? plist.map(function (x) { var c = cnt(function (s) { return realName(s) && norm(projOf(s)) === x.k; }); return c ? dot(x.color, x.name + ' ' + c) : ''; }).join('') +
+          (function () { var c = cnt(function (s) { return realName(s) && !norm(projOf(s)); }); return c ? dot(PROJ_NONE, t('Chưa ghi dự án ', 'No project ') + c) : ''; })()
+        : TEAM_LIST.map(function (x) { var c = cnt(function (s) { return realName(s) && teamOf(s) === x[0]; }); return c ? dot(x[2], x[0] + ' ' + c) : ''; }).join('') +
+          (function () { var c = cnt(function (s) { var n = realName(s); return n && !TEAM_LIST.some(function (y) { return y[0] === teamOf(s); }); }); return c ? dot(TEAM_OTHER, t('Khác / chưa có team ', 'Other / no team ') + c) : ''; })();
+      legend += fs.length - n1 ? dot(SEAT_EMPTY, t('Ghế trống ', 'Empty ') + (fs.length - n1)) : '';
+      var title = t('Sơ đồ chỗ ngồi · ', 'Seating plan · ') + flName(m.f) + ' · ' + n1 + t(' người · ', ' people · ') + (fs.length - n1) + t(' ghế trống · màu theo ', ' empty · colour by ') + (mode === 'proj' ? t('dự án', 'project') : 'team');
+      var rows = [title, legend];
       var dispW = 1500, dispH = Math.round(dispW * m.png.h / m.png.w), E = 9525;
       return {
         sheet: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
-          '<sheetViews><sheetView workbookViewId="0" zoomScale="80"/></sheetViews><sheetData>' + rows.map(function (r, ri) {
-            return '<row r="' + (ri + 1) + '" ht="22" customHeight="1"><c r="A' + (ri + 1) + '" t="inlineStr"' + (ri ? '' : ' s="2"') + '><is>' + (ri ? r[0] : '<t xml:space="preserve">' + X(r[0]) + '</t>') + '</is></c></row>'; }).join('') +
+          '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" zoomScale="80" showGridLines="0"/></sheetViews><sheetData>' + rows.map(function (r, ri) {
+            return '<row r="' + (ri + 1) + '" ht="' + (ri ? 24 : 28) + '" customHeight="1"><c r="A' + (ri + 1) + '" t="inlineStr"' + (ri ? '' : ' s="2"') + '><is>' + (ri ? r : '<t xml:space="preserve">' + X(r) + '</t>') + '</is></c></row>'; }).join('') +
           '</sheetData><pageMargins left="0.3" right="0.3" top="0.3" bottom="0.3" header="0" footer="0"/><pageSetup paperSize="8" orientation="landscape" fitToWidth="1" fitToHeight="1"/><drawing r:id="rId1"/></worksheet>',
         rels: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing' + (i + 1) + '.xml"/></Relationships>',
         drawing: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
@@ -996,23 +1107,33 @@
     };
     var sheetName = function (s) { return s.replace(/[\\\/?*\[\]:]/g, ' ').slice(0, 31); };
     var day = new Date(), stamp = day.getFullYear() + '-' + String(day.getMonth() + 1).padStart(2, '0') + '-' + String(day.getDate()).padStart(2, '0');
+    var names = [t('Sơ đồ chỗ ngồi', 'Seating'), t('Theo team', 'By team'), t('Theo dự án', 'By project')], N0 = names.length;
+    var WS = 'application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml', REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet';
     var files = {
-      '[Content_Types].xml': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+      '[Content_Types].xml': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+        names.map(function (x, i) { return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="' + WS + '"/>'; }).join('') +
+        '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
         (maps.length ? '<Default Extension="png" ContentType="image/png"/>' : '') + maps.map(function (m, i) {
-          return '<Override PartName="/xl/worksheets/sheet' + (i + 3) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/drawings/drawing' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>'; }).join('') + '</Types>',
+          return '<Override PartName="/xl/worksheets/sheet' + (i + N0 + 1) + '.xml" ContentType="' + WS + '"/><Override PartName="/xl/drawings/drawing' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>'; }).join('') + '</Types>',
       '_rels/.rels': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
-      'xl/workbook.xml': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="' + X(t('Sơ đồ chỗ ngồi', 'Seating')) + '" sheetId="1" r:id="rId1"/><sheet name="' + X(t('Theo team', 'By team')) + '" sheetId="2" r:id="rId2"/>' +
-        maps.map(function (m, i) { return '<sheet name="' + X(sheetName(t('Bản đồ ', 'Map ') + flName(m.f))) + '" sheetId="' + (i + 3) + '" r:id="rId' + (i + 10) + '"/>'; }).join('') + '</sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">\'' + X(t('Sơ đồ chỗ ngồi', 'Seating')) + '\'!$A$1:$H$' + r1.length + '</definedName></definedNames></workbook>',
-      'xl/_rels/workbook.xml.rels': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
-        maps.map(function (m, i) { return '<Relationship Id="rId' + (i + 10) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 3) + '.xml"/>'; }).join('') + '</Relationships>',
-      'xl/styles.xml': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="16"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF8B5E34"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
-      'xl/worksheets/sheet1.xml': sheet(r1, [10, 7, 30, 16, 26, 30, 22, 11]),
-      'xl/worksheets/sheet2.xml': sheet(r2, [34].concat(order.map(function () { return 12; })).concat([10]))
+      'xl/workbook.xml': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' +
+        names.map(function (x, i) { return '<sheet name="' + X(x) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>'; }).join('') +
+        maps.map(function (m, i) { return '<sheet name="' + X(sheetName(t('Bản đồ ', 'Map ') + flName(m.f))) + '" sheetId="' + (i + N0 + 1) + '" r:id="rId' + (i + 10) + '"/>'; }).join('') +
+        '</sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">\'' + X(names[0]) + '\'!$A$1:$H$' + r1.length + '</definedName>' +
+        names.map(function (x, i) { return '<definedName name="_xlnm.Print_Titles" localSheetId="' + i + '">\'' + X(x) + '\'!$1:$1</definedName>'; }).join('') + '</definedNames></workbook>',
+      'xl/_rels/workbook.xml.rels': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        names.map(function (x, i) { return '<Relationship Id="rId' + (i + 1) + '" Type="' + REL + '" Target="worksheets/sheet' + (i + 1) + '.xml"/>'; }).join('') +
+        '<Relationship Id="rId8" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+        maps.map(function (m, i) { return '<Relationship Id="rId' + (i + 10) + '" Type="' + REL + '" Target="worksheets/sheet' + (i + N0 + 1) + '.xml"/>'; }).join('') + '</Relationships>',
+      'xl/styles.xml': styles,
+      'xl/worksheets/sheet1.xml': sheet(r1, [10, 7, 30, 16, 28, 30, 22, 11], { filter: true }),
+      'xl/worksheets/sheet2.xml': sheet(r2, [34].concat(order.map(function () { return 12; })).concat([10])),
+      'xl/worksheets/sheet3.xml': sheet(r3, [30, 10].concat(order.map(function () { return 10; })).concat([90]))
     };
     maps.forEach(function (m, i) {
-      var ms = mapSheet(m, i);
-      files['xl/worksheets/sheet' + (i + 3) + '.xml'] = ms.sheet;
-      files['xl/worksheets/_rels/sheet' + (i + 3) + '.xml.rels'] = ms.rels;
+      var ms = mapSheet(m, i), n = i + N0 + 1;
+      files['xl/worksheets/sheet' + n + '.xml'] = ms.sheet;
+      files['xl/worksheets/_rels/sheet' + n + '.xml.rels'] = ms.rels;
       files['xl/drawings/drawing' + (i + 1) + '.xml'] = ms.drawing;
       files['xl/drawings/_rels/drawing' + (i + 1) + '.xml.rels'] = ms.drels;
       files['xl/media/map' + (i + 1) + '.png'] = m.png.bytes;
@@ -1020,7 +1141,7 @@
     var blob = new Blob([zipStore(files)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'so-do-cho-ngoi-' + stamp + '.xlsx';
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
-    toast(t('📊 Đã xuất Excel: ' + (r1.length - 1) + ' ghế, ' + maps.length + ' ảnh bản đồ', '📊 Excel exported: ' + (r1.length - 1) + ' seats, ' + maps.length + ' floor maps'));
+    toast(t('📊 Đã xuất Excel: ' + (r1.length - 1) + ' ghế, ' + plist.length + ' dự án, ' + maps.length + ' ảnh bản đồ', '📊 Excel exported: ' + (r1.length - 1) + ' seats, ' + plist.length + ' projects, ' + maps.length + ' floor maps'));
   }
   // a .zip with the files stored as they are (no compression): what an .xlsx is
   function zipStore(files) {
@@ -1042,10 +1163,11 @@
 
   // one floor as a picture: the floor drawing, light, and every seat numbered with the full name in its team colour.
   // Only the part with seats (bigger), a little room around. Shared by 🖨 print and 📊 Excel.
-  function floorSvg(f, style) {
+  function floorSvg(f, style, o) {
+    o = o || {};
     var F0 = FLOORS[f], seats = SEATS.filter(function (s) { return s.floor === f && s.num; });
     var img = ''; try { img = F0.map.toDataURL('image/jpeg', 0.85); } catch (e) {}
-    var marks = seats.map(function (s) { return '<g>' + seatMark(s, realName(s), seatColor(s), 5.8) + '</g>'; }).join('');
+    var marks = seats.slice().sort(byRow).map(function (s) { return '<g>' + seatMark(s, realName(s), markColor(s, o.color, o.list), 5.8, o.pj ? projColor(s, o.list) : null) + '</g>'; }).join('');
     var xs = seats.map(function (s) { return s.x; }), ys = seats.map(function (s) { return s.y; });
     var bx = Math.max(F0.x0, Math.min.apply(0, xs) - 24), by = Math.max(F0.y0, Math.min.apply(0, ys) - 24);
     var w = Math.min(F0.x0 + F0.w, Math.max.apply(0, xs) + 24) - bx, h = Math.min(F0.y0 + F0.h, Math.max.apply(0, ys) + 24) - by;
@@ -1054,11 +1176,12 @@
       (img ? '<image href="' + img + '" xlink:href="' + img + '" x="' + F0.x0 + '" y="' + F0.y0 + '" width="' + F0.w + '" height="' + F0.h + '" opacity=".35"/>' : '') + marks + '</svg>' };
   }
   // the floor picture as PNG bytes (for the Excel file)
-  function floorPng(f, width) {
+  var PJ_CSS = 'text.pj{font:700 3.5px Arial,sans-serif;fill:#fff;text-anchor:middle}';
+  function floorPng(f, width, o) {
     return new Promise(function (ok) {
-      var fs = floorSvg(f), hgt = Math.round(width * fs.h / fs.w);
-      var css = '<style>text.n{font:700 5.4px Arial,sans-serif;fill:#fff;text-anchor:middle}text.nm{font:700 4px Arial,sans-serif;fill:#000;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:1.6px;stroke-linejoin:round}</style>';
-      var src = floorSvg(f, 'width="' + width + '" height="' + hgt + '"').svg.replace('>', '>' + css);
+      var fs = floorSvg(f, '', o), hgt = Math.round(width * fs.h / fs.w);
+      var css = '<style>text.n{font:700 5.4px Arial,sans-serif;fill:#fff;text-anchor:middle}text.nm{font:700 4px Arial,sans-serif;fill:#000;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:1.6px;stroke-linejoin:round}' + PJ_CSS + '</style>';
+      var src = floorSvg(f, 'width="' + width + '" height="' + hgt + '"', o).svg.replace('>', '>' + css);
       var im = new Image();
       im.onload = function () {
         try {
@@ -1297,27 +1420,31 @@
     var floors = (typeof FLOOR_ORDER !== 'undefined' ? FLOOR_ORDER : Object.keys(FLOORS)).filter(function (f) { return SEATS.some(function (s) { return s.floor === f && s.num; }); });
     var w = window.open('', '_blank'); if (!w) { toast(t('Trình duyệt chặn cửa sổ in, hãy cho phép pop-up', 'The browser blocked the print window, allow pop-ups')); return; }
     var day = new Date().toLocaleDateString(VI ? 'vi-VN' : 'en-GB');
-    var given = function (n) { var p = n.split(' '); return p.length > 1 ? p.slice(-2).join(' ') : n; };
+    var plist = projects(), vo = { pj: ED.proj, color: ED.color, list: plist };
     var body = floors.map(function (f) {
       var F0 = FLOORS[f], seats = SEATS.filter(function (s) { return s.floor === f && s.num; })
         .sort(function (a, b) { return (+a.num || 1e9) - (+b.num || 1e9) || String(a.num).localeCompare(String(b.num)); });
       var n1 = seats.filter(function (s) { return realName(s); }).length;
       var third = Math.ceil(seats.length / 3), cols = [seats.slice(0, third), seats.slice(third, 2 * third), seats.slice(2 * third)];
-      return '<section><h2>' + esc(F0.name) + ' <small>· ' + n1 + t(' người · ', ' people · ') + (seats.length - n1) + t(' ghế trống', ' empty') + '</small></h2>' + '<div class="key">' + teamKey(seats, 'span') + '</div>' +
-        '<div class="map">' + floorSvg(f).svg + '</div>' +
+      return '<section><h2>' + esc(F0.name) + ' <small>· ' + n1 + t(' người · ', ' people · ') + (seats.length - n1) + t(' ghế trống', ' empty') + '</small></h2>' + '<div class="key">' + (ED.color === 'proj' ? projKey(seats, 'span', plist) : teamKey(seats, 'span')) + '</div>' +
+        '<div class="map">' + floorSvg(f, '', vo).svg + '</div>' +
         '<div class="cols">' + cols.map(function (c) {
           return '<table><thead><tr><th>' + t('Ghế', 'Seat') + '</th><th>' + t('Họ và tên', 'Name') + '</th><th>Team</th><th>' + t('Dự án', 'Project') + '</th></tr></thead><tbody>' +
             c.map(function (s) { var n = realName(s); return '<tr' + (n ? '' : ' class="e"') + '><td>' + esc(s.num) + '</td><td>' + (n ? esc(n) : t('— trống —', '— empty —')) + '</td><td>' + (n ? '<i style="background:' + seatColor(s) + '"></i>' + esc(teamOf(s)) : '') + '</td><td>' + esc(n ? s.proj : '') + '</td></tr>'; }).join('') +
             '</tbody></table>';
         }).join('') + '</div></section>';
-    }).join('');
+    }).join('') + (plist.length ? '<section><h2>🏷 ' + t('Theo dự án', 'By project') + '</h2><table class="pj"><thead><tr><th>' + t('Dự án / vai trò', 'Project / role') + '</th><th>' + t('Người', 'People') + '</th><th>' + t('Ai ngồi đâu', 'Who sits where') + '</th></tr></thead><tbody>' +
+      plist.map(function (x) { var ps = SEATS.filter(function (s) { return s.num && realName(s) && norm(projOf(s)) === x.k; });
+        return '<tr><td><i style="background:' + x.color + '"></i><b>' + esc(x.name) + '</b></td><td>' + ps.length + '</td><td>' + ps.map(function (s) { return esc(realName(s)) + ' <small>(' + esc(flName(s.floor)) + ' · ' + esc(s.num) + ')</small>'; }).join(', ') + '</td></tr>'; }).join('') +
+      '</tbody></table></section>' : '');
     w.document.write('<!DOCTYPE html><html lang="' + (VI ? 'vi' : 'en') + '"><head><meta charset="utf-8"><title>' + t('Sơ đồ chỗ ngồi', 'Seating plan') + ' · WHVN Smap · ' + day + '</title><style>' +
       'body{font-family:"Be Vietnam Pro",Arial,sans-serif;margin:18px;color:#222}h1{font-size:20px;margin:0 0 2px}h1 b{color:#e53935}.sub{color:#666;font-size:12px;margin-bottom:10px}' +
       'section{page-break-after:always;margin-bottom:24px}section:last-child{page-break-after:auto}h2{font-size:17px;margin:6px 0}h2 small{font-weight:400;color:#666;font-size:12px}' +
       '.map{border:1px solid #ccc;border-radius:6px;overflow:hidden}.map svg{width:100%;height:auto;max-height:252mm;display:block;background:#fbf8f3}' +
-      'text.n{font:700 5.4px Arial;fill:#fff;text-anchor:middle}text.nm{font:700 4px Arial;fill:#000;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:1.6px;stroke-linejoin:round}' +
+      PJ_CSS + 'text.n{font:700 5.4px Arial;fill:#fff;text-anchor:middle}text.nm{font:700 4px Arial;fill:#000;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:1.6px;stroke-linejoin:round}' +
       '.cols{display:flex;gap:12px;align-items:flex-start;margin-top:10px;break-before:page}table{border-collapse:collapse;flex:1;font-size:13px}th,td{border:1px solid #ddd;padding:2px 5px;text-align:left}td:first-child{font-weight:700;width:28px}th{background:#f3ede4}tr.e td{color:#999}' +
       '.key{font-size:14px;margin:4px 0 8px;display:flex;flex-wrap:wrap;gap:6px 18px}.key i{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:-1px;margin-right:5px}td i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}' +
+      'table.pj{width:100%;font-size:13px}table.pj td{vertical-align:top}table.pj td:first-child{width:220px;font-weight:400}table.pj i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}table.pj small{color:#888}tbody tr:nth-child(even) td{background:#fbf6ee}' +
       '.bar{margin-bottom:10px}.bar button{font:inherit;padding:8px 14px;border-radius:10px;border:0;background:#1565c0;color:#fff;cursor:pointer}@page{size:A3 landscape;margin:8mm}section .map{break-after:page}@media print{.bar{display:none}body{margin:0}}' +
       '</style></head><body><div class="bar"><button onclick="print()">🖨 ' + t('In (A3 ngang) / Lưu PDF', 'Print (A3 landscape) / Save as PDF') + '</button></div>' +
       '<h1>WHVN <b>S</b>map · ' + t('Sơ đồ chỗ ngồi', 'Seating plan') + '</h1><div class="sub">' + t('Toà nhà HAREC, 4A Láng Hạ · cập nhật ', 'HAREC Building, 4A Lang Ha · as of ') + day + '</div>' +
