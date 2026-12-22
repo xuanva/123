@@ -449,7 +449,7 @@
     var short0 = window.short, pmap = null, at = 0;
     window.short = function (n) {
       var r = short0(n); if (!F.admin || !ED.proj || !n) return r;
-      if (!pmap || Date.now() - at > 2000) { pmap = {}; at = Date.now(); SEATS.forEach(function (x) { var m = realName(x), p = projOf(x); if (m && p) pmap[norm(x.name)] = p; });   // x.name: two people of one name carry the seat number }
+      if (!pmap || Date.now() - at > 2000) { pmap = {}; at = Date.now(); SEATS.forEach(function (x) { var m = realName(x), p = projOf(x); if (m && p) pmap[norm(x.name)] = p; }); }
       var p = pmap[norm(n)]; return p ? r + ' · ' + (p.length > 22 ? p.slice(0, 21) + '…' : p) : r;
     };
   }
